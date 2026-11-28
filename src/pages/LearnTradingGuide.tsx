@@ -73,21 +73,6 @@ const LearnTradingGuide = () => {
     "image": `${DOMAIN}/tradehq-preview-2026.png`
   };
 
-  const faqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "How do I start trading with no money?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "One learning exercise is to use a simulator such as TradeHQ to study order entry and portfolio changes with $100,000 in virtual cash. Practice outcomes do not establish readiness for real trading."
-        }
-      }
-    ]
-  };
-
   return (
     <>
       <Helmet>
@@ -96,7 +81,6 @@ const LearnTradingGuide = () => {
         <link rel="canonical" href={`${DOMAIN}/learn-trading-guide`} />
         <meta name="robots" content="index, follow" />
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
-        <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
 
       <div className="thq-trading-guide min-h-screen bg-background text-foreground selection:bg-emerald-500/30 font-sans">

@@ -204,6 +204,16 @@ try {
         if (ready) break; await delay(50);
       }
       assert.ok(ready, `${path}: content/canonical readiness (${width}px, JS=${javaScript})`);
+      if (javaScript && path === "/learn-trading-guide") {
+        const types = await evaluate(`Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap(el => {
+          const visit = node => Array.isArray(node)
+            ? node.flatMap(visit)
+            : (node && typeof node === "object" ? [node["@type"] ?? [], ...visit(node["@graph"])].flat() : []);
+          return visit(JSON.parse(el.textContent));
+        })`);
+        assert.ok(types.includes("TechArticle"), path + ": keep the guide article metadata");
+        assert.ok(!types.includes("FAQPage"), path + ": do not mark up an FAQ readers cannot see");
+      }
       if (javaScript && path.startsWith('/trade/')) {
         assert.deepEqual(await evaluate('window.__publisherAssetHeadErrors'), [], `${path}: stable metadata during hydration (${width}px)`);
       }
