@@ -15,6 +15,7 @@ import { markLessonStarted, markLessonCompleted, awardBadge, hasPendingBadge, ge
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { EducationalDisclaimer } from "@/components/EducationalDisclaimer";
 import { AIAnswerBlock } from "@/components/seo/AIAnswerBlock";
+import { COURSE_SOCIAL_IMAGE } from "@/lib/courseOverviewPresentation";
 import { hasIntegratedCourseLesson } from "@/lib/courseLessonPresentation";
 import { toast } from "sonner";
 
@@ -178,7 +179,11 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={track.hero} />
+        <meta property="og:image" content={integratedLesson ? track.hero : COURSE_SOCIAL_IMAGE} />
+        {!integratedLesson && <meta name="twitter:card" content="summary_large_image" />}
+        {!integratedLesson && <meta name="twitter:title" content={title} />}
+        {!integratedLesson && <meta name="twitter:description" content={description} />}
+        {!integratedLesson && <meta name="twitter:image" content={COURSE_SOCIAL_IMAGE} />}
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
       </Helmet>
 

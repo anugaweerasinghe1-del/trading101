@@ -1,5 +1,6 @@
 import { validateCourseDocument, type CourseDocument } from "../../supabase/functions/_shared/courseDocument.js";
 import { applyCourseEditorialCorrections } from "./courseEditorialCorrections.js";
+import { COURSE_SOCIAL_IMAGE } from "./courseOverviewPresentation.js";
 
 export const escapeCourseHtml = (value: string) => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 const domain = "https://www.thetradehq.com";
@@ -30,11 +31,14 @@ export function renderApprovedCourse(shell: string, doc: CourseDocument, lessonS
   } : { "@context": "https://schema.org", "@type": "Course", name: doc.title, description: doc.description,
     url, inLanguage: "en", provider: { "@type": "Organization", name: "TradeHQ", url: domain } };
   const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, "\\u003c");
-  const head = "<title>" + esc(title) + '</title><meta data-static-head name="description" content="' + esc(description.slice(0, 155)) + '">'
+  const head = "<title>" + esc(title) + '</title><meta data-static-head name="description" content="' + esc(description) + '">'
     + '<meta data-static-head name="robots" content="index, follow"><link rel="canonical" href="' + esc(url) + '" data-static-head>'
-    + '<meta data-static-head property="og:title" content="' + esc(title) + '"><meta data-static-head property="og:description" content="' + esc(description.slice(0, 155)) + '">'
-    + '<meta data-static-head property="og:url" content="' + esc(url) + '"><script type="application/ld+json">' + safeJson(structured) + "</script>";
-  return shell.replace(/<title>[\s\S]*?<\/title>/i, "").replace(/<meta\b[^>]*(?:name=["'](?:description|robots)["']|property=["']og:[^"']+["'])[^>]*>/gi, "")
+    + '<meta data-static-head property="og:title" content="' + esc(title) + '"><meta data-static-head property="og:description" content="' + esc(description) + '">'
+    + '<meta data-static-head property="og:url" content="' + esc(url) + '"><meta data-static-head property="og:type" content="' + (lesson ? "article" : "website") + '">'
+    + '<meta data-static-head property="og:image" content="' + esc(COURSE_SOCIAL_IMAGE) + '"><meta data-static-head name="twitter:card" content="summary_large_image">'
+    + '<meta data-static-head name="twitter:title" content="' + esc(title) + '"><meta data-static-head name="twitter:description" content="' + esc(description) + '">'
+    + '<meta data-static-head name="twitter:image" content="' + esc(COURSE_SOCIAL_IMAGE) + '"><script type="application/ld+json">' + safeJson(structured) + "</script>";
+  return shell.replace(/<title>[\s\S]*?<\/title>/i, "").replace(/<meta\b[^>]*(?:name=["'](?:description|robots|twitter:(?:card|title|description|image))["']|property=["']og:[^"']+["'])[^>]*>/gi, "")
     .replace(/<link\b[^>]*rel=["']canonical["'][^>]*>/gi, "").replace(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi, "").replace(/<\/head>/i, head + "</head>")
     .replace(/<div\s+id=["']root["']>\s*<\/div>/i, '<div id="root">' + article + "</div>")
     .replace(/<\/body>/i, '<script id="approved-course-bootstrap" type="application/json">' + safeJson(doc) + "</script></body>");
