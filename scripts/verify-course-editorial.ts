@@ -37,6 +37,13 @@ for (const row of currentRows) {
     assert.match(corrected.lessons[1].body[11], /one thousand two hundred dollars/);
   }
   if (row.slug === "diversification-and-position-sizing") {
+    const prompt = corrected.lessons[2].body[10];
+    assert.match(prompt, /hypothetical equity sale notional/);
+    assert.match(prompt, /unchanged prices.*0\.1% sale fee.*ignoring unit rounding/);
+    assert.doesNotMatch(prompt, /exact market order you must place/);
+    const laterPrompt = structuredClone(row.document);
+    laterPrompt.lessons[2].body[10] = "A later owner-authored worksheet prompt.";
+    assert.equal(applyCourseEditorialCorrections(laterPrompt).lessons[2].body[10], laterPrompt.lessons[2].body[10]);
     assert.match(corrected.lessons[0].body[8], /server-selected eligible quotes/);
     assert.match(corrected.lessons[0].quiz[3].explanation, /Guest and signed-in/);
     assert.deepEqual(corrected.lessons[0].quiz[3].options, row.document.lessons[0].quiz[3].options);
