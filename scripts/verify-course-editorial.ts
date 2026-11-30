@@ -32,6 +32,15 @@ for (const row of currentRows) {
     assert.equal(applyCourseEditorialCorrections(later).lessons[1].body[7], later.lessons[1].body[7]);
   }
   if (row.slug === "cryptocurrency-price-feeds-and-valuation") {
+    const cashQuiz = corrected.lessons[2].quiz[2];
+    assert.match(cashQuiz.explanation, /TradeHQ’s cash-funded simulator/);
+    assert.doesNotMatch(cashQuiz.explanation, /^Spot-only systems require/);
+    assert.equal(cashQuiz.question, row.document.lessons[2].quiz[2].question);
+    assert.deepEqual(cashQuiz.options, row.document.lessons[2].quiz[2].options);
+    assert.equal(cashQuiz.correctAnswer, 2);
+    const laterExplanation = structuredClone(row.document);
+    laterExplanation.lessons[2].quiz[2].explanation = "A later owner-authored cash-rule explanation.";
+    assert.equal(applyCourseEditorialCorrections(laterExplanation).lessons[2].quiz[2].explanation, laterExplanation.lessons[2].quiz[2].explanation);
     assert.doesNotMatch(corrected.lessons[1].body[11], /prevents you from making hasty/);
     assert.match(corrected.lessons[1].body[11], /one thousand one hundred fifty dollars/);
     assert.match(corrected.lessons[1].body[11], /one thousand two hundred dollars/);
