@@ -734,18 +734,18 @@ export const tradingGlossary: GlossaryTerm[] = [
     slug: "circuit-breaker",
     term: "Circuit Breaker",
     definition: "A rule-defined trading pause. US market-wide thresholds use S&P 500 declines of 7%, 13% and 20%, with time-of-day conditions; individual-security and other-market rules differ.",
-    expertDefinition: "Circuit breakers are rule-defined trading pauses. In the US market-wide example described by NYSE, declines from the previous S&P 500 close trigger three levels: 7%, 13% and 20%. In a regular session, a Level 1 or Level 2 event before 3:25 p.m. Eastern leads to a fifteen-minute halt; those levels at or after that time do not halt trading. Level 3 ends trading for the day. Check the current exchange rules and special-session arrangements rather than applying this example to every venue. Individual-security Limit Up-Limit Down rules are separate from a market-wide halt: price bands and pauses depend on the applicable plan. Neither mechanism guarantees an exit price or prevents losses, and a reopening can occur at a different price. Other markets and asset types can have different controls. For a hypothetical comparison, distinguish a 7% S&P 500 decline early in a regular session from the same decline after 3:25 p.m., then compare a Level 3 event. These are rule-reading exercises; TradeHQ does not execute exchange orders or reproduce every halt and reopening condition.",
+    expertDefinition: "Circuit breakers are rule-defined trading pauses. In the US market-wide example described by NYSE, declines from the previous S&P 500 close trigger three levels: 7%, 13% and 20%. In a regular session, a Level 1 or Level 2 event before 3:25 p.m. Eastern leads to a halt of at least fifteen minutes; those levels at or after that time do not halt trading. Each of these two levels can trigger only once per trading day. Level 3 ends trading for the day. Check the current exchange rules and special-session arrangements rather than applying this example to every venue. Individual-security Limit Up-Limit Down rules are separate from a market-wide halt. The plan distinguishes price-band restrictions, a limit state and a trading pause; a limit state is not itself a trading pause. During regular trading hours, if trading does not exit a limit state within 15 seconds, the primary listing exchange declares a trading pause. Neither mechanism guarantees an exit price or prevents losses, and a reopening can occur at a different price. Other markets and asset types can have different controls. For a hypothetical comparison, distinguish a 7% S&P 500 decline early in a regular session from the same decline after 3:25 p.m., then compare a Level 3 event. These are rule-reading exercises; TradeHQ does not execute exchange orders or reproduce every halt and reopening condition.",
     proTip: "Check the current exchange rules and time-of-day conditions before analysing a halt. The halt mechanism does not predict the direction of trading after reopening.",
     difficulty: "Intermediate",
     readTime: "4 min",
     category: "Market Mechanics",
     keyPoints: [
       "US market-wide halts at S&P 500 declines of 7%, 13%, and 20%",
-      "Individual stock halts (LULD) prevent trades outside price bands",
+      "LULD price-band restrictions, limit states and trading pauses are distinct mechanisms",
       "Venue-specific crypto trading controls vary; do not assume US equity halt rules apply"
     ],
     studentPerspective: "Read the current venue rules and distinguish a market-wide halt from an individual-security pause. A halt does not prevent every loss or establish a post-reopening opportunity.",
-    sources: [{ href: "https://www.nyse.com/network/article/nyse-increases-resiliancy-during-extreme-volatility", label: "NYSE — market-wide circuit breakers and LULD" }, { href: "https://www.luldplan.com/", label: "US Limit Up-Limit Down plan" }],
+    sources: [{ href: "https://www.nyse.com/publicdocs/nyse/NYSE_MWCB_FAQ.pdf", label: "NYSE — market-wide circuit breaker FAQ" }, { href: "https://cdn.luldplan.com/plans/LULD-Plan-23rd-Amendment.pdf", label: "LULD Plan — price bands, limit states and trading pauses (sections VI–VII)" }],
     relatedTerms: ["flash-crash", "liquidation-cascade", "stop-loss-hunting"]
   },
   {
