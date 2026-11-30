@@ -1219,6 +1219,14 @@ corrections.push(...[
   }
 ]);
 
+// SENTINEL-E-14: ask for the worksheet notional rather than an executable order.
+corrections.push({
+  slug: "diversification-and-position-sizing",
+  path: ["lessons", 2, "body", 10],
+  expected: "For your final practice challenge, you will calculate the precise trades needed to rebalance a drifted portfolio. Assume your total virtual portfolio value is exactly $100,000. Your target allocations are sixty percent spot equities and forty percent virtual cash. However, due to market swings, your equities are now worth seventy thousand dollars, and your virtual cash balance is thirty thousand dollars. Determine the exact market order you must place on TradeHQ to restore your target weights.",
+  replacement: "For your final practice challenge, you will calculate the precise trades needed to rebalance a drifted portfolio. Assume your total virtual portfolio value is exactly $100,000. Your target allocations are sixty percent spot equities and forty percent virtual cash. However, due to market swings, your equities are now worth seventy thousand dollars, and your virtual cash balance is thirty thousand dollars. Calculate the hypothetical equity sale notional needed to restore the target weights at unchanged prices, including the 0.1% sale fee and ignoring unit rounding.",
+});
+
 export function applyCourseEditorialCorrections<T extends { slug: string }>(document: T): T {
   const applicable = corrections.filter(patch => patch.slug === document.slug);
   if (!applicable.length) return document;
