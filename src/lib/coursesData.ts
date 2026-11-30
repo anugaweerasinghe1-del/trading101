@@ -59,7 +59,7 @@ const optionsTrack: CourseTrack = {
       "Awarded after completing every lesson and submitting every quiz in the Options Trading Fundamentals track.",
   },
   outcomes: [
-    "Read an option chain and explain what a specific call or put contract obliges each side to do.",
+    "Read option contract specifications and explain the buyer’s rights and seller’s obligations for a call or put.",
     "Estimate how a position's value changes when price, time or implied volatility moves, using delta, theta and vega rather than intuition.",
     "Calculate an intact vertical spread’s theoretical expiration payoff and distinguish costs, assignment and separate stock exposure.",
     "Recognise why an option can lose money even when the directional call was correct.",
