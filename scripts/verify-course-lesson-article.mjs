@@ -33,6 +33,16 @@ export async function verifyCourseLessonArticle({send,evaluate,waitUntil,origin,
     assert.ok(row.text.includes('published by tradehq')&&row.text.includes('no independent professional review is claimed'),'Keep publisher disclosure');
     assert.ok(row.text.includes('quotes may be delayed, cached, unavailable or fixed simulator values')&&row.text.includes('practice results do not predict investment outcomes'),'Keep simulator scope');
     assert.equal(row.overflow,false,'Lesson fits viewport');
+    if (width === 360 && count === 0) {
+      await evaluate(`document.querySelector('[data-lesson-quiz] button').focus()`);
+      await send('Input.dispatchKeyEvent',{type:'keyDown',key:' ',code:'Space',windowsVirtualKeyCode:32});
+      await send('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
+      const selection=await evaluate(`(()=>{const group=document.querySelector('[data-lesson-quiz] [role="group"]');return {name:group?.getAttribute('aria-label'),pressed:group?.querySelectorAll('[aria-pressed="true"]').length,text:group?.querySelector('[aria-pressed="true"]')?.textContent};})()`);
+      assert.ok(selection.name?.includes(lesson.quiz[0].question),'Question names the answer group');
+      assert.equal(selection.pressed,1,'Keyboard choice exposes exactly one selected answer');
+      assert.ok(selection.text.includes('Selected'),'Selection has a visible non-color cue');
+    }
+
     count++;
   }
   assert.equal(count,100);

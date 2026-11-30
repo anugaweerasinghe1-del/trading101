@@ -262,7 +262,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
               {lesson.quiz.map((q, qi) => (
                 <Card key={qi} className="p-5 bg-white/[0.02] border-white/10">
                   <div className="text-sm font-semibold mb-3">{qi + 1}. {q.question}</div>
-                  <div className="space-y-2">
+                  <div className="space-y-2" role="group" aria-label={`${qi + 1}. ${q.question}`}>
                     {q.options.map((opt, oi) => {
                       const chosen = answers[qi] === oi;
                       const correct = submitted && oi === q.correctAnswer;
@@ -273,6 +273,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
                           type="button"
                           onClick={() => { if (!submitted) { const updated = { ...answers, [qi]: oi }; setAnswers(updated); saveLessonDraft(track.slug, lesson.slug, updated); } }}
                           disabled={submitted}
+                          aria-pressed={chosen}
                           className={`w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-all ${
                             correct
                               ? "border-emerald-500 bg-emerald-500/10 text-emerald-100"
@@ -287,6 +288,9 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
                             {correct && <CheckCircle2 className="w-4 h-4" />}
                             {wrong && <XCircle className="w-4 h-4" />}
                             {opt}
+                            {chosen && !submitted && <span className="font-semibold">Selected</span>}
+                            {correct && <span className="font-semibold">{chosen ? "Your answer — correct" : "Correct answer"}</span>}
+                            {wrong && <span className="font-semibold">Your answer — incorrect</span>}
                           </span>
                         </button>
                       );
