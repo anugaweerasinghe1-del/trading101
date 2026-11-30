@@ -5,6 +5,7 @@
  */
 
 import type { PageSection } from "./content";
+import { GUEST_LEARNING_IMPORT_DISCLOSURE } from "../src/lib/privacyCopy";
 
 export const EXTRA_SECTIONS: Record<string, PageSection[]> = {
   "/": [
@@ -297,7 +298,7 @@ export const EXTRA_SECTIONS: Record<string, PageSection[]> = {
     {
       h: "How to influence it",
       p: [
-        "Guest portfolios, journals and learning progress use browser storage. Signed-in lessons and journey progress can additionally sync to a private account record. Optional sign-in stores account cash, positions and server-recorded trades for restoration on another device, alongside profile and community features. Earlier guest trade history, journals and course progress remain browser-held.",
+        `${GUEST_LEARNING_IMPORT_DISCLOSURE} Optional sign-in stores account cash, positions and server-recorded trades for restoration on another device, alongside profile and community features.`,
         "Use the contact page to describe the learning task and where you encountered a problem. Specific feedback can inform future roadmap updates.",
       ],
     },
