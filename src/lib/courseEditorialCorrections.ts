@@ -1227,6 +1227,14 @@ corrections.push({
   replacement: "For your final practice challenge, you will calculate the precise trades needed to rebalance a drifted portfolio. Assume your total virtual portfolio value is exactly $100,000. Your target allocations are sixty percent spot equities and forty percent virtual cash. However, due to market swings, your equities are now worth seventy thousand dollars, and your virtual cash balance is thirty thousand dollars. Calculate the hypothetical equity sale notional needed to restore the target weights at unchanged prices, including the 0.1% sale fee and ignoring unit rounding.",
 });
 
+// SENTINEL-E-04: scope this operational rule to TradeHQ, preserving the quiz key.
+corrections.push({
+  slug: "cryptocurrency-price-feeds-and-valuation",
+  path: ["lessons", 2, "quiz", 2, "explanation"],
+  expected: "Spot-only systems require all buy orders to be fully funded with existing cash reserves, as short selling and leverage are not permitted.",
+  replacement: "TradeHQ’s cash-funded simulator requires each buy order to fit the available virtual cash balance, including its fee. TradeHQ does not offer margin borrowing or short selling. This is a TradeHQ platform rule, not a universal definition of spot trading.",
+});
+
 export function applyCourseEditorialCorrections<T extends { slug: string }>(document: T): T {
   const applicable = corrections.filter(patch => patch.slug === document.slug);
   if (!applicable.length) return document;
