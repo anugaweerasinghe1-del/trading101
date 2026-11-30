@@ -45,13 +45,13 @@ export function ChartSkeleton() {
         <div className="flex gap-6">
           {['O', 'H', 'L', 'C'].map((label) => (
             <div key={label} className="flex items-center gap-1">
-              <span className="text-xs text-muted-foreground">{label}</span>
+              <span className="text-xs text-foreground">{label}</span>
               <Skeleton className="h-4 w-16" />
             </div>
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <span className="text-xs text-muted-foreground">Vol</span>
+          <span className="text-xs text-foreground">Vol</span>
           <Skeleton className="h-4 w-12" />
         </div>
       </div>

@@ -532,7 +532,7 @@ export default function Challenge() {
                   account. The purpose is deliberate practice under a deadline, which is the
                   same reason trading educators use timed paper-trading exercises.
                 </p>
-                <p className="text-2xs text-muted-foreground/70 mt-3">
+                <p className="text-2xs text-muted-foreground mt-3">
                   (Educational simulation only — not financial advice.)
                 </p>
               </section>
