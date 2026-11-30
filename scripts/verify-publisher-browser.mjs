@@ -21,6 +21,7 @@ import { verifyGuidedLesson } from "./verify-guided-lesson.mjs";
 import { verifyComparisonArticle } from "./verify-comparison-article.mjs";
 import { verifyCourseOverviewArticle } from "./verify-course-overview-article.mjs";
 import { verifyWikiShareContrast } from "./verify-wiki-share-contrast.mjs";
+import { verifySentinelContrast } from "./verify-sentinel-contrast.mjs";
 import { verifyWikiDifficultyContrast } from "./verify-wiki-difficulty-contrast.mjs";
 import { verifyCourseLessonArticle } from "./verify-course-lesson-article.mjs";
 import { hasIntegratedCourseLesson } from "../src/lib/courseLessonPresentation.ts";
@@ -384,6 +385,7 @@ try {
   await waitUntil(`document.activeElement?.getAttribute('aria-label') === 'Open portfolio review mentor'`, 'Portfolio mentor restores focus');
   }
   if (phase === null || phase === 6) {
+  await verifySentinelContrast({send,evaluate,waitUntil,origin,delay});
   await verifyProgressIndicators({send,evaluate,waitUntil,origin,delay});
   await verifyProfileMetricAvailability({send,evaluate,waitUntil,origin});
   await verifyMentorCopy({send,evaluate,waitUntil,origin,delay});
