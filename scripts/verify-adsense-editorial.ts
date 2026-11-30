@@ -5,6 +5,8 @@
  * Passing it is necessary, not sufficient, for AdSense approval.
  */
 import assert from "node:assert/strict";
+import { GUEST_LEARNING_IMPORT_DISCLOSURE, PRIVACY_SECTIONS } from "../src/lib/privacyCopy";
+import { EXTRA_SECTIONS } from "./staticCopyExtra";
 import { assetPickerLabel, pickerQuoteOriginLabel } from "../src/lib/assetPickerPresentation";
 import { courseMetaDescription, coursePracticeScope } from "../src/lib/courseOverviewPresentation";
 import { readFileSync } from "node:fs";
@@ -101,8 +103,11 @@ const contactCopy = readFileSync("src/pages/Contact.tsx", "utf8");
 assert.match(contactCopy, /signed-in lesson completion/);
 assert.match(contactCopy, /synced privately between devices/);
 assert.ok(!contactCopy.includes("badges and lesson progress remain browser-held"), "Contact page must not contradict signed-in learning sync");
-assert.match(privacyCopy, /lesson completion, unfinished quiz answers, reading position and first-trade journey progress/);
-assert.match(privacyCopy, /saved privately in Supabase/);
+assert.match(GUEST_LEARNING_IMPORT_DISCLOSURE, /copied once into that account/);
+assert.match(GUEST_LEARNING_IMPORT_DISCLOSURE, /has not already imported guest progress and has no saved learning history for the account/);
+assert.ok(PRIVACY_SECTIONS.some(section => section.content.includes(GUEST_LEARNING_IMPORT_DISCLOSURE)), "Privacy explains the conditional first guest-learning import");
+assert.ok(EXTRA_SECTIONS["/roadmap"].some(section => section.p?.some(paragraph => paragraph.includes(GUEST_LEARNING_IMPORT_DISCLOSURE))), "Roadmap and Privacy share the same import disclosure");
+assert.match(privacyCopy, /stored privately in Supabase/);
 assert.ok(!privacyCopy.includes("Journals and course progress remain browser-held."),
   "Outdated browser-only course retention statement must not reappear");
 assert.ok(!crawlerCopy.includes("course progress and streaks remain browser-held"),
