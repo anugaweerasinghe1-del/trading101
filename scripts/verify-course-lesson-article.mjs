@@ -41,6 +41,24 @@ export async function verifyCourseLessonArticle({send,evaluate,waitUntil,origin,
       assert.ok(selection.name?.includes(lesson.quiz[0].question),'Question names the answer group');
       assert.equal(selection.pressed,1,'Keyboard choice exposes exactly one selected answer');
       assert.ok(selection.text.includes('Selected'),'Selection has a visible non-color cue');
+      const originalProgress=await evaluate(`localStorage.getItem('tradehq_course_progress_v1')`);
+      for (const savedScore of [3,0,undefined]) {
+        const savedLesson={status:'completed',completedAt:'2026-10-01T00:00:00.000Z',...(savedScore===undefined?{}:{score:savedScore})};
+        const seed={v:1,tracks:{[track.slug]:{lessons:{[lesson.slug]:savedLesson}}},updatedAt:'2026-10-01T00:00:00.000Z'};
+        await evaluate(`localStorage.setItem('tradehq_course_progress_v1',${JSON.stringify(JSON.stringify(seed))})`);
+        await send('Page.reload');
+        await waitUntil(`!!document.querySelector('[aria-label="Saved lesson completion"]')`,'Saved completion survives reload');
+        const review=await evaluate(`document.querySelector('[aria-label="Saved lesson completion"]').textContent`);
+        assert.ok(review.includes(savedScore===undefined?'No saved score is available.':'Saved score: '+savedScore+' correct.'),'Saved score handles zero and legacy omissions');
+        assert.equal(await evaluate(`document.querySelectorAll('[data-lesson-quiz] button').length`),0,'Prior choices are not reconstructed');
+        assert.ok(await evaluate(`!!document.querySelector('[aria-label="Next learning step"] a')`),'Saved completion keeps a next step');
+        await evaluate(`document.querySelector('[aria-label="Saved lesson completion"] button').click()`);
+        await waitUntil(`!!document.querySelector('[data-lesson-quiz] button')`,'Explicit retake opens quiz');
+        assert.equal(await evaluate(`document.activeElement===document.querySelector('[data-lesson-quiz] button')`),true,'Retake restores keyboard focus');
+        assert.deepEqual(await evaluate(`JSON.parse(localStorage.getItem('tradehq_course_progress_v1')).tracks[${JSON.stringify(track.slug)}].lessons[${JSON.stringify(lesson.slug)}]`),savedLesson,'Starting a retake preserves the saved completion and timestamp');
+      }
+      await evaluate(`localStorage.setItem('tradehq_course_progress_v1',${JSON.stringify(originalProgress)})`);
+
     }
 
     count++;

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Award, ArrowLeft, ArrowRight, CheckCircle2, XCircle, ExternalLink, Sparkles, Bot } from "lucide-react";
 import type { CourseTrack as Track, CourseLesson as Lesson } from "@/lib/coursesData";
 import { useCourseDocument } from "@/hooks/useCourseCatalog";
+import { useCourseProgress } from "@/hooks/useCourseProgress";
 import { markLessonStarted, markLessonCompleted, awardBadge, hasPendingBadge, getTrackProgress, readLessonDraft, saveLessonDraft, saveLessonPosition } from "@/lib/courseProgress";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { EducationalDisclaimer } from "@/components/EducationalDisclaimer";
@@ -36,18 +37,24 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
   const [resumePct] = useState(() => readLessonDraft(track.slug, lesson.slug).scrolledPct);
   const [submitted, setSubmitted] = useState(false);
   const [progressSaved, setProgressSaved] = useState(false);
+  const [retaking, setRetaking] = useState(false);
+  const progress = useCourseProgress();
+  const savedLesson = getTrackProgress(track.slug, progress).lessons[lesson.slug];
+  const reviewingSaved = savedLesson?.status === "completed" && !retaking && !submitted;
   const requiredLessons = track.lessons.map((item) => item.slug);
   const [badgePending, setBadgePending] = useState(() => hasPendingBadge(track.slug, requiredLessons));
   const [badgeRetryFeedback, setBadgeRetryFeedback] = useState<string>();
   const quizReceiptRef = useRef<HTMLDivElement>(null);
+  const quizStartRef = useRef<HTMLButtonElement>(null);
   const badgeFeedbackRef = useRef<HTMLParagraphElement>(null);
-  const pendingFocus = useRef<"quiz" | "badge" | null>(null);
+  const pendingFocus = useRef<"quiz" | "badge" | "retake" | null>(null);
 
   useEffect(() => {
     if (pendingFocus.current === "quiz") quizReceiptRef.current?.focus();
     if (pendingFocus.current === "badge") badgeFeedbackRef.current?.focus();
+    if (pendingFocus.current === "retake") quizStartRef.current?.focus();
     pendingFocus.current = null;
-  }, [submitted, progressSaved, badgeRetryFeedback]);
+  }, [submitted, progressSaved, badgeRetryFeedback, retaking]);
   const score = useMemo(
     () => lesson.quiz.reduce((s, q, i) => (answers[i] === q.correctAnswer ? s + 1 : s), 0),
     [answers, lesson.quiz],
@@ -256,7 +263,22 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
           {/* Quiz */}
           <div className="mt-10">
             <h2 className="text-2xl font-bold mb-1">Check Your Understanding</h2>
-            <p className="text-sm text-muted-foreground mb-6">Answer all {lesson.quiz.length} questions to complete this lesson.</p>
+            {reviewingSaved ? (
+              <Card className="mt-4 p-5 border-primary/30 bg-primary/5" aria-label="Saved lesson completion">
+                <p className="font-semibold">Lesson complete</p>
+                <p className="text-sm text-muted-foreground mt-2">
+                  {typeof savedLesson.score === "number" ? `Saved score: ${savedLesson.score} correct.` : "No saved score is available."}
+                </p>
+                <p className="text-sm text-muted-foreground mt-2">Your saved completion stays in place until you submit a retake.</p>
+                <Button type="button" variant="outline" className="mt-4" onClick={() => {
+                  pendingFocus.current = "retake";
+                  setAnswers({});
+                  setRetaking(true);
+                }}>Retake quiz</Button>
+              </Card>
+            ) : <p className="text-sm text-muted-foreground mb-6">Answer all {lesson.quiz.length} questions to complete this lesson.</p>}
+
+            {!reviewingSaved && <>
 
             <div data-lesson-quiz className="space-y-5">
               {lesson.quiz.map((q, qi) => (
@@ -270,6 +292,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
                       return (
                         <button
                           key={oi}
+                          ref={qi === 0 && oi === 0 ? quizStartRef : undefined}
                           type="button"
                           onClick={() => { if (!submitted) { const updated = { ...answers, [qi]: oi }; setAnswers(updated); saveLessonDraft(track.slug, lesson.slug, updated); } }}
                           disabled={submitted}
@@ -338,6 +361,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
                 </div>
               </Card>
             )}
+            </>}
           </div>
 
           {badgePending && (
@@ -352,7 +376,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
           )}
 
           <div className="mt-5">
-            {progressSaved && (
+            {(progressSaved || reviewingSaved) && (
               <section aria-label="Next learning step" className="rounded-2xl border border-primary/35 bg-primary/5 p-5">
                 <p className="text-xs uppercase tracking-widest font-semibold text-primary mb-2">Your next step</p>
                 <p className="text-sm text-muted-foreground mb-4">
