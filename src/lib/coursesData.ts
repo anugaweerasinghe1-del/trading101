@@ -465,7 +465,7 @@ const macroTrack: CourseTrack = {
   level: "Intermediate",
   badge: { name: "Macro Reading Completion", description: "Awarded after completing every lesson in the Macro Reading for Traders track." },
   outcomes: [
-    "Read a CPI release and identify which component drove the surprise, rather than reacting to the headline number.",
+    "Read a CPI release and distinguish component contributions to the reported change from the release’s difference versus a specified forecast.",
     "Explain how FOMC decisions are announced and why published expectations and other information may influence different market reactions.",
     "Interpret the shape of the yield curve and describe what a flattening or inversion has historically signalled.",
     "Explain possible currency-translation and debt-exposure effects without inferring a fixed market response.",
