@@ -1,3 +1,5 @@
+export const COURSE_SOCIAL_IMAGE = "https://www.thetradehq.com/tradehq-preview-2026.png";
+
 /** Only these authored overviews have integrated their full publisher copy. */
 const integratedPaths = new Set([
   "/courses/options-trading-fundamentals",
@@ -17,7 +19,7 @@ export function courseMetaDescription(track: { slug: string; tagline: string; de
   // Dynamic, owner-approved courses serve their own description in initial HTML.
   // Keep the hydrated head identical rather than swapping in a generic tagline.
   if (!hasIntegratedCourseOverview(`/courses/${track.slug}`) && track.description) {
-    return track.description.slice(0, 155);
+    return track.description;
   }
   const core = `${track.tagline} ${track.lessons.length} free lessons with quizzes and a completion badge.`;
   return track.slug === "futures-and-derivatives"

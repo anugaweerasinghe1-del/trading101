@@ -13,7 +13,7 @@ import { useCourseProgress } from "@/hooks/useCourseProgress";
 import { getTrackProgress, trackCompletionPct } from "@/lib/courseProgress";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { EducationalDisclaimer } from "@/components/EducationalDisclaimer";
-import { courseMetaDescription, coursePageTitle, coursePracticeScope, hasIntegratedCourseOverview } from "@/lib/courseOverviewPresentation";
+import { COURSE_SOCIAL_IMAGE, courseMetaDescription, coursePageTitle, coursePracticeScope, hasIntegratedCourseOverview } from "@/lib/courseOverviewPresentation";
 
 const DOMAIN = "https://www.thetradehq.com";
 
@@ -65,7 +65,12 @@ function CourseTrackContent({ track }: { track: Track }) {
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:url" content={url} />
-        <meta property="og:image" content={track.hero} />
+        <meta property="og:image" content={integratedOverview ? track.hero : COURSE_SOCIAL_IMAGE} />
+        {!integratedOverview && <meta property="og:type" content="website" />}
+        {!integratedOverview && <meta name="twitter:card" content="summary_large_image" />}
+        {!integratedOverview && <meta name="twitter:title" content={title} />}
+        {!integratedOverview && <meta name="twitter:description" content={description} />}
+        {!integratedOverview && <meta name="twitter:image" content={COURSE_SOCIAL_IMAGE} />}
         <script type="application/ld+json">{JSON.stringify(courseSchema)}</script>
       </Helmet>
 

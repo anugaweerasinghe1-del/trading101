@@ -26,7 +26,7 @@ import { verifyWikiDifficultyContrast } from "./verify-wiki-difficulty-contrast.
 import { verifyCourseLessonArticle } from "./verify-course-lesson-article.mjs";
 import { hasIntegratedCourseLesson } from "../src/lib/courseLessonPresentation.ts";
 import { verifyHowToArticle } from "./verify-howto-article.mjs";
-import { hasIntegratedCourseOverview } from "../src/lib/courseOverviewPresentation.ts";
+import { COURSE_SOCIAL_IMAGE, hasIntegratedCourseOverview } from "../src/lib/courseOverviewPresentation.ts";
 import { verifyBeginnerGuide } from "./verify-beginner-guide.mjs";
 import { verifyMarketsSidebar } from "./verify-markets-sidebar.mjs";
 import { verifyProgressIndicators } from "./verify-progress-indicators.mjs";
@@ -205,6 +205,21 @@ try {
         if (ready) break; await delay(50);
       }
       assert.ok(ready, `${path}: content/canonical readiness (${width}px, JS=${javaScript})`);
+      if (!bundled) {
+        const row = docs.find(({document}) => path === '/courses/' + document.slug || path.startsWith('/courses/' + document.slug + '/'));
+        const document = applyCourseEditorialCorrections(row.document);
+        const lesson = document.lessons.find(item => item.slug === path.split('/')[3]);
+        const description = lesson?.summary ?? document.description;
+        const head = await evaluate(`(()=>{const keys=['description','og:type','og:title','og:description','og:url','og:image','twitter:card','twitter:title','twitter:description','twitter:image'];return {title:document.title,meta:Object.fromEntries(keys.map(key=>[key,[...document.querySelectorAll('meta[name="'+key+'"],meta[property="'+key+'"]')].map(e=>e.content)]))};})()`);
+        const expectedMeta = {
+          description, 'og:type': lesson ? 'article' : 'website', 'og:title': head.title,
+          'og:description': description, 'og:url': expected, 'og:image': COURSE_SOCIAL_IMAGE,
+          'twitter:card': 'summary_large_image', 'twitter:title': head.title,
+          'twitter:description': description, 'twitter:image': COURSE_SOCIAL_IMAGE,
+        };
+        for (const [key,value] of Object.entries(expectedMeta)) assert.deepEqual(head.meta[key],[value],path+': scoped '+key+' (JS='+javaScript+')');
+      }
+
       if (javaScript && path === "/learn-trading-guide") {
         const types = await evaluate(`Array.from(document.querySelectorAll('script[type="application/ld+json"]')).flatMap(el => {
           const visit = node => Array.isArray(node)

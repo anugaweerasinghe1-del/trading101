@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { applyCourseEditorialCorrections } from "../src/lib/courseEditorialCorrections";
 import { renderApprovedCourse, escapeCourseHtml } from "../src/lib/courseHtml";
-import { courseMetaDescription, coursePageTitle } from "../src/lib/courseOverviewPresentation";
+import { COURSE_SOCIAL_IMAGE, courseMetaDescription, coursePageTitle } from "../src/lib/courseOverviewPresentation";
 import { validateCourseDocument, type CourseDocument } from "../supabase/functions/_shared/courseDocument";
 const rows = JSON.parse(readFileSync("scripts/fixtures/published-course-editorial.json", "utf8")) as {slug: string; document: CourseDocument}[];
 // The historical two-course fixtures predate the current Bitcoin publication.
@@ -42,6 +42,46 @@ for (const row of currentRows) {
     assert.deepEqual(corrected.lessons[0].quiz[3].options, row.document.lessons[0].quiz[3].options);
   }
 }
+const socialShell = '<html><head><title>Old homepage</title><meta name="description" content="Old homepage"><meta property="og:type" content="website"><meta property="og:image" content="old-home-image"><meta name="twitter:card" content="summary"><meta name="twitter:title" content="Old homepage"><meta name="twitter:description" content="Old homepage"><meta name="twitter:image" content="old-home-image"></head><body><div id="root"></div></body></html>';
+let socialPages = 0;
+for (const row of currentRows) {
+  const candidate = applyCourseEditorialCorrections(row.document);
+  for (const lesson of [undefined, ...candidate.lessons]) {
+    const html = renderApprovedCourse(socialShell, row.document, lesson?.slug)!;
+    const title = (lesson?.title ?? candidate.title) + " | TradeHQ";
+    const description = lesson?.summary ?? candidate.description;
+    const url = "https://www.thetradehq.com/courses/" + candidate.slug + (lesson ? "/" + lesson.slug : "");
+    const metadata = [
+      ["name", "description", description],
+      ["name", "robots", "index, follow"],
+      ["property", "og:title", title],
+      ["property", "og:description", description],
+      ["property", "og:url", url],
+      ["property", "og:type", lesson ? "article" : "website"],
+      ["property", "og:image", COURSE_SOCIAL_IMAGE],
+      ["name", "twitter:card", "summary_large_image"],
+      ["name", "twitter:title", title],
+      ["name", "twitter:description", description],
+      ["name", "twitter:image", COURSE_SOCIAL_IMAGE],
+    ];
+    for (const [attribute, key, value] of metadata) {
+      assert.ok(html.includes(attribute + '="' + key + '" content="' + escapeCourseHtml(value) + '"'), candidate.slug + ": complete scoped " + key);
+      assert.equal((html.match(new RegExp(attribute + '="' + key + '"', "g")) ?? []).length, 1, candidate.slug + ": one " + key);
+    }
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+    assert.doesNotMatch(html, /Old homepage|old-home-image/);
+    const bootstrap = JSON.parse(html.match(/id="approved-course-bootstrap" type="application\/json">([\s\S]*?)<\/script>/)![1]);
+    assert.deepEqual(bootstrap, candidate, "Social metadata cannot modify approved course content");
+    socialPages++;
+  }
+  const quoted = structuredClone(row.document);
+  quoted.description += ' A "quoted" example & a complete final word.';
+  const quotedHtml = renderApprovedCourse(socialShell, quoted)!;
+  assert.ok(quotedHtml.includes('name="description" content="' + escapeCourseHtml(quoted.description) + '"'), "Long approved metadata stays complete and escaped");
+}
+assert.equal(socialPages, 12);
+console.log("PASS twelve approved course heads: full descriptions, scoped Open Graph/Twitter fields, escaped text, unique tags and intact publication bootstrap");
+
 for (const row of rows) {
   const original = JSON.stringify(row.document);
   const candidate = applyCourseEditorialCorrections(row.document);
