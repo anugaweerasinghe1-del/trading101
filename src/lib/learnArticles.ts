@@ -29,10 +29,10 @@ export const LEARN_ARTICLES: LearnArticle[] = [
     readTime: "5 min read",
     sections: [
       {
-        heading: "What Is Paper Trading?",
+        heading: "What changes after fees and a lower price?",
         paragraphs: [
-          "Paper trading is the practice of simulating trades without using real money. Instead of risking your hard-earned savings, you use virtual currency to buy and sell stocks, ETFs, cryptocurrencies, and other financial instruments. The name refers to recording hypothetical transactions rather than sending real orders.",
-          "Today, paper trading is usually done digitally through simulated platforms. It can help beginners practise order entry, chart reading, record-keeping, and portfolio mechanics without risking real money. It is one practical way to learn how markets work, but it cannot reproduce every part of live trading, especially slippage, liquidity constraints, and the emotions attached to real losses.",
+          "At the assumed $22 exit in the example above, a 0.1% simulated buy fee on $100 is $0.10 and a 0.1% sell fee on $110 is $0.11. The hypothetical net gain is $9.79. Those selected inputs are not observed prices or a promise of execution.",
+          "If the five units instead fell from $20 to $18, the gross result would be a $10 loss before fees. Compare both paths rather than treating a favourable worksheet outcome as evidence of trading skill. Real markets add spread, slippage, liquidity constraints and the emotions attached to real losses.",
           "TradeHQ starts new practice portfolios with $100,000 in virtual cash. Its catalogue contains 170 instrument examples, including legacy entries; not every entry represents a currently available real-market instrument. Practice orders and resulting positions appear in the simulator's records, subject to its stated guest and account-data limitations. This is not a brokerage execution record."
         ]
       },
@@ -54,6 +54,7 @@ export const LEARN_ARTICLES: LearnArticle[] = [
       }
     ],
     relatedLinks: [
+      { href: "/start", label: "Your first paper trading session" },
       { href: "/trade", label: "Start paper trading with $100,000 virtual cash" },
       { href: "/trade/aapl", label: "Practice trading Apple (AAPL)" },
       { href: "/trade/btc", label: "Practice trading Bitcoin (BTC)" },

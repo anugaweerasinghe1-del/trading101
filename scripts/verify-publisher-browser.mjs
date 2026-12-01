@@ -20,6 +20,7 @@ import { verifyMobileRetentionUx } from "./verify-mobile-retention-ux.mjs";
 import { verifyGuidedLesson } from "./verify-guided-lesson.mjs";
 import { verifyComparisonArticle } from "./verify-comparison-article.mjs";
 import { verifySeoGeoBatch } from "./verify-seo-geo-batch.mjs";
+import { verifySeoGeoBatch2, verifySeoGeoBatch2GuestFlow } from "./verify-seo-geo-batch2.mjs";
 import { verifyCourseOverviewArticle } from "./verify-course-overview-article.mjs";
 import { verifyWikiShareContrast } from "./verify-wiki-share-contrast.mjs";
 import { verifySentinelContrast } from "./verify-sentinel-contrast.mjs";
@@ -508,12 +509,12 @@ try {
         const title = document.querySelector('main header h1');
         const gradient = getComputedStyle(title).backgroundImage;
         const stops = [...gradient.matchAll(/rgba?\\([^)]+\\)/g)].map(m => rgb(m[0]));
-        const accent = document.querySelector('main header p span');
+        const accent = document.querySelector('main header [data-route-answer]');
         return {titleSize:parseFloat(getComputedStyle(title).fontSize),stops:stops.length,title:stops.map(ratio),accent:ratio(rgb(getComputedStyle(accent).color))};
       })()`);
       assert.ok(contrast.titleSize>=24 && contrast.stops>=2, 'Measure actual large gradient title');
       assert.ok(contrast.title.every(r=>r>=3), 'Course title contrast at '+width+'px ('+mode+'): '+JSON.stringify(contrast));
-      assert.ok(contrast.accent>=4.5, 'Course accent text contrast at '+width+'px ('+mode+'): '+JSON.stringify(contrast));
+      assert.ok(contrast.accent>=4.5, 'Course answer text contrast at '+width+'px ('+mode+'): '+JSON.stringify(contrast));
     }
   }
   // Profile badges must include completed published courses and retain earlier
@@ -687,6 +688,10 @@ try {
   assert.deepEqual(nicheReferenceFailures, [], 'All niche reference-price and Bitcoin explanation checks pass');
   const seoGeoReceipt = await verifySeoGeoBatch({send,evaluate,waitUntil,origin});
   if (process.env.TRADEHQ_SEO_GEO_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_RECEIPT, JSON.stringify(seoGeoReceipt, null, 2) + "\n");
+  await import("./verify-seo-geo-batch2-data.ts");
+  const batch2 = await verifySeoGeoBatch2({send,evaluate,waitUntil,origin});
+  batch2.guestFlows = await verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origin});
+  if (process.env.TRADEHQ_SEO_GEO_BATCH2_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_BATCH2_RECEIPT, JSON.stringify(batch2, null, 2) + "\n");
   }
   }
   assert.deepEqual(runtimeErrors, [], 'No uncaught application JavaScript exceptions');

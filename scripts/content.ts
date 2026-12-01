@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 /**
  * Builds crawler-visible page content (real sections, not a loading
  * placeholder) for every prerendered route, from the same data modules
@@ -15,6 +16,7 @@ import { ARTICLE_REFERENCES } from "../src/lib/articleReferences";
 
 export interface PageSection {
   h: string;
+  id?: string;
   p?: string[];
   list?: string[];
 }
@@ -476,7 +478,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
   for (const s of strategies) {
     map.set(`/strategy/${s.slug}`, {
       sections: [
-        { h: "What it is", p: [s.oneLiner, s.depth.context] },
+        { h: "What it is", p: [...(getRouteMetadataOverride(`/strategy/${s.slug}`)?.answer ? [] : [s.oneLiner]), s.depth.context] },
         { h: "Market conditions that matter", p: [s.depth.regime] },
         { h: "Study context", p: [s.bestFor] },
         { h: "Limitations", p: [s.worstFor] },
@@ -639,6 +641,25 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
     });
   }
 
+  // Move the existing ETH/SOL accounting worksheet ahead of longer context.
+  for (const symbol of ["eth", "sol"]) {
+    const page = map.get(`/how-to-trade/${symbol}`)!;
+    const index = page.sections.findIndex(section => section.h === "Worked hypothetical accounting example");
+    const [worksheet] = page.sections.splice(index, 1);
+    page.sections.unshift(worksheet);
+  }
+  const anchors: [string, string, string][] = [
+    ["/start", "Step 1 — Understand an order before placing one", "first-practice-lesson"],
+    ["/about", "Editorial standards", "editorial-approach"],
+    ["/daily", "How the daily challenge works", "daily-scenario"],
+    ["/trade/qqq", "How to practise it here", "qqq-practice-entry"],
+    ...["fud", "bollinger-band-squeeze", "liquidation-cascade"].map(slug => [`/wiki/${slug}`, "Worked exercise and its limits", "worked-exercise"] as [string, string, string]),
+  ];
+  for (const [path, heading, id] of anchors) {
+    const section = map.get(path)?.sections.find(section => section.h === heading);
+    if (!section) throw new Error(`Missing target anchor section: ${path} ${heading}`);
+    section.id = id;
+  }
   return map;
 }
 

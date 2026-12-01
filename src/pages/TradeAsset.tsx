@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { DailyFxReference } from "@/components/trading/DailyFxReference";
 import NotFound from "./NotFound";
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -269,8 +271,9 @@ export default function TradeAsset() {
   // Page identity belongs to the URL, not the asynchronously loaded quote or
   // the instrument temporarily selected in the practice desk.
   const routeAsset = symbol ? findAssetBySymbol(symbol) : ASSETS[0];
-  const metaTitle = routeAsset ? generateAssetMetaTitle(routeAsset) : "Trade | TradeHQ";
-  const metaDescription = routeAsset ? generateAssetMetaDescription(routeAsset) : "";
+  const metadata = routeAsset ? getRouteMetadataOverride(`/trade/${routeAsset.id}`) : undefined;
+  const metaTitle = metadata?.title ?? ( routeAsset ? generateAssetMetaTitle(routeAsset) : "Trade | TradeHQ");
+  const metaDescription = metadata?.description ?? (routeAsset ? generateAssetMetaDescription(routeAsset) : "");
   const canonicalUrl = routeAsset
     ? `https://www.thetradehq.com/trade/${routeAsset.id}`
     : "https://www.thetradehq.com/trade";
@@ -490,11 +493,11 @@ export default function TradeAsset() {
           {selectedAsset && (
             <header className="pb-2">
               <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2 tracking-tight">
-                {selectedAsset.id === "btc" ? BITCOIN_SIMULATOR_SEO.h1 : `${selectedAsset.name} — Practice Trading Simulator`}
+                {metadata?.h1 ?? (selectedAsset.id === "btc" ? BITCOIN_SIMULATOR_SEO.h1 : `${selectedAsset.name} — Practice Trading Simulator`)}
               </h1>
-              <p className="text-sm text-muted-foreground mb-2 max-w-3xl">
+              {metadata?.answer ? <><RouteAnswer metadata={metadata} /><RouteNextActions metadata={metadata} /></> : <p className="text-sm text-muted-foreground mb-2 max-w-3xl">
                 Explore {selectedAsset.symbol} with $100,000 in virtual cash. Read simulated charts, compare position sizes, and review practice gains and losses. No real money is traded.
-              </p>
+              </p>}
               {selectedAsset.id === "eth" && <p className="text-sm text-muted-foreground mb-2 max-w-3xl">
                 New to Ethereum? <Link to="/how-to-trade/eth" className="font-medium text-primary underline underline-offset-4">Read the step-by-step Ethereum trading practice guide</Link> to understand ETH orders, costs and virtual portfolio review before using the simulator.
               </p>}
@@ -553,6 +556,15 @@ export default function TradeAsset() {
               </details>
             </section>
           )}
+
+          {selectedAsset?.id === "qqq" && <section id="qqq-practice-entry" className="scroll-mt-24 rounded-2xl border border-primary/25 bg-card/70 p-4 sm:p-5">
+            <h2 className="font-semibold">Start QQQ practice</h2>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm text-muted-foreground">
+              <li>Read the quote and chart labels; provider references, delayed or cached prices and simulated candles are different inputs.</li>
+              <li>Use the Buy control below to preview a virtual quantity, price and 0.1% fee. An order is optional.</li>
+              <li>Review the cash debit and holding in Portfolio. Real spreads, slippage and fund ownership are not reproduced.</li>
+            </ol>
+          </section>}
 
           {/* The virtual-order launcher must precede charts and all long-form
               educational/SEO sections on phones. One accessible drawer only. */}

@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const audit='docs/audits/seo-geo-batch-2-2026-12-01/';
+const contracts=JSON.parse(readFileSync(audit+'expectations.json','utf8'));
+const baseline=JSON.parse(readFileSync(audit+'before.json','utf8'));
+const httpBefore=JSON.parse(readFileSync(audit+'http-before.json','utf8'));
+const normalize=text=>text.replace(/\s+/g,' ').trim();
+
+/** Independent approved-copy contract, public content only; no account or order submissions. */
+export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTarget=fetch}) {
+ const http=new Map(),frames=[];
+ const get=async url=>{
+  if(!http.has(url)) {
+   const r=await fetchTarget(url,{redirect:'manual'}),body=await r.text();
+   assert.equal(r.status,200,'HTTP target '+url);
+   http.set(url,{status:r.status,body,xRobotsTag:r.headers.get('x-robots-tag')||''});
+  }
+  return http.get(url);
+ };
+ try {
+  for(const before of baseline.frames) {
+   const {path,js,width}=before,c=contracts[path],canonical='https://www.thetradehq.com'+path;
+   const response=await get(origin+path),oldHttp=httpBefore.find(r=>r.path===path);
+   if(origin==='https://www.thetradehq.com')assert.equal(response.xRobotsTag,oldHttp.xRobotsTag||'',path+' unchanged production indexability');
+   if(origin.endsWith('.pages.dev'))assert.match(response.xRobotsTag,/noindex/i,'Preview remains noindex');
+   await send('Emulation.setScriptExecutionDisabled',{value:!js});
+   await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
+   await send('Page.navigate',{url:origin+path});
+   await waitUntil(`location.pathname===${JSON.stringify(path)}&&document.readyState==='complete'&&document.querySelector('main h1')?.textContent===${JSON.stringify(c?.h1??before.h1)}${js?"&&!!document.querySelector('meta[data-rh]')&&!document.querySelector('meta[data-static-head]')&&!document.querySelector('#prerender-seo')":""}`,'Batch 2 page ready '+path);
+   if(c)await waitUntil(`(()=>{const p=document.querySelector('main [data-route-answer]');if(!p?.getClientRects().length)return false;for(let e=p;e;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||s.visibility!=='visible'||Number(s.opacity)<0.99)return false;}return true;})()`,'Visible Batch 2 answer '+path);
+   const a=await evaluate(`(()=>{const h=document.querySelector('main h1'),main=document.querySelector('main'),p=main.querySelector('[data-route-answer]'),keys=['description','og:title','og:description','twitter:title','twitter:description','robots'];return {title:document.title,h1:h.textContent,h1s:main.querySelectorAll('h1').length,canonical:[...document.querySelectorAll('link[rel=canonical]')].map(e=>e.href),meta:Object.fromEntries(keys.map(k=>[k,[...document.querySelectorAll('meta[name="'+k+'"],meta[property="'+k+'"]')].map(e=>e.content)])),answer:{count:main.querySelectorAll('[data-route-answer]').length,next:h.nextElementSibling?.textContent,tag:h.nextElementSibling?.tagName,top:p?.getBoundingClientRect().top,bottom:p?.getBoundingClientRect().bottom},example:main.querySelector('[data-route-example]')?.textContent,bodyText:document.body.innerText,text:main.innerText,paragraphs:[...main.querySelectorAll('p')].map(e=>e.textContent),links:[...main.querySelectorAll('[data-route-next-actions] a')].map(e=>({href:e.getAttribute('href'),label:e.textContent.trim(),visible:!!e.getClientRects().length})),ids:[...main.querySelectorAll('[id]')].map(e=>e.id),schemaTypes:[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(e=>{try{const d=JSON.parse(e.textContent);return (Array.isArray(d)?d:[d]).flatMap(v=>v['@type']||[])}catch{return []}}).sort(),overflow:document.documentElement.scrollWidth>innerWidth};})()`);
+   assert.equal(a.h1s,1,path+' one H1');assert.equal(a.overflow,false,path+' '+width+' no overflow');
+   assert.deepEqual(a.canonical,[canonical],path+' one self-canonical');
+   assert.deepEqual(a.meta.robots,before.meta.robots,path+' unchanged DOM indexability');
+   assert.deepEqual(a.schemaTypes,before.schemaTypes,path+' existing schema types, no added FAQ');
+   if(c) {
+    assert.equal(a.title,c.title,path);assert.deepEqual(a.meta.description,[c.description],path);
+    for(const key of ['og:title','twitter:title']) {assert.equal(a.meta[key].length,before.meta[key].length,path+' preserve social presence');if(a.meta[key].length)assert.deepEqual(a.meta[key],[c.title],path+' '+key);}
+    for(const key of ['og:description','twitter:description']) {assert.equal(a.meta[key].length,before.meta[key].length,path+' preserve social presence');if(a.meta[key].length)assert.deepEqual(a.meta[key],[c.description],path+' '+key);}
+    assert.equal(a.answer.count,1,path+' one marked answer');assert.equal(a.answer.tag,'P');assert.equal(a.answer.next,c.answer,path+' exact answer directly below H1');
+    assert.ok(a.answer.top>=0&&a.answer.bottom<=900,path+' complete answer is on first screen');
+    assert.equal(normalize(a.bodyText).split(c.answer).length-1,1,path+' no duplicated intro anywhere visible');
+    if(c.example){assert.equal(a.example,c.example);assert.equal(normalize(a.bodyText).split(c.example).length-1,1,path+' example moved once');}
+    for(const link of c.links) {
+     assert.ok(a.links.some(l=>l.href===link.href&&l.label===link.label&&l.visible),path+' next action '+link.label);
+     const dest=new URL(link.href,origin);if(dest.hash){assert.equal(dest.pathname,path,'Same-page anchor');assert.ok(a.ids.includes(decodeURIComponent(dest.hash.slice(1))),path+' resolved anchor '+dest.hash);}
+     dest.hash='';
+     if(dest.origin!==origin&&origin.startsWith('http://127.0.0.1')) {
+      assert.equal(httpBefore.find(row=>row.path===dest.href)?.status,200,'External source has a separately recorded live baseline');continue;
+     }
+     const r=await get(dest.href);
+     if(dest.origin===origin)assert.ok(r.body.includes('rel="canonical" href="https://www.thetradehq.com'+dest.pathname+'"'),'Internal link canonical '+dest.pathname);
+    }
+   } else {
+    assert.equal(a.title,before.title,path+' control title');assert.deepEqual(a.meta,before.meta,path+' control metadata');assert.equal(a.h1,before.h1);
+    if(before.content!==null)assert.equal(normalize(a.text),before.content,path+' unchanged control content');
+    assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),before.editorialParagraphs,path+' unchanged editorial paragraphs');
+   }
+   frames.push({path,js,width,status:response.status,title:a.title,h1:a.h1,canonical:a.canonical,meta:a.meta,answer:c?a.answer.next:null,answerTop:c?a.answer.top:null,answerBottom:c?a.answer.bottom:null,example:a.example??null,links:c?a.links:[],schemaTypes:a.schemaTypes,result:'PASS'});
+  }
+ } finally {await send('Emulation.setScriptExecutionDisabled',{value:false});}
+ console.log(`PASS SEO/GEO Batch 2: ${frames.length} cases, 15 targets + 5 controls × mobile/desktop × JS off/on; status, exact head, one canonical/H1, indexability, visible unique leads, verified links, schema types and layout.`);
+ return {frames,links:[...http].map(([url,r])=>({url,status:r.status,xRobotsTag:r.xRobotsTag})),result:'PASS'};
+}
+
+/** Disposable guest browser only. Opens an order preview; never confirms an order. */
+export async function verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origin}) {
+ await send('Emulation.setScriptExecutionDisabled',{value:false});
+ await send('Emulation.setDeviceMetricsOverride',{width:320,height:900,deviceScaleFactor:1,mobile:true});
+ await send('Page.navigate',{url:origin+'/trade/qqq'});
+ await waitUntil(`document.querySelector('button[aria-label="Practice QQQ (virtual): open order panel"]')?.getClientRects().length&&!document.querySelector('#prerender-seo')`,'QQQ guest launcher');
+ assert.deepEqual(await evaluate(`Object.keys(localStorage).filter(k=>k.includes('auth-token'))`),[],'Fresh guest, no signed-in account');
+ await evaluate(`document.querySelector('button[aria-label="Practice QQQ (virtual): open order panel"]').click()`);
+ await waitUntil(`!!document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]')`,'QQQ amount input');
+ await waitUntil(`(()=>{const r=document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]').getBoundingClientRect();return r.height>0&&r.width>0&&r.top>=0&&r.bottom<900;})()`,'QQQ drawer is visible');
+ await new Promise(resolve=>setTimeout(resolve,350));
+ await evaluate(`document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]').focus()`);
+ await send('Input.insertText',{text:'1'});
+ await waitUntil(`[...document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]').closest('[role="dialog"]').querySelectorAll('button')].some(b=>b.textContent.trim()==='Buy QQQ'&&!b.disabled)`,'QQQ one-unit guest preview');
+ const qqq=await evaluate(`document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]').closest('[role="dialog"]').innerText`);
+ assert.match(qqq,/QQQ/);assert.match(qqq,/Virtual execution input/);
+ const price=Number(qqq.match(/\$([\d,.]+) USD\/unit/)[1].replaceAll(',',''));
+ const total=Number(qqq.match(/Total \(USD\)\s*\$([\d,.]+)/)[1].replaceAll(',',''));
+ assert.ok(price>0&&Math.abs(total-price*1.001)<=0.03,'One-unit preview includes the 0.1% simulated fee, allowing displayed-price rounding');
+ await evaluate(`document.querySelector('button[aria-label="Close order panel"]').click()`);
+ await send('Page.navigate',{url:origin+'/daily'});
+ await waitUntil(`!!document.querySelector('#daily-scenario button')&&!document.querySelector('#prerender-seo')`,'Daily guest scenario');
+ // Only disposable local guest progress is reset; no authentication or remote write.
+ await evaluate(`window.__batch2BeforeReload=true;localStorage.removeItem('tradehq:daily-streak');localStorage.removeItem('tradehq:deeper-practice:v1')`);
+ await send('Page.reload');
+ await waitUntil(`!window.__batch2BeforeReload&&document.readyState==='complete'&&!document.querySelector('#prerender-seo')&&!!document.querySelector('#daily-scenario button:not(:disabled)')`,'Fresh daily choice');
+ await evaluate(`document.querySelector('#daily-scenario button:not(:disabled)').click()`);
+ await waitUntil(`document.querySelector('main').textContent.includes('Decision Review')&&!!localStorage.getItem('tradehq:daily-streak')`,'Daily choice explanation and saved guest progress');
+ await waitUntil(`!!document.querySelector('button[aria-controls="case-study-content"]')`,'Optional longer case action');
+ await evaluate(`document.querySelector('button[aria-controls="case-study-content"]').click()`);
+ await waitUntil(`!!document.querySelector('#case-study-content input[type="radio"]')`,'Daily longer case opens');
+ assert.match(await evaluate(`document.querySelector('#case-study-content').innerText`),/Question 1 of 10/);
+ await evaluate(`document.querySelector('#case-study-content input[type="radio"]').click()`);
+ await waitUntil(`[...document.querySelectorAll('#case-study-content button')].some(b=>b.textContent.startsWith('Check answer')&&!b.disabled)`,'Daily answer selection enables check');
+ await evaluate(`[...document.querySelectorAll('#case-study-content button')].find(b=>b.textContent.startsWith('Check answer')).click()`);
+ await waitUntil(`!!document.querySelector('#case-study-content [role="status"]')`,'Daily worked explanation');
+ await evaluate(`[...document.querySelectorAll('#case-study-content button')].find(b=>b.textContent.trim()==='Next question').click()`);
+ await waitUntil(`document.querySelector('#case-study-content').innerText.includes('Question 2 of 10')`,'Daily next question');
+ await evaluate(`window.__batch2BeforeReload=true`);
+ await send('Page.reload');
+ await waitUntil(`!window.__batch2BeforeReload&&document.readyState==='complete'&&!document.querySelector('#prerender-seo')&&!!document.querySelector('button[aria-controls="case-study-content"]')`,'Reloaded Daily');
+ await evaluate(`document.querySelector('button[aria-controls="case-study-content"]').click()`);
+ await waitUntil(`document.querySelector('#case-study-content')?.innerText.includes('Question 2 of 10')`,'Daily guest progress retained across reload');
+ assert.deepEqual(await evaluate(`Object.keys(localStorage).filter(k=>k.includes('auth-token'))`),[],'Still guest, no signed-in account');
+ console.log('PASS Batch 2 guest flows: QQQ quantity/fee preview (no order submitted); Daily choice/explanation, optional case and saved question progress after reload; no account writes.');
+ return {qqq:'PASS: guest quantity and 0.1% fee preview; no order submitted',daily:'PASS: scenario choice/explanation, optional ten-question case, next question and reload persistence',accountWrites:0};
+}

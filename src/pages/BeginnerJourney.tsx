@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
@@ -27,6 +29,7 @@ const steps = [
 const money = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 
 export default function BeginnerJourney() {
+  const metadata = getRouteMetadataOverride("/start")!;
   const [progress, setProgress] = useState(readJourney);
   const { user } = useAuth();
   const [guestPortfolio, setGuestPortfolio] = useState<Portfolio>(getPortfolio);
@@ -89,19 +92,17 @@ export default function BeginnerJourney() {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Helmet>
-        <title>Start Here — Your First Virtual Trade Journey | TradeHQ</title>
-        <meta name="description" content="A guided beginner lesson, voluntary virtual trade, portfolio reflection and next practice steps. Free, no real money and no account required." />
+        <title>{metadata.title}</title>
+        <meta name="description" content={metadata.description} />
         <link rel="canonical" href="https://www.thetradehq.com/start" />
       </Helmet>
       <Navigation />
       <main className="container max-w-5xl mx-auto px-4 sm:px-6 pt-28 pb-20 flex-1">
         <header className="mb-8">
           <p className="text-xs uppercase tracking-[0.18em] text-primary font-semibold">Start here · TradeHQ learning journey</p>
-          <h1 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight">Your first virtual trade, explained.</h1>
-          <p className="mt-4 text-base text-muted-foreground max-w-3xl leading-relaxed">
-            Five connected steps: understand an order, practise once, see where the money went, reflect, and learn what to try next.
-            Every example is educational. No brokerage account or real money is involved.
-          </p>
+          <h1 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight">{metadata.h1}</h1>
+          <RouteAnswer metadata={metadata} />
+          <RouteNextActions metadata={metadata} />
         </header>
         {stage === 0 && (
           <section aria-label="Begin with Daily Practice" className="mb-6 rounded-2xl border border-primary/40 bg-primary/5 p-5 sm:p-6 space-y-3">
@@ -136,7 +137,7 @@ export default function BeginnerJourney() {
           <p className="mt-3 text-xs text-muted-foreground">Your place is saved on this browser; when signed in, lesson and journey progress also sync privately to your account when online. Portfolio backups protect separate trading history, not course progress.</p>
         </Card>
 
-        <Card className="p-5 sm:p-8 space-y-5" aria-live="polite">
+        <Card id="first-practice-lesson" className="p-5 sm:p-8 space-y-5 scroll-mt-24" aria-live="polite">
           <div className="flex items-center gap-2 text-primary text-sm font-semibold"><Compass className="h-4 w-4" /> Step {stage + 1} of 5 · {steps[stage].title}</div>
           {stage === 0 && <>
             <h2 className="text-2xl font-bold">A quote is not a guaranteed execution price.</h2>

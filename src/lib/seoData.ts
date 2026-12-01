@@ -649,7 +649,7 @@ export const STRATEGIES: Strategy[] = [
       "Compare later continuation and reversal cases under the same sampling and cost assumptions.",
       "Treat entry and exit choices as separate hypothetical rules. TradeHQ’s RSI-style practice value is not a standard historical RSI calculation."
     ],
-    "example": "In a fictional price dataset, an oscillator crosses a selected descriptive threshold. Compare a later continuation and a later reversal. Neither the reading nor a candlestick label establishes a price prediction or an instruction to transact.",
+    "example": "Use the continuing-trend example above to compare a later reversal with a further rise. Record the calculation and interval before interpreting either path; the conventional thresholds do not determine an entry or exit.",
     "successRate": "RSI-based results can vary sharply by market regime and rule set. Test the same rules in ranging and trending periods rather than relying on a fixed win-rate claim.",
     "depth": {
       "context": "RSI compares smoothed recent gains and losses over a selected lookback and scales the result between zero and 100. Fourteen periods is a common setting; the interval must also be stated. Conventional threshold labels describe the calculation. They do not establish that an asset is mispriced or that a price reversal must follow.",
@@ -680,7 +680,7 @@ export const STRATEGIES: Strategy[] = [
       "Choose fictional entry and exit assumptions before calculating results, including a case where price moves before entry.",
       "Compare costs and alternative rules in a worksheet. TradeHQ does not provide a MACD overlay or genuine short selling."
     ],
-    "example": "In a fictional indicator sequence, mark a crossing and compare two alternative subsequent price paths. A selected favorable path is not an observed return, an execution guarantee or a rule for an actual order.",
+    "example": "Use the failed-crossover example above to compare a later recovery with a continued decline. Include costs and specify whether the signal was recorded at bar close; neither path validates an actual order rule.",
     "successRate": "MACD results vary by timeframe, market and exit rule. A selected sample's payoff distribution and drawdown describe those assumptions, not expected future performance.",
     "depth": {
       "context": "MACD subtracts a 26-period exponential moving average from a 12-period average and compares the result with a 9-period signal line. These historical inputs create lag. A crossover can persist or reverse; the calculation does not establish a win rate, profitability or how many false starts a rule filters.",

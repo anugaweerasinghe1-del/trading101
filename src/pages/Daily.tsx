@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import type { CSSProperties } from "react";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
@@ -32,6 +34,7 @@ const dailyDarkPalette = {
 } as CSSProperties;
 
 export default function Daily() {
+  const metadata = getRouteMetadataOverride("/daily")!;
   const location = useLocation();
   const reviewMistakes = new URLSearchParams(location.search).get("review") === "mistakes";
   const [deeperOpen, setDeeperOpen] = useState(reviewMistakes);
@@ -91,12 +94,12 @@ export default function Daily() {
   return (
     <>
       <Helmet>
-        <title>Daily Trading Challenge — Build Your Streak | TradeHQ</title>
-        <meta name="description" content="A quick fictional scenario and an optional ten-question case study with calculations, labelled visuals and worked answers. Practise from 50 rotating cases and build your streak for free." />
+        <title>{metadata.title}</title>
+        <meta name="description" content={metadata.description} />
         <link rel="canonical" href="https://www.thetradehq.com/daily" />
         <meta name="robots" content="index, follow" />
-        <meta property="og:title" content="Daily Trading Challenge — TradeHQ" />
-        <meta property="og:description" content="A fictional trading scenario from a rotating bank each day. Build your streak through educational practice. Free." />
+        <meta property="og:title" content={metadata.title} />
+        <meta property="og:description" content={metadata.description} />
         <meta property="og:url" content="https://www.thetradehq.com/daily" />
         <meta property="og:type" content="website" />
         <script type="application/ld+json">{JSON.stringify({
@@ -141,11 +144,10 @@ export default function Daily() {
                   backgroundClip: "text",
                 }}
               >
-                Today's Trading Scenario
+                {metadata.h1}
               </h1>
-              <p className="text-foreground/70 max-w-xl mx-auto text-[15px] leading-relaxed">
-                A quick scenario plus an optional 10-question case study. Compare assumptions, work through the answers and build your streak; no direction is a guaranteed forecast.
-              </p>
+              <RouteAnswer metadata={metadata} centered />
+              <RouteNextActions metadata={metadata} centered />
             </header>
 
             <p className="mb-7 text-sm text-muted-foreground">
@@ -188,8 +190,8 @@ export default function Daily() {
             )}
 
             {/* Challenge card — world-class premium */}
-            <article
-              className="relative overflow-hidden rounded-[28px] p-6 md:p-12 border border-white/[0.08] mb-6"
+            <article id="daily-scenario"
+              className="scroll-mt-24 relative overflow-hidden rounded-[28px] p-6 md:p-12 border border-white/[0.08] mb-6"
               style={{
                 ...dailyDarkPalette,
                 backgroundColor: "hsl(0 0% 4%)",

@@ -648,7 +648,8 @@ async function main(){
     await wait(()=>devtools.evaluate("document.querySelector('[data-route-loading] [role=status]')?.textContent.includes('Loading your page')"),"visible route loading status",3000);
     assert.ok(await devtools.evaluate("document.querySelector('#root')?.innerText.length>60"),"Pending route must not leave a blank root");
     holdLearnModule=false;releaseLearnModules.splice(0).forEach(release=>release());
-    await wait(()=>devtools.evaluate("[...document.querySelectorAll('h1')].some(e=>e.textContent.includes('Learn Trading')) && !document.querySelector('[data-route-loading]')"),"Learn after delayed module release");
+    const learnHeading = JSON.parse(readFileSync("docs/audits/seo-geo-batch-2-2026-12-01/expectations.json", "utf8"))["/learn"].h1;
+    await wait(()=>devtools.evaluate(`document.querySelector('main h1')?.textContent===${JSON.stringify(learnHeading)} && !document.querySelector('[data-route-loading]')`),"Learn after delayed module release");
     console.log("ISOLATED_ROUTE_LOADING_PASS: actual compiled Learn module held; visible accessible loading; actual Learn rendered after release.");
     // Exercise real guest order controls before the fixture signs in. No
     // production data or provider is reachable from this loopback browser.
@@ -1904,7 +1905,7 @@ async function main(){
     await wait(() => devtools.evaluate(`!!document.querySelector('a[href="${courseLesson}"] svg[class*="check"]')`), "Open course reflects restored lesson without reload");
     await setRestoredProgress({});
     await loadDocument(origin + "/courses");
-    const card = `document.querySelector('a[href="${coursePath}"]')`;
+    const card = `document.querySelector('#tracks a[href="${coursePath}"]')`;
     await wait(() => devtools.evaluate(card + "?.textContent.includes('0% complete')"), "Open catalog shows initial completion");
     await setRestoredProgress(restoredTrack);
     await wait(() => devtools.evaluate(card + "?.textContent.includes('20% complete')"), "Open catalog reflects restored completion without reload");

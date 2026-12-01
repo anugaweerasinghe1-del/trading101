@@ -686,7 +686,7 @@ export function uniqueRoutes(): RouteMeta[] {
   for (const r of [...buildRoutes(), ...extraRoutes()]) map.set(r.path, r);
   return Array.from(map.values()).map((r) => {
     const metadata = getRouteMetadataOverride(r.path);
-    return { ...r, title: metadata?.title ?? fitTitle(r.title), description: metadata?.description ?? fitDescription(r.description) };
+    return { ...r, title: metadata?.title ?? fitTitle(r.title), description: metadata?.description ?? fitDescription(r.description), h1: metadata?.h1 ?? r.h1, summary: metadata?.answer ?? r.summary };
   });
 
 }

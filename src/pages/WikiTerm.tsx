@@ -1,3 +1,4 @@
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { useParams, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
@@ -38,8 +39,8 @@ const WikiTerm = () => {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": `${term.term} — Explanation & Learning Exercise | TradeHQ Wiki`,
-    "description": `${term.definition}`,
+    "headline": metadata?.h1 ?? `${term.term} — Explanation & Learning Exercise | TradeHQ Wiki`,
+    "description": metadata?.answer ?? term.definition,
     "author": { "@type": "Person", "name": "Anuga Weerasinghe", "url": `${DOMAIN}/about` },
     "publisher": {
       "@type": "Organization",
@@ -53,7 +54,7 @@ const WikiTerm = () => {
     "@context": "https://schema.org",
     "@type": "DefinedTerm",
     "name": term.term,
-    "description": term.definition,
+    "description": metadata?.answer ?? term.definition,
     "inDefinedTermSet": {
       "@type": "DefinedTermSet",
       "name": "TradeHQ Trading Glossary",
@@ -137,9 +138,9 @@ const WikiTerm = () => {
             </div>
 
             <h1 className="text-3xl md:text-4xl font-black text-foreground tracking-tight mb-2 leading-tight">
-              What is <span className="text-primary">{term.term}</span>?
+              {metadata?.h1 ?? <>What is <span className="text-primary">{term.term}</span>?</>}
             </h1>
-            {metadata && <p data-route-answer className="mt-4 text-sm leading-relaxed text-foreground/85">{term.definition}</p>}
+            {metadata?.answer ? <><RouteAnswer metadata={metadata} /><RouteNextActions metadata={metadata} /></> : metadata && <p data-route-answer className="mt-4 text-sm leading-relaxed text-foreground/85">{term.definition}</p>}
           </motion.div>
 
               <p className="text-sm text-muted-foreground mb-6">
@@ -193,7 +194,7 @@ const WikiTerm = () => {
           </Card>
 
           {worksheet && <section className="mt-6 space-y-3" aria-label="Worked glossary exercise">
-            <h2 className="text-lg font-bold">Worked exercise and its limits</h2>
+            <h2 id={metadata?.answer ? "worked-exercise" : undefined} className="text-lg font-bold scroll-mt-24">Worked exercise and its limits</h2>
             <p className="text-sm leading-relaxed">{worksheet.exercise}</p>
             <h3 className="font-semibold">References and scope</h3>
             <ul className="list-disc pl-5 space-y-2">{worksheet.references.map(reference => <li key={reference.href}>

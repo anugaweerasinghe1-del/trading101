@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { Helmet } from "react-helmet-async";
 import { useEffect } from "react";
 import { Navigation } from "@/components/Navigation";
@@ -91,6 +93,7 @@ const difficultyColors: Record<string, string> = {
 };
 
 export default function Learn() {
+  const metadata = getRouteMetadataOverride("/learn")!;
   const { tracks } = useCourseCatalog();
   useEffect(() => {
     // The learning hub is a valid voluntary education entry point, not only
@@ -111,21 +114,21 @@ export default function Learn() {
   return (
     <>
       <Helmet>
-        <title>Learn Trading — Free Beginner to Advanced Guides | TradeHQ</title>
-        <meta name="description" content="Free trading education for stocks, crypto, technical analysis and risk management. Practice with $100K virtual cash. No signup required — TradeHQ." />
+        <title>{metadata.title}</title>
+        <meta name="description" content={metadata.description} />
         <link rel="canonical" href="https://www.thetradehq.com/learn" />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="Learn Trading — Free Beginner to Advanced Guides" />
-        <meta property="og:description" content="Explore trading concepts with free beginner-to-advanced lessons, worked examples and $100K in virtual cash. No signup required." />
+        <meta property="og:title" content={metadata.title} />
+        <meta property="og:description" content={metadata.description} />
         <meta property="og:url" content="https://www.thetradehq.com/learn" />
         <meta property="og:image" content="https://www.thetradehq.com/tradehq-preview-2026.png" />
         <meta property="og:image:width" content="1731" />
         <meta property="og:image:height" content="909" />
         <meta property="og:site_name" content="TradeHQ" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Learn Trading — Free Beginner to Advanced Guides" />
-        <meta name="twitter:description" content="Free trading education: stocks, crypto, technical analysis & more. Practice with $100K virtual cash." />
+        <meta name="twitter:title" content={metadata.title} />
+        <meta name="twitter:description" content={metadata.description} />
         <meta name="twitter:image" content="https://www.thetradehq.com/tradehq-preview-2026.png" />
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       </Helmet>
@@ -153,11 +156,9 @@ export default function Learn() {
 
             <header className="mb-7 max-w-3xl">
               <p className="text-xs font-semibold uppercase tracking-[0.15em] text-primary">Free trading education</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Learn Trading, One Step at a Time</h1>
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Pick up your next lesson, or begin with a simple explanation of orders and fees.
-                All lessons are educational; the simulator uses virtual money only.
-              </p>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{metadata.h1}</h1>
+              <RouteAnswer metadata={metadata} />
+              <RouteNextActions metadata={metadata} />
               <p className="mt-3 text-sm text-muted-foreground">
                 New to paper trading? <Link to="/start" className="font-medium text-primary underline underline-offset-4">Follow the five-step first virtual trade guide</Link>, or <Link to="/daily" className="font-medium text-primary underline underline-offset-4">try a free hypothetical Daily Practice exercise</Link> before choosing a course.
               </p>

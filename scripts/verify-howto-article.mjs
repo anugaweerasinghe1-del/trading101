@@ -1,3 +1,4 @@
+import {getRouteMetadataOverride} from "../src/lib/routeMetadataOverrides.ts";
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
@@ -13,7 +14,7 @@ export async function verifyHowToArticle({send,evaluate,waitUntil,origin,delay,d
     await send('Page.navigate',{url:'about:blank'});
     await waitUntil(`location.href==='about:blank'&&document.readyState==='complete'`,'Fresh guide context');
     await send('Page.navigate',{url:origin+path});
-    await waitUntil(`document.querySelector('main h1')?.textContent===${JSON.stringify('Learn '+asset.fullName+' — Virtual Practice')}&&!document.querySelector('#prerender-seo')`,'Guide hydrates');
+    await waitUntil(`document.querySelector('main h1')?.textContent===${JSON.stringify(getRouteMetadataOverride(path)?.h1 ?? ('Learn '+asset.fullName+' — Virtual Practice'))}&&!document.querySelector('#prerender-seo')`,'Guide hydrates');
     await delay(100);
     const row=await evaluate(`(()=>{const main=document.querySelector('main');return {path:location.pathname,text:main.textContent.replace(/\\s+/g,' ').trim().toLowerCase(),mainPath:main.getAttribute('data-publisher-notes'),articles:[...document.querySelectorAll('[data-publisher-notes]')].map(e=>e.tagName),links:[...main.querySelectorAll('a')].map(a=>a.href),overflow:document.documentElement.scrollWidth>innerWidth+1};})()`);
     assert.deepEqual(row.articles,['MAIN'],'One guide article before footer '+path+' at '+width);
