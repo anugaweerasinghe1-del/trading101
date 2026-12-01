@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, existsSync, readdirSync, unlinkSync } from "node:fs";
 import { resolve } from "node:path";
 import { RETIRED_MEDIA_PATHS } from "./retired-media.mjs";
+import { BROWSER_SECURITY_HEADERS } from "./browser-security-headers.mjs";
 
 const dir = resolve(process.cwd(), "dist");
 const shellFile = resolve(dir, "app-shell.html");
@@ -47,9 +48,11 @@ const pagesDevNoindex =
   "/media-credits.json\n  X-Robots-Tag: noindex\n" +
   "https://:project.pages.dev/*\n  X-Robots-Tag: noindex\n" +
   "https://:version.:project.pages.dev/*\n  X-Robots-Tag: noindex\n";
-writeFileSync(resolve(dir, "_headers"), productionApproved
-  ? pagesDevNoindex
-  : "/*\n  X-Robots-Tag: noindex\n" + pagesDevNoindex, "utf8");
+const securityHeaders = Object.entries(BROWSER_SECURITY_HEADERS)
+  .map(([name, value]) => "  " + name + ": " + value + "\n").join("");
+writeFileSync(resolve(dir, "_headers"), "/*\n"
+  + (productionApproved ? "" : "  X-Robots-Tag: noindex\n")
+  + securityHeaders + pagesDevNoindex, "utf8");
 const include = [
   "/auth", "/reset-password", "/admin", "/admin/*",
   "/trader/*", "/trade/*", "/challenge", "/challenge/*",

@@ -1,3 +1,4 @@
+import "./verify-browser-security-headers";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { uniqueRoutes, DOMAIN } from "./routes";
