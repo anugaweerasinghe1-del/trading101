@@ -18,7 +18,8 @@ Controls are `/`, `/trade/btc`, `/wiki/macd-histogram`, `/compare/bitcoin-vs-gol
 
 - `npm run build:cloudflare`: PASS, including the repository's content, SEO and Cloudflare compatibility assertions.
 - Exact batch matrix: PASS, 36 frames; `after-local.json` records the resulting metadata, H1s, canonicals, answers and schema types.
-- Existing publisher-browser phases: pending final run below.
+- Existing publisher-browser phase 6: PASS in full, retaining all original interaction, article, source, contrast and navigation assertions. Other phases run in the required protected Cloudflare compatibility job.
+- Immutable Cloudflare preview `6cf25d9e-b0ac-4b7a-a4ad-311c8e6da073` for application commit `05db9b8451d8a3fbe59871d4ccbc51696da9703a`: SUCCESS; the same 36-frame batch contract passed against `https://6cf25d9e.tradehq-preview.pages.dev`. Native check identity is recorded in `preview-native.json`.
 - Independent diff review: targeted row edits, shared metadata and rendering changes only; no hooks added, no new schema type, no external account/settings changes. The glossary worksheet file is unchanged.
 
 Older assertions for the generic NVDA/glossary titles and former RSI summary were updated narrowly to the approved target metadata and reversal caveat; other-route guards remain. The shared publisher-content assertion accounts for the target summary moving directly below H1. An initial phase-6 run passed the new matrix but missed a transient chart-loading state after new checks had warmed trading pages; the new checks now run last to preserve existing test order and initial state. No application change or relaxed assertion was used for that test isolation adjustment.
