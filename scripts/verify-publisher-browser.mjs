@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { spawn, spawnSync } from "node:child_process";
-import { readFileSync, existsSync, mkdtempSync } from "node:fs";
+import { readFileSync, existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { resolve, join, extname } from "node:path";
 import { tmpdir } from "node:os";
@@ -19,6 +19,7 @@ import { verifyMobileNavigation } from "./verify-mobile-navigation.mjs";
 import { verifyMobileRetentionUx } from "./verify-mobile-retention-ux.mjs";
 import { verifyGuidedLesson } from "./verify-guided-lesson.mjs";
 import { verifyComparisonArticle } from "./verify-comparison-article.mjs";
+import { verifySeoGeoBatch } from "./verify-seo-geo-batch.mjs";
 import { verifyCourseOverviewArticle } from "./verify-course-overview-article.mjs";
 import { verifyWikiShareContrast } from "./verify-wiki-share-contrast.mjs";
 import { verifySentinelContrast } from "./verify-sentinel-contrast.mjs";
@@ -684,6 +685,8 @@ try {
     assert.equal(await evaluate(`document.documentElement.scrollWidth > innerWidth+1`), false, symbol + ': guide fits mobile');
   }
   assert.deepEqual(nicheReferenceFailures, [], 'All niche reference-price and Bitcoin explanation checks pass');
+  const seoGeoReceipt = await verifySeoGeoBatch({send,evaluate,waitUntil,origin});
+  if (process.env.TRADEHQ_SEO_GEO_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_RECEIPT, JSON.stringify(seoGeoReceipt, null, 2) + "\n");
   }
   }
   assert.deepEqual(runtimeErrors, [], 'No uncaught application JavaScript exceptions');

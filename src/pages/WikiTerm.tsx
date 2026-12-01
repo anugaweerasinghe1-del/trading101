@@ -11,6 +11,7 @@ import { Card } from "@/components/ui/card";
 import { ArrowRight, BookOpen, Clock, Share2, Zap, CheckCircle2, TrendingUp } from "lucide-react";
 import { motion } from "framer-motion";
 import NotFound from "./NotFound";
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 
 const DOMAIN = "https://www.thetradehq.com";
 
@@ -25,6 +26,10 @@ const WikiTerm = () => {
   const worksheet = slug ? GLOSSARY_WORKSHEETS[slug] : undefined;
 
   if (!term) return <NotFound />;
+
+  const metadata = getRouteMetadataOverride(`/wiki/${term.slug}`);
+  const title = metadata?.title ?? `${term.term} — Explanation & Learning Exercise | TradeHQ Wiki`;
+  const description = metadata?.description ?? `${firstCompleteSentence(term.definition)} Learn the concept with examples and simulated practice on TradeHQ.`;
 
   const relatedTerms = term.relatedTerms
     .map((rs) => tradingGlossary.find((t) => t.slug === rs))
@@ -85,22 +90,22 @@ const WikiTerm = () => {
   return (
     <>
       <Helmet>
-        <title>{term.term} — Explanation & Learning Exercise | TradeHQ Wiki</title>
+        <title>{title}</title>
         <meta
           name="description"
-          content={`${firstCompleteSentence(term.definition)} Learn the concept with examples and simulated practice on TradeHQ.`}
+          content={description}
         />
         <link rel="canonical" href={`${DOMAIN}/wiki/${term.slug}`} />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="article" />
-        <meta property="og:title" content={`What is ${term.term}? | Trading Concept Guide | TradeHQ`} />
-        <meta property="og:description" content={term.definition} />
+        <meta property="og:title" content={metadata?.title ?? `What is ${term.term}? | Trading Concept Guide | TradeHQ`} />
+        <meta property="og:description" content={metadata?.description ?? term.definition} />
         <meta property="og:url" content={`${DOMAIN}/wiki/${term.slug}`} />
         <meta property="og:image" content={`${DOMAIN}/tradehq-preview-2026.png`} />
         <meta property="og:site_name" content="TradeHQ" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`What is ${term.term}? | TradeHQ`} />
-        <meta name="twitter:description" content={term.definition} />
+        <meta name="twitter:title" content={metadata?.title ?? `What is ${term.term}? | TradeHQ`} />
+        <meta name="twitter:description" content={metadata?.description ?? term.definition} />
         <meta name="twitter:image" content={`${DOMAIN}/tradehq-preview-2026.png`} />
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
@@ -134,6 +139,7 @@ const WikiTerm = () => {
             <h1 className="text-3xl md:text-4xl font-black text-foreground tracking-tight mb-2 leading-tight">
               What is <span className="text-primary">{term.term}</span>?
             </h1>
+            {metadata && <p data-route-answer className="mt-4 text-sm leading-relaxed text-foreground/85">{term.definition}</p>}
           </motion.div>
 
               <p className="text-sm text-muted-foreground mb-6">
@@ -144,7 +150,7 @@ const WikiTerm = () => {
               </p>
 
           {/* Short glossary definition retained for readers and content parity; the duplicate card is removed. */}
-          <p className="mt-4 text-sm leading-relaxed text-foreground/85">{term.definition}</p>
+          {!metadata && <p className="mt-4 text-sm leading-relaxed text-foreground/85">{term.definition}</p>}
 
           {/* Detailed Definition */}
           <Card className="mt-8 p-6 md:p-8 bg-card border-border rounded-2xl backdrop-blur-md">

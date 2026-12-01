@@ -1,0 +1,49 @@
+{
+  "/wiki/rsi-divergence": {
+    "title": "RSI Divergence: Bullish and Bearish Examples | TradeHQ",
+    "description": "Learn to spot bullish and bearish RSI divergence with a worked example, and see why it does not reliably predict a reversal.",
+    "answer": "RSI divergence happens when price and the Relative Strength Index make different swing patterns. Regular bullish divergence is a lower price low with a higher RSI low. Regular bearish divergence is a higher price high with a lower RSI high. Neither guarantees a reversal.",
+    "sources": [
+      "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/RSI"
+    ],
+    "retained": [
+      "at A, price is $100 and standard RSI is 25; at B, price is $95 and RSI is 32.",
+      "Extend the price path once to $105 and separately to $85",
+      "TradeHQ’s RSI-style display is not a standard historical RSI series."
+    ]
+  },
+  "/compare/tesla-vs-nvidia": {
+    "title": "Tesla vs NVIDIA Stock: Business and Risk | TradeHQ",
+    "description": "Compare Tesla’s automotive and energy businesses with NVIDIA’s computing business. Use company filings to compare demand risks and margins.",
+    "answer": "Tesla and NVIDIA face different business risks. For Tesla, start with vehicle demand and energy storage. For NVIDIA, start with demand for computing products and customer concentration. Compare filings for matching periods before drawing conclusions about margins.",
+    "sources": [
+      "https://ir.tesla.com/",
+      "https://investor.nvidia.com/financial-info/financial-reports/default.aspx"
+    ],
+    "link": {
+      "label": "NVIDIA stock practice guide",
+      "href": "/how-to-trade/nvda"
+    },
+    "retained": [
+      "Choose matching reporting periods from Tesla and NVIDIA.",
+      "A quarter and a fiscal year cannot be compared as if they cover the same duration."
+    ]
+  },
+  "/how-to-trade/nvda": {
+    "title": "NVIDIA (NVDA) Stock: Virtual Trading Guide | TradeHQ",
+    "description": "Practise reading NVDA quote and chart labels, calculating a virtual position and spotting overlap with an ETF. No real-money trades.",
+    "answer": "To practise with NVIDIA stock, check the quote and chart source labels, then calculate the value of a hypothetical position. Five shares at an assumed $120 each are worth $600 before fees. The $120 is a worksheet input, not a live quote.",
+    "sources": [
+      "https://investor.nvidia.com/"
+    ],
+    "link": {
+      "label": "Compare Tesla and NVIDIA",
+      "href": "/compare/tesla-vs-nvidia"
+    },
+    "retained": [
+      "combined NVDA exposure is $2,800, or 28% of total value.",
+      "the assumed 10% is not a current portfolio fact.",
+      "Company sales growth and diversification labels do not guarantee protection from losses or a positive share-price response."
+    ]
+  }
+}

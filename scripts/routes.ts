@@ -21,6 +21,7 @@ import { countryLocationName } from "../src/lib/countryDisplay";
 import { starterPracticeBank } from "../src/lib/dailyPracticeBank";
 import { BITCOIN_SIMULATOR_SEO } from "../src/lib/bitcoinSimulatorSeo";
 import { CHALLENGE_SEO } from "../src/lib/challengeSeo";
+import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -496,7 +497,7 @@ export function buildRoutes(): RouteMeta[] {
   // ---- Programmatic SEO pages from seoData ----
   for (const c of extractSeoDataList("COMPARE_PAIRS")) {
     if (!c.slug) continue;
-    const label = humanizeSlug(c.slug);
+    const label = c.slug === "tesla-vs-nvidia" ? "Tesla vs NVIDIA" : humanizeSlug(c.slug);
     routes.push({
       path: `/compare/${c.slug}`,
       title: `${label} — Key Differences Explained | TradeHQ`,
@@ -683,10 +684,9 @@ function fitDescription(desc: string): string {
 export function uniqueRoutes(): RouteMeta[] {
   const map = new Map<string, RouteMeta>();
   for (const r of [...buildRoutes(), ...extraRoutes()]) map.set(r.path, r);
-  return Array.from(map.values()).map((r) => ({
-    ...r,
-    title: fitTitle(r.title),
-    description: fitDescription(r.description),
-  }));
+  return Array.from(map.values()).map((r) => {
+    const metadata = getRouteMetadataOverride(r.path);
+    return { ...r, title: metadata?.title ?? fitTitle(r.title), description: metadata?.description ?? fitDescription(r.description) };
+  });
 
 }

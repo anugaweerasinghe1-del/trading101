@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 import "./verify-first32-reference-scope";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -20,7 +21,7 @@ for (const route of routes) {
   assert.ok(embedded, `${route.path}: missing initial notes`);
   const page = JSON.parse(embedded!);
   assert.equal(page.path, route.path);
-  assert.ok(html.includes(renderToStaticMarkup(React.createElement(PublisherNotes, { page }))), `${route.path}: shared React content must match initial HTML`);
+  assert.ok(html.includes(renderToStaticMarkup(React.createElement(PublisherNotes, { page, showSummary: !getRouteMetadataOverride(route.path) }))), `${route.path}: shared React content must match initial HTML`);
   const json = JSON.parse(readFileSync(`dist/publisher-notes${route.path === "/" ? "" : route.path}/index.json`, "utf8"));
   assert.deepEqual(json, page, `${route.path}: SPA navigation payload must match initial content`);
   checked++;
