@@ -8,12 +8,12 @@ export interface PublisherPage {
 }
 
 /** The same visible reference material is rendered at build time and in React. */
-export function PublisherNotes({ page }: { page: PublisherPage }) {
+export function PublisherNotes({ page, showSummary = true }: { page: PublisherPage; showSummary?: boolean }) {
   return (
     <article data-publisher-notes={page.path} aria-label="Learning and reference notes"
       style={{ maxWidth: 820, margin: "0 auto", padding: "40px 24px 100px", color: "hsl(var(--foreground, 220 10% 80%))", lineHeight: 1.7, overflowWrap: "anywhere" }}>
       <h2 style={{ fontSize: "1.6rem", color: "hsl(var(--foreground, 220 10% 96%))" }}>Learning notes: {page.heading}</h2>
-      <p>{page.summary}</p>
+      {showSummary && <p>{page.summary}</p>}
       <p style={{ fontSize: "0.875rem" }}>Published by TradeHQ, created by Anuga Weerasinghe. <a href="/about" style={{ textDecoration: "underline" }}>Publisher background and editorial approach</a>. No independent professional review is claimed; any recorded source-check scope appears on the page.</p>
       {page.sections.map((section, i) => (
         <section key={i}>

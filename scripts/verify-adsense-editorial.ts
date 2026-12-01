@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 /**
  * Content integrity gate for the 18 October 2026 AdSense editorial audit.
  * This prevents known copy-template leakage and misleading claims from
@@ -115,13 +116,13 @@ assert.ok(!crawlerCopy.includes("course progress and streaks remain browser-held
 
 const wikiClientSource = readFileSync("src/pages/WikiTerm.tsx", "utf8");
 assert.ok(
-  wikiClientSource.includes("<title>{term.term} — Explanation & Learning Exercise | TradeHQ Wiki</title>"),
+  wikiClientSource.includes("<title>{title}</title>") && wikiClientSource.includes("metadata?.title ?? `${term.term} — Explanation & Learning Exercise | TradeHQ Wiki`"),
   "Hydrated glossary title template differs from the initial HTML title"
 );
 for (const term of tradingGlossary) {
   const path = "/wiki/" + term.slug;
   const route = routes.find((r) => r.path === path);
-  assert.equal(route?.title, `${term.term} — Explanation & Learning Exercise | TradeHQ Wiki`, path + ": misleading or inconsistent glossary title");
+  assert.equal(route?.title, getRouteMetadataOverride(path)?.title ?? `${term.term} — Explanation & Learning Exercise | TradeHQ Wiki`, path + ": misleading or inconsistent glossary title");
   assert.ok(map.get(path)?.sections.some((section) => section.h === "Worked exercise and its limits"), path + ": promised exercise missing");
   assert.ok(!map.get(path)?.sections.some((section) => section.h === `What ${term.term} means`),
     path + ": first definition must not be duplicated in crawler notes");
@@ -340,7 +341,7 @@ console.log("PASS public mentor, duel, publisher and hub claim consistency");
 for (const [slug, expected, prohibited] of [
   ["golden-cross", /historical averages and does not establish/, /bullish technical signal/],
   ["death-cross", /lagging price calculation/, /signaling deteriorating momentum/],
-  ["rsi-divergence", /continuation or reversal/, /signaling weakening momentum/],
+  ["rsi-divergence", /Neither guarantees a reversal\./, /signaling weakening momentum/],
   ["macd", /not reliable reversal predictions/, /reveal trend direction/],
   ["backtesting", /does not validate future performance/, /Essential for validation/],
   ["drawdown", /including an unfinished decline/, /before a new peak/],

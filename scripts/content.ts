@@ -371,6 +371,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
       ],
       links: [
         ...p.sources,
+        ...(p.relatedLinks || []),
         { href: "/compare", label: "All comparisons" },
         { href: "/markets", label: "Browse markets" },
         { href: "/trade", label: "Practice desk" },
@@ -427,6 +428,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
         { href: "/how-to-trade", label: "All asset guides" },
         { href: "/strategy", label: "Strategy guides" },
         ...(h.sources || []),
+        ...(h.relatedLinks || []),
       ],
     });
   }

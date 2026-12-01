@@ -102,7 +102,7 @@ export const tradingGlossary: GlossaryTerm[] = [
   {
     slug: "rsi-divergence",
     term: "RSI Divergence",
-    definition: "RSI divergence describes a mismatch between selected price swings and RSI swings. It can be followed by continuation or reversal, so it is not a dependable forecast by itself.",
+    definition: "RSI divergence happens when price and the Relative Strength Index make different swing patterns. Regular bullish divergence is a lower price low with a higher RSI low. Regular bearish divergence is a higher price high with a lower RSI high. Neither guarantees a reversal.",
     expertDefinition: "Standard RSI compares smoothed upward and downward price changes over a selected lookback and expresses their relative strength on a 0–100 scale. A divergence compares its selected swings with price swings: for example, a lower price low alongside a higher RSI low. Those observations can occur before either a reversal or continued decline. Changing the interval or which swings count changes the comparison. No timeframe is established here as reliably predictive. Use matching external price and standard RSI data for the worksheet; the RSI-style value in TradeHQ is not a standard historical RSI calculation.",
     proTip: "Compare the price swings and RSI swings over the same dates and settings. Record both divergences followed by reversals and those followed by continuation; divergence is not an entry guarantee.",
     difficulty: "Intermediate",

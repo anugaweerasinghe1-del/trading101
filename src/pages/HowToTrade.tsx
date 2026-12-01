@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import NotFound from "./NotFound";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -16,8 +17,9 @@ export default function HowToTrade() {
   const asset = HOWTO_ASSETS.find((a) => a.symbol === symbol?.toLowerCase());
   if (!asset) return <NotFound />;
 
-  const title = `Learn ${asset.fullName} — Virtual Practice Guide | TradeHQ`;
-  const description = `Study ${asset.fullName} instrument mechanics, fictional accounting examples and quote limitations. Free educational worksheets; no real-money transactions.`;
+  const metadata = getRouteMetadataOverride(`/how-to-trade/${asset.symbol}`);
+  const title = metadata?.title ?? `Learn ${asset.fullName} — Virtual Practice Guide | TradeHQ`;
+  const description = metadata?.description ?? `Study ${asset.fullName} instrument mechanics, fictional accounting examples and quote limitations. Free educational worksheets; no real-money transactions.`;
   const url = `${SITE_DOMAIN}/how-to-trade/${asset.symbol}`;
 
   const howToSchema = {
@@ -52,7 +54,7 @@ export default function HowToTrade() {
           <header className="mb-10">
             <p className="text-xs uppercase tracking-widest text-emerald-400 mb-3">{asset.type} guide</p>
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight">Learn {asset.fullName} — Virtual Practice</h1>
-            <p className="mt-4 text-lg text-muted-foreground">{asset.whyTrade}</p>
+            <p data-route-answer={metadata ? true : undefined} className="mt-4 text-lg text-muted-foreground">{asset.whyTrade}</p>
             <p className="mt-3 text-sm text-muted-foreground">Published by TradeHQ, created by Anuga Weerasinghe. <Link to="/about" className="underline">Publisher background and editorial approach</Link>. No independent professional review is claimed; any recorded source-check scope appears on the page.</p>
             <Button className="mt-6" asChild>
 <Link to={tradeRouteForSymbol(asset.symbol)}>Practise {asset.name} now <ArrowRight className="ml-2 h-4 w-4" /></Link>
@@ -61,7 +63,7 @@ export default function HowToTrade() {
 
           <AIAnswerBlock
             question={`What does the ${asset.fullName} virtual practice guide explain?`}
-            answer={`${asset.whyTrade} The worksheet compares fictional quantities, prices and costs; no transaction is required to study it. (Educational simulation only — not financial advice.)`}
+            answer={`${metadata ? "" : `${asset.whyTrade} `}The worksheet compares fictional quantities, prices and costs; no transaction is required to study it. (Educational simulation only — not financial advice.)`}
             className="mb-6"
           />
 
@@ -143,6 +145,7 @@ export default function HowToTrade() {
           <section className="mb-10">
             <h2 className="text-xl font-semibold mb-3">Keep going</h2>
             <div className="flex flex-wrap gap-2 text-sm">
+              {asset.relatedLinks?.map(link => <Link key={link.href} to={link.href} className="px-4 py-2 rounded-full border border-white/10 hover:border-emerald-500/40">{link.label}</Link>)}
               <Link to={tradeRouteForSymbol(asset.symbol)} className="px-4 py-2 rounded-full border border-white/10 hover:border-emerald-500/40">Practice {asset.fullName} in the simulator</Link>
               <Link to="/courses" className="px-4 py-2 rounded-full border border-white/10 hover:border-emerald-500/40">Structured courses</Link>
               <Link to="/wiki" className="px-4 py-2 rounded-full border border-white/10 hover:border-emerald-500/40">Trading glossary</Link>

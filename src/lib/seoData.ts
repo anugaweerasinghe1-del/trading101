@@ -12,6 +12,7 @@ export interface ComparePair {
   mistakes: string[];  // 3 concrete errors people make with this comparison
   worksheet: string;   // a pair-specific exercise, not a trading recommendation
   sources: { label: string; href: string }[];
+  relatedLinks?: { label: string; href: string }[];
 }
 
 export const COMPARE_PAIRS: ComparePair[] = [
@@ -45,8 +46,9 @@ export const COMPARE_PAIRS: ComparePair[] = [
   {
     slug: "tesla-vs-nvidia",
     a: { symbol: "TSLA", name: "Tesla", tag: "EV + energy + AI" },
-    b: { symbol: "NVDA", name: "Nvidia", tag: "Compute products + software" },
-    intro: "Tesla reports automotive and energy businesses; NVIDIA sells compute products and supporting software. Compare their business models and current filings rather than treating an AI narrative or a historical beta estimate as a permanent risk label.",
+    b: { symbol: "NVDA", name: "NVIDIA", tag: "Compute products + software" },
+    intro: "Tesla and NVIDIA face different business risks. For Tesla, start with vehicle demand and energy storage. For NVIDIA, start with demand for computing products and customer concentration. Compare filings for matching periods before drawing conclusions about margins.",
+    relatedLinks: [{ label: "NVIDIA stock practice guide", href: "/how-to-trade/nvda" }],
     verdict: "Practice comparison: contrast Tesla automotive and energy assumptions with NVIDIA compute demand and customer concentration. Neither business narrative establishes a superior investment or predictable price response.",
     bullets: [
       "Business mix: compare automotive and energy reporting with compute products and supporting software.",
@@ -253,6 +255,7 @@ export interface HowToAsset {
   timing: string;           // sessions / liquidity / when to avoid
   mistakes: string[];       // instrument-specific beginner mistakes
   review: string;           // how to review the trade afterwards
+  relatedLinks?: { href: string; label: string }[];
   sources?: { href: string; label: string }[]; // relevant first-party documents
 }
 
@@ -372,13 +375,14 @@ export const HOWTO_ASSETS: HowToAsset[] = [
   {
     "symbol": "nvda",
     "name": "NVDA",
-    "fullName": "Nvidia",
+    "fullName": "NVIDIA",
     "type": "stock",
-    "whyTrade": "Nvidia supplies computing products and services. Its share price and its operating business are different objects: a change in sales does not translate mechanically into the same percentage stock return.",
+    "whyTrade": "To practise with NVIDIA stock, check the quote and chart source labels, then calculate the value of a hypothetical position. Five shares at an assumed $120 each are worth $600 before fees. The $120 is a worksheet input, not a live quote.",
+    "relatedLinks": [{ "label": "Compare Tesla and NVIDIA", "href": "/compare/tesla-vs-nvidia" }],
     "steps": [
       "List direct company exposure and any assumed fund overlap before computing the combined account weight.",
       "Visit /trade/nvda and read the quote and chart data-status labels; they may have different provenance.",
-      "Using five hypothetical NVDA shares at $120 each, calculate a $600 virtual position and $0.60 simulated entry fee. Do not treat the worksheet price as a live quotation.",
+      "Account for the 0.1% simulated entry fee. For the position above, that adds $0.60 to the virtual cash debit.",
       "Record any NVDA weight already held inside a chosen ETF using that fund's dated holdings report, then combine direct and indirect exposure before interpreting an illustrative price change.",
       "Compare direct NVIDIA shares with a hypothetical dated ETF allocation to identify potential overlap before interpreting a percentage change."
     ],
@@ -387,7 +391,7 @@ export const HOWTO_ASSETS: HowToAsset[] = [
     "studentNote": "A useful NVDA learning task can be done without a directional bet: compare the meaning of sales, earnings and market capitalization, then calculate a small hypothetical holding. Real share access and local obligations are separate questions. A virtual price gain does not verify an ability to assess a company’s fair value.",
     "drivers": [
       "Company results, customer spending statements, supply constraints and export rules can provide business context. Verify any current figures from dated primary reports; none of these topics establishes that a trend-following strategy will outperform.",
-      "Compare a dated primary description of Nvidia with the practice chart. A simulated movement is not evidence that a particular news item changed the real market price."
+      "Compare a dated primary description of NVIDIA with the practice chart. A simulated movement is not evidence that a particular news item changed the real market price."
     ],
     "firstTrade": "Imagine a $10,000 worksheet with $2,000 held directly in NVDA and $8,000 in a fund. Assume, only for this exercise, that the fund has a 10% NVDA weight. The indirect exposure is $800, so combined NVDA exposure is $2,800, or 28% of total value. Counting two account rows misses this overlap. A selected 10% NVDA fall contributes $280 of loss through the two exposures using the initial exposures and assuming other holdings stay unchanged. Real fund weights need a dated holdings source; the assumed 10% is not a current portfolio fact.",
     "timing": "Distinguish a dated financial statement, guidance and an intraday price quote. They answer different questions and update on different schedules. A synthetic chart cannot validate a claim about customer demand. In a report exercise, write what the market was expected to learn as well as what the company announced.",

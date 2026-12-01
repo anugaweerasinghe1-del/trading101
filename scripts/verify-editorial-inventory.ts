@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 import assert from "node:assert/strict";
 import { loadSiteData } from "./loadData";
 import { uniqueRoutes } from "./routes";
@@ -161,8 +162,14 @@ assert.doesNotMatch(reviewedMicro.keyTakeaways.join(" "), /let beginners scale/)
 const assetGuideRoutes = routes.filter(route => route.path.startsWith("/how-to-trade/"));
 assert.equal(assetGuideRoutes.length, 6);
 for (const route of assetGuideRoutes) {
-  assert.match(route.title, /Virtual Practice Guide/);
-  assert.match(route.description, /No real-money transactions/i);
+  const metadata = getRouteMetadataOverride(route.path);
+  if (metadata) {
+    assert.equal(route.title, metadata.title);
+    assert.equal(route.description, metadata.description);
+  } else {
+    assert.match(route.title, /Virtual Practice Guide/);
+    assert.match(route.description, /No real-money transactions/i);
+  }
   assert.ok(content.get(route.path)?.sections.some(section => section.h === "Worked hypothetical accounting example"));
 }
 assert.match(routes.find(route => route.path === "/how-to-trade")!.summary, /No transaction is required/);

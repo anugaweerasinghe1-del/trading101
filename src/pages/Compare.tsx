@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import NotFound from "./NotFound";
 import { tradeRouteForSymbol } from "@/lib/assets";
 import { useParams, Link } from "react-router-dom";
@@ -15,8 +16,9 @@ export default function Compare() {
   const pair = COMPARE_PAIRS.find((p) => p.slug === slug);
   if (!pair) return <NotFound />;
 
-  const title = `${pair.a.name} vs ${pair.b.name} — Key Differences Explained | TradeHQ`;
-  const description = `${pair.a.name} vs ${pair.b.name}: compare instrument structure, risks and research questions, with a specific educational worksheet and sources. TradeHQ uses virtual funds and simplified execution.`;
+  const metadata = getRouteMetadataOverride(`/compare/${pair.slug}`);
+  const title = metadata?.title ?? `${pair.a.name} vs ${pair.b.name} — Key Differences Explained | TradeHQ`;
+  const description = metadata?.description ?? `${pair.a.name} vs ${pair.b.name}: compare instrument structure, risks and research questions, with a specific educational worksheet and sources. TradeHQ uses virtual funds and simplified execution.`;
   const url = `${SITE_DOMAIN}/compare/${pair.slug}`;
   const aRoute = tradeRouteForSymbol(pair.a.symbol);
   const bRoute = tradeRouteForSymbol(pair.b.symbol);
@@ -51,7 +53,7 @@ export default function Compare() {
             <h1 className="text-4xl md:text-5xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-rose-400 bg-clip-text text-transparent [.light_&]:bg-none [.light_&]:text-foreground">
               {pair.a.name} vs {pair.b.name}
             </h1>
-            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">{pair.intro}</p>
+            <p data-route-answer={metadata ? true : undefined} className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">{pair.intro}</p>
           </header>
           <p className="text-sm text-muted-foreground mb-8">
             Published by TradeHQ, created by Anuga Weerasinghe. <Link to="/about" className="underline">Publisher background and editorial approach</Link>. No independent professional review is claimed; any recorded source-check scope appears on the page.
@@ -133,6 +135,7 @@ export default function Compare() {
               {pair.sources.map((source) => (
                 <li key={source.href}><a href={source.href} className="text-emerald-400 underline underline-offset-4">{source.label}</a></li>
               ))}
+              {pair.relatedLinks?.map(link => <li key={link.href}><Link to={link.href} className="text-emerald-400 underline underline-offset-4">{link.label}</Link></li>)}
             </ul>
             <nav aria-label="Comparison learning links" className="mt-4 flex flex-wrap gap-4 text-sm">
               <Link to="/compare" className="underline">All comparisons</Link>
