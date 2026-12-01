@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import NotFound from "./NotFound";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -27,6 +29,9 @@ export default function LearnArticle() {
   }
 
   const resources = [...(ARTICLE_REFERENCES[article.slug] || []), ...article.relatedLinks];
+  const metadata = getRouteMetadataOverride(`/learn/article/${article.slug}`);
+  const title = metadata?.title ?? `${article.title} | TradeHQ Learn`;
+  const description = metadata?.description ?? article.metaDescription;
   const articleUrl = `${DOMAIN}/learn/article/${article.slug}`;
 
   const breadcrumbSchema = {
@@ -42,8 +47,8 @@ export default function LearnArticle() {
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: article.title,
-    description: article.metaDescription,
+    headline: metadata?.h1 ?? article.title,
+    description,
     image: [`${DOMAIN}/tradehq-preview-2026.png`],
     mainEntityOfPage: { "@type": "WebPage", "@id": articleUrl },
     url: articleUrl,
@@ -60,18 +65,18 @@ export default function LearnArticle() {
   return (
     <>
       <Helmet>
-        <title>{article.title} | TradeHQ Learn</title>
-        <meta name="description" content={article.metaDescription} />
+        <title>{title}</title>
+        <meta name="description" content={description} />
         <link rel="canonical" href={articleUrl} />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="article" />
-        <meta property="og:title" content={`${article.title} | TradeHQ Learn`} />
-        <meta property="og:description" content={article.metaDescription} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
         <meta property="og:url" content={articleUrl} />
         <meta property="og:image" content={`${DOMAIN}/tradehq-preview-2026.png`} />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content={`${article.title} | TradeHQ Learn`} />
-        <meta name="twitter:description" content={article.metaDescription} />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={`${DOMAIN}/tradehq-preview-2026.png`} />
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(articleSchema)}</script>
@@ -97,12 +102,13 @@ export default function LearnArticle() {
                 <span className="inline-flex items-center gap-1.5"><BookOpen className="w-4 h-4" />Beginner Guide</span>
               </div>
 
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">{article.title}</h1>
+              <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">{metadata?.h1 ?? article.title}</h1>
+              {metadata?.answer && <><RouteAnswer metadata={metadata} /><RouteNextActions metadata={metadata} /></>}
               <p className="text-sm text-muted-foreground mb-6">
                 Published by TradeHQ. <Link to="/about" className="underline underline-offset-4">Site creator and editorial approach: Anuga Weerasinghe</Link>.
                 {" "}{article.sourceCheck ? `Source check: ${article.sourceCheck.date}. ${article.sourceCheck.scope}` : "This page has no recorded editorial review date."}
               </p>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-8">{article.summary}</p>
+              {!metadata?.answer && <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-8">{article.summary}</p>}
 
               <div className="space-y-10">
                 {article.sections.map((section, sectionIndex) => (

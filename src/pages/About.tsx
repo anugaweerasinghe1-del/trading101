@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
@@ -42,21 +44,22 @@ const sections = [
 ];
 
 export default function About() {
+  const metadata = getRouteMetadataOverride("/about")!;
   return (
     <>
       <Helmet>
-        <title>About TradeHQ | Educational Paper Trading Simulator</title>
+        <title>{metadata.title}</title>
         <meta
           name="description"
-          content="TradeHQ is an educational paper trading simulator built to help beginners learn how markets work through practice — not real money. Created by Anuga Weerasinghe."
+          content={metadata.description}
         />
         <link rel="canonical" href={`${DOMAIN}/about`} />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="About TradeHQ | Educational Paper Trading Simulator" />
+        <meta property="og:title" content={metadata.title} />
         <meta
           property="og:description"
-          content="Learn what TradeHQ is, why it exists and who built it. An educational trading simulator — not a brokerage, not financial advice."
+          content={metadata.description}
         />
         <meta property="og:url" content={`${DOMAIN}/about`} />
       </Helmet>
@@ -69,11 +72,9 @@ export default function About() {
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
               <Target className="w-8 h-8 text-primary" aria-hidden="true" />
             </div>
-            <h1 className="text-4xl font-bold mb-4">About TradeHQ</h1>
-            <p className="text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-              TradeHQ exists to make financial education more accessible through practical learning.
-              It is an educational simulator — not a brokerage, not an advisor.
-            </p>
+            <h1 className="text-4xl font-bold mb-4">{metadata.h1}</h1>
+            <RouteAnswer metadata={metadata} centered />
+            <RouteNextActions metadata={metadata} centered />
           </header>
 
           <div className="space-y-8">
@@ -121,7 +122,7 @@ export default function About() {
               </ul>
             </section>
 
-            <section className="glass-liquid-card p-6">
+            <section id="editorial-approach" className="glass-liquid-card p-6 scroll-mt-24">
               <h2 className="text-xl font-semibold mb-3">How the material is written and reviewed</h2>
               <p className="text-sm text-muted-foreground leading-relaxed">
                 TradeHQ uses AI-assisted drafting and editing for educational material and software.

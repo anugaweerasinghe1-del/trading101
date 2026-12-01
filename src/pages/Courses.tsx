@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { CourseBrand } from "@/components/brand/CourseBrand";
 import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -106,9 +108,9 @@ export default function Courses() {
   const progress = useCourseProgress();
   const resume = chooseCourseContinuation(courseTracks, progress, readJourney());
 
-  const title = "Free Trading Courses — Options, Futures, Macro & Psychology | TradeHQ";
-  const description =
-    "Structured trading courses covering options, futures, macro reading and trading psychology. Free lessons, quizzes and completion badges. Practice with $100,000 virtual cash on TradeHQ.";
+  const metadata = getRouteMetadataOverride("/courses")!;
+  const title = metadata.title;
+  const description = metadata.description;
 
   const itemListSchema = {
     "@context": "https://schema.org",
@@ -188,15 +190,10 @@ export default function Courses() {
               <GraduationCap className="h-3 w-3" /> Structured TradeHQ Courses
             </div>
             <h1 className="course-catalog-title text-4xl md:text-6xl font-bold tracking-tight bg-gradient-to-br from-white via-emerald-200 to-emerald-400 bg-clip-text text-transparent leading-[1.05]">
-              Learn to Trade — Properly
+              {metadata.h1}
             </h1>
-            <p className="mt-5 text-lg text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-              Explore the published catalog's {courseTracks.length} course tracks and {lessonCount} lessons.
-              Each course card lists its topics and syllabus. Quizzes, sources, completion badges, and a
-              <span className="text-emerald-400 font-semibold"> $100,000 virtual practice account</span>
-              {" "}for supported spot instruments. Options and futures contract mechanics are
-              taught through conceptual examples and worksheet exercises.
-            </p>
+            <RouteAnswer metadata={metadata} centered />
+            <RouteNextActions metadata={metadata} centered />
             <p className="mt-4 text-sm text-muted-foreground max-w-2xl mx-auto italic">
               Educational simulation only — not financial, investment, legal or tax advice.
             </p>

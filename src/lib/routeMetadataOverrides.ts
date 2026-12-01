@@ -1,5 +1,8 @@
-/** Exact metadata for the three approved SEO/GEO routes; other routes retain their fallbacks. */
-export interface RouteMetadataOverride { title: string; description: string }
+/** Exact metadata for approved SEO/GEO routes; other routes retain their fallbacks. */
+export interface RouteMetadataOverride {
+  title: string; description: string; h1?: string; answer?: string; example?: string;
+  links?: { href: string; label: string }[];
+}
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
   "/wiki/rsi-divergence": {
     title: "RSI Divergence: Bullish and Bearish Examples | TradeHQ",
@@ -13,6 +16,207 @@ const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
     title: "NVIDIA (NVDA) Stock: Virtual Trading Guide | TradeHQ",
     description: "Practise reading NVDA quote and chart labels, calculating a virtual position and spotting overlap with an ETF. No real-money trades.",
   },
+  "/leaderboard": {
+    "title": "Paper Trading Leaderboard: Virtual Portfolios | TradeHQ",
+    "description": "See how opted-in public accounts qualify for simulated portfolio rankings, what the board measures, and how to begin your own practice session.",
+    "h1": "Paper Trading Leaderboard: Virtual Portfolios",
+    "answer": "Only accounts that opt into public visibility appear here. Rankings compare eligible simulated portfolios after a server-recorded practice trade; they are not audited investment performance. You can start practising privately before deciding whether to make an account public.",
+    "links": [
+      {
+        "href": "/start",
+        "label": "Start a paper trading session"
+      }
+    ]
+  },
+  "/courses": {
+    "title": "Free Trading Courses With Practice Quizzes | TradeHQ",
+    "description": "Explore options, futures, macro and trading behaviour through free lessons, cited sources and practice quizzes. Choose a course and check its prerequisites.",
+    "h1": "Free Trading Courses With Practice Quizzes",
+    "answer": "Explore Options Trading Fundamentals, Futures & Derivatives, Macro Reading for Traders, and Trading Decisions and Behaviour. Start by checking a track’s prerequisites, then work through its lessons and practice quizzes. Completion badges record participation, not accreditation or evidence of trading skill.",
+    "links": [
+      {
+        "href": "/courses/options-trading-fundamentals",
+        "label": "Explore Options Trading Fundamentals"
+      }
+    ]
+  },
+  "/learn/article/what-is-paper-trading": {
+    "example": "Hypothetical example: five units bought at $20 cost $100 before fees. At an assumed $22 each, their value is $110: a $10 gross gain before fees. These are worksheet inputs, not live quotes.",
+    "title": "What Is Paper Trading? A Worked Example | TradeHQ",
+    "description": "See how paper trading uses virtual money, calculate a five-unit example, and learn which real-market costs and risks a simulation cannot reproduce.",
+    "h1": "What Is Paper Trading? A Worked Example",
+    "answer": "Paper trading means practising orders and portfolio calculations with virtual money. The resulting gains and losses are fictional: a simulation does not reproduce every real-market cost, execution constraint or reaction to losing money.",
+    "links": [
+      {
+        "href": "/start",
+        "label": "Start your first paper trading session"
+      }
+    ]
+  },
+  "/how-to-trade/eth": {
+    "title": "Ethereum (ETH) Trading Guide: Virtual Practice | TradeHQ",
+    "description": "Read an ETH/USD quote, calculate two hypothetical ETH plus a 0.1% virtual fee, and distinguish paper orders from gas charges and staking.",
+    "h1": "Ethereum (ETH) Trading Guide: Virtual Practice",
+    "answer": "An ETH/USD quote states the dollar price of one ether. Check its source and timestamp before multiplying by a hypothetical quantity; the quote and chart can have different source labels. The worksheet below separates position value, the simulated order fee and cash required. No ETH is transferred or staked.",
+    "links": [
+      {
+        "href": "/trade/eth",
+        "label": "Open the separate ETH simulator"
+      }
+    ]
+  },
+  "/about": {
+    "title": "About TradeHQ: Who Built It and How It Works | TradeHQ",
+    "description": "Meet creator Anuga Weerasinghe and learn how TradeHQ uses virtual practice, worked examples and stated editorial limits for financial education.",
+    "h1": "About TradeHQ: Who Built It and How It Works",
+    "answer": "Anuga Weerasinghe created TradeHQ for learning through virtual trading and worked examples. It is an educational simulator, not a brokerage or financial adviser. Its source checks and AI-assisted editorial process do not amount to independent professional review or proof that practice results predict real returns.",
+    "links": [
+      {
+        "href": "/about#editorial-approach",
+        "label": "Read the editorial approach"
+      },
+      {
+        "href": "/start",
+        "label": "Start your first practice session"
+      }
+    ]
+  },
+  "/how-to-trade/sol": {
+    "title": "Solana (SOL) Trading Guide: Virtual Practice | TradeHQ",
+    "description": "Read a SOL/USD quote and work through a 40-SOL hypothetical position, virtual fees and two price paths. Separate trading costs from network fees.",
+    "h1": "Solana (SOL) Trading Guide: Virtual Practice",
+    "answer": "A SOL/USD quote is a dollar price per SOL token, not the fee for sending a Solana network transaction. Check the price source, observation time and chart labels. The worksheet below calculates a hypothetical position and virtual trading fee; TradeHQ does not send tokens, pay network fees or stake SOL.",
+    "links": [
+      {
+        "href": "/trade/sol",
+        "label": "Open the separate SOL simulator"
+      }
+    ]
+  },
+  "/daily": {
+    "title": "Daily Trading Challenge: Practise One Decision | TradeHQ",
+    "description": "Choose a fictional trading response, then read its explanation. Try a 10-question case study from 50 reviewed cases; progress stays in your browser.",
+    "h1": "Daily Trading Challenge: Practise One Decision",
+    "answer": "Choose a response to a fictional trading scenario, then read the explanation of its assumptions and alternatives. An optional case study has 10 linked questions from 50 reviewed cases. The quick scenario rotates with your browser’s local calendar day; answers stay in this browser, and no choice guarantees a market outcome.",
+    "links": [
+      {
+        "href": "/daily#daily-scenario",
+        "label": "Try today’s fictional scenario"
+      }
+    ]
+  },
+  "/start": {
+    "title": "Start Paper Trading: Your First Practice Session | TradeHQ",
+    "description": "Read an order-and-fee example, try an optional virtual order, then review its cash movement and holding. Guest progress is stored in this browser.",
+    "h1": "Start Paper Trading: Your First Practice Session",
+    "answer": "First, read the quote-and-fee lesson. Next, choose whether to place a virtual order. Then review its cash movement, simulated fee and holding in Portfolio. Guests can start without an account; their practice records and place in this journey are stored in this browser.",
+    "links": [
+      {
+        "href": "/start#first-practice-lesson",
+        "label": "Begin with the quote-and-fee lesson"
+      }
+    ]
+  },
+  "/wiki/fud": {
+    "title": "What Does FUD Mean in Trading? Example | TradeHQ",
+    "description": "FUD means fear, uncertainty and doubt. Test a fictional alarming headline against a dated source, and see why the label cannot prove a report false.",
+    "h1": "What Does FUD Mean in Trading? Example",
+    "answer": "FUD means fear, uncertainty and doubt. Calling a report FUD does not prove it false or establish the author’s motive. For a fictional unsourced headline such as “Project Cedar has lost its reserves,” look for a dated original disclosure and evidence that supports or contradicts the claim.",
+    "links": [
+      {
+        "href": "/wiki/fud#worked-exercise",
+        "label": "Work through the evidence check"
+      }
+    ]
+  },
+  "/learn": {
+    "title": "Learn Paper Trading: Guides, Courses and Glossary | TradeHQ",
+    "description": "Choose a beginner guide for explanations, a course for sequenced lessons and quizzes, or the glossary for a specific trading term.",
+    "h1": "Learn Paper Trading: Guides, Courses and Glossary",
+    "answer": "Choose a beginner guide if you want an explanation and worked example, a course if you want sequenced lessons and practice quizzes, or the glossary if you need a specific term. These learning paths use educational examples. Choose Start for the separate guided first-practice session.",
+    "links": [
+      {
+        "href": "/learn/article/what-is-paper-trading",
+        "label": "Read a beginner guide"
+      },
+      {
+        "href": "/courses",
+        "label": "Take a course"
+      },
+      {
+        "href": "/wiki",
+        "label": "Look up a term"
+      }
+    ]
+  },
+  "/strategy/macd-strategy": {
+    "title": "MACD Strategy: Crossovers and False Signals | TradeHQ",
+    "description": "Understand a MACD signal-line crossover, examine a fictional failed signal, and distinguish a historical calculation from a reliable price prediction.",
+    "h1": "MACD Strategy: Crossovers and False Signals",
+    "answer": "A MACD crossover occurs when the MACD line moves from one side of its signal line to the other. It can fail: in a fictional example, an upward crossover at a price of $100 is followed by a fall to $95. The crossing describes historical inputs, not a guaranteed direction or profitable rule.",
+    "links": [
+      {
+        "href": "/wiki/macd-histogram",
+        "label": "Understand the MACD histogram"
+      }
+    ]
+  },
+  "/strategy/rsi-strategy": {
+    "title": "RSI Strategy: What 30 and 70 Really Mean | TradeHQ",
+    "description": "Learn what standard RSI thresholds describe, test a hypothetical continuing trend, and distinguish historical RSI from TradeHQ’s RSI-style display.",
+    "h1": "RSI Strategy: What 30 and 70 Really Mean",
+    "answer": "Standard RSI readings below 30 or above 70 describe recent gains and losses; they are not automatic entry or exit rules. In a hypothetical trend, RSI can stay above 70 while price rises from $100 to $110. TradeHQ’s RSI-style display is not a standard historical RSI calculation.",
+    "links": [
+      {
+        "href": "/wiki/rsi-divergence",
+        "label": "Study bullish and bearish RSI divergence"
+      }
+    ]
+  },
+  "/trade/qqq": {
+    "title": "QQQ Paper Trading Simulator: Free Virtual Practice | TradeHQ",
+    "description": "Practise QQQ position sizing and virtual order accounting with $100,000 virtual cash. Check quote and chart labels; no real ETF shares are purchased.",
+    "h1": "QQQ Paper Trading Simulator: Free Virtual Practice",
+    "answer": "Practise QQQ position sizing and virtual market orders with $100,000 in virtual cash; guest practice needs no signup. Check the quote and chart source labels before using either price. For a hypothetical five shares at $400, position value is $2,000 and a 0.1% simulated buy fee is $2. The assumed $400 is not a live quote.",
+    "links": [
+      {
+        "href": "/trade/qqq#qqq-practice-entry",
+        "label": "Start QQQ order practice"
+      },
+      {
+        "href": "/learn/article/stock-market-index-etfs",
+        "label": "Read the index ETF guide"
+      },
+      {
+        "href": "https://www.invesco.com/qqq-etf/en/about.html",
+        "label": "Invesco QQQ: benchmark and fund details"
+      }
+    ]
+  },
+  "/wiki/bollinger-band-squeeze": {
+    "title": "Bollinger Band Squeeze: Meaning and Example | TradeHQ",
+    "description": "Learn what narrowing Bollinger Bands measure, compare hypothetical band widths, and see why a squeeze supplies neither direction nor a deadline.",
+    "h1": "Bollinger Band Squeeze: Meaning and Example",
+    "answer": "A Bollinger Band squeeze is narrowing between the upper and lower bands relative to a chosen comparison period and the same settings. Hypothetical band width falling from $10 to $4 indicates lower measured volatility. It does not predict whether the next price move will be up or down, or when it will happen.",
+    "links": [
+      {
+        "href": "/wiki/bollinger-band-squeeze#worked-exercise",
+        "label": "Compare both possible price paths"
+      }
+    ]
+  },
+  "/wiki/liquidation-cascade": {
+    "title": "What Is a Liquidation Cascade? Worked Example | TradeHQ",
+    "description": "Follow a fictional feedback loop from price pressure to forced position closures. Venue rules vary, and TradeHQ does not simulate leveraged liquidation.",
+    "h1": "What Is a Liquidation Cascade? Worked Example",
+    "answer": "A liquidation cascade is a feedback loop in which forced position closures add price pressure that can trigger further closures. For a fictional long-position sequence, a price decline prompts forced selling, that selling pushes prices lower, and more positions close; the sequence can stop if liquidity absorbs the selling. TradeHQ does not simulate leveraged liquidations.",
+    "links": [
+      {
+        "href": "/wiki/liquidation-cascade#worked-exercise",
+        "label": "Follow the fictional feedback sequence"
+      }
+    ]
+  }
 };
 export function getRouteMetadataOverride(path: string): RouteMetadataOverride | undefined {
   return overrides[path];

@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import NotFound from "./NotFound";
 import { useParams, Link, Navigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
@@ -15,8 +17,9 @@ export default function Strategy() {
   const s = STRATEGIES.find((x) => x.slug === slug);
   if (!s) return <NotFound />;
 
-  const title = `${s.name} Strategy — Examples and Limitations | TradeHQ`;
-  const description = `${s.name}: ${s.oneLiner} Example rules, limitations and a hypothetical worked example. Study the worksheet on this page; the separate simulator supports spot order-entry practice. (Educational simulation only — not financial advice.)`;
+  const metadata = getRouteMetadataOverride(`/strategy/${s.slug}`);
+  const title = metadata?.title ?? `${s.name} Strategy — Examples and Limitations | TradeHQ`;
+  const description = metadata?.description ?? `${s.name}: ${s.oneLiner} Example rules, limitations and a hypothetical worked example. Study the worksheet on this page; the separate simulator supports spot order-entry practice. (Educational simulation only — not financial advice.)`;
   const url = `${SITE_DOMAIN}/strategy/${s.slug}`;
 
   return (
@@ -33,7 +36,7 @@ export default function Strategy() {
           "@context": "https://schema.org",
           "@type": "HowTo",
           name: `${s.name} educational worksheet`,
-          description: s.oneLiner,
+          description: metadata?.answer ?? s.oneLiner,
           step: s.steps.map((st, i) => ({ "@type": "HowToStep", position: i + 1, text: st })),
         })}</script>
       </Helmet>
@@ -43,9 +46,10 @@ export default function Strategy() {
         <main data-publisher-notes={`/strategy/${s.slug}`} className="flex-1 container mx-auto px-4 pt-24 pb-12 max-w-4xl">
           <header className="mb-10">
             <p className="text-xs uppercase tracking-widest text-emerald-400 [.light_&]:text-emerald-800 mb-3 flex items-center gap-2"><Target className="h-3 w-3" />Trading strategy</p>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{s.name}</h1>
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">{metadata?.h1 ?? s.name}</h1>
+            {metadata?.answer && <><RouteAnswer metadata={metadata} /><RouteNextActions metadata={metadata} /></>}
             <p className="mt-3 text-sm text-muted-foreground">Published by TradeHQ. <Link to="/about" className="underline underline-offset-4">Site creator and editorial approach: Anuga Weerasinghe</Link>. No independent professional review is claimed.</p>
-            <p className="mt-4 text-lg text-muted-foreground">{s.oneLiner}</p>
+            {!metadata?.answer && <p className="mt-4 text-lg text-muted-foreground">{s.oneLiner}</p>}
             <Button className="mt-6" asChild>
 <Link to="/trade">Open spot-order practice <ArrowRight className="ml-2 h-4 w-4" /></Link>
 </Button>
@@ -53,7 +57,7 @@ export default function Strategy() {
 
           <AIAnswerBlock
             question={`What is the ${s.name} trading strategy and does it work?`}
-            answer={`${s.name}: ${s.oneLiner} ${s.successRate} Study context: ${s.bestFor} Use the worksheet below to examine the example rules. TradeHQ’s separate $100,000 spot simulator does not implement every indicator or strategy. (Educational simulation only — not financial advice.)`}
+            answer={`${s.name}: ${metadata?.answer ? "" : `${s.oneLiner} `}${s.successRate} Study context: ${s.bestFor} Use the worksheet below to examine the example rules. TradeHQ’s separate $100,000 spot simulator does not implement every indicator or strategy. (Educational simulation only — not financial advice.)`}
             className="mb-6"
           />
 

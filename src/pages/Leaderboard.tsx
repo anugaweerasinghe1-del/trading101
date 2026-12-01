@@ -1,3 +1,5 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
+import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
 import { MegaFooter } from "@/components/MegaFooter";
@@ -94,6 +96,7 @@ function getRankIcon(rank: number) {
 }
 
 export default function Leaderboard() {
+  const metadata = getRouteMetadataOverride("/leaderboard")!;
   const { user, profile, loading: authLoading } = useAuth();
   const userId = user?.id;
   const [rows, setRows] = useState<BoardRow[]>([]);
@@ -270,21 +273,21 @@ export default function Leaderboard() {
   return (
     <>
       <Helmet>
-        <title>Community Practice Board — Learn From Virtual Trading | TradeHQ</title>
-        <meta name="description" content="Community practice board of public TradeHQ accounts using server-recorded simulated trades. Results are not independently verified or audited performance records." />
+        <title>{metadata.title}</title>
+        <meta name="description" content={metadata.description} />
         <link rel="canonical" href="https://www.thetradehq.com/leaderboard" />
         <meta name="robots" content="index, follow" />
         <meta property="og:type" content="website" />
-        <meta property="og:title" content="TradeHQ Community Practice Board" />
-        <meta property="og:description" content="Public TradeHQ accounts ordered by simulated return rank, followed by unranked members. Results are not audited investment performance." />
+        <meta property="og:title" content={metadata.title} />
+        <meta property="og:description" content={metadata.description} />
         <meta property="og:url" content="https://www.thetradehq.com/leaderboard" />
         <meta property="og:image" content="https://www.thetradehq.com/tradehq-preview-2026.png" />
         <meta property="og:image:width" content="1731" />
         <meta property="og:image:height" content="909" />
         <meta property="og:site_name" content="TradeHQ" />
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="TradeHQ Community Practice Board" />
-        <meta name="twitter:description" content="Public TradeHQ accounts ordered by simulated return rank, followed by unranked members. Stats are not independently verified." />
+        <meta name="twitter:title" content={metadata.title} />
+        <meta name="twitter:description" content={metadata.description} />
         <meta name="twitter:image" content="https://www.thetradehq.com/tradehq-preview-2026.png" />
         <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(FAQ_SCHEMA)}</script>
@@ -310,11 +313,10 @@ export default function Leaderboard() {
                   <Users className="h-4 w-4" aria-hidden="true" /> The community
                 </p>
               <h1 className="text-4xl md:text-5xl font-bold mb-3 tracking-tight">
-                Leaderboard<span className="text-primary">.</span>
+                {metadata.h1}
               </h1>
-              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-                Explore public learning profiles and comparable virtual-trading results. Participation is optional, and new accounts start private.
-              </p>
+              <RouteAnswer metadata={metadata} />
+              <RouteNextActions metadata={metadata} />
               <p className="mt-3 text-xs text-muted-foreground">Educational simulations · not audited investment performance. Free accounts can restore eligible practice across devices, and public visibility is always your choice.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2 lg:max-w-xs lg:justify-end">
