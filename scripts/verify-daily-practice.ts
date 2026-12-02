@@ -444,7 +444,10 @@ try {
  SELECT id,effective_from,document,revision FROM public.daily_practice_drafts WHERE id=$1`, [correctionId]);
  const beforeCorrection = await query<typeof bank>('SELECT document AS v FROM public.daily_practice_batches WHERE id=$1', [correctionId]);
  const frozenAttempt = structuredClone(beforeCorrection.exercises.find(e => e.id === 'practice-32'));
- const correctionSql = readFileSync('scripts/operations/correct-daily-20261025.sql', 'utf8');
+ const correctionSql = readFileSync('scripts/operations/correct-daily-20261025.sql', 'utf8').replace(
+  "RAISE EXCEPTION 'Published correction failed invariants';",
+  "RAISE EXCEPTION 'Published correction failed invariants: revision %, expected 2; effective_from %, expected %; document_equal %, reviewer %, status %', result.revision, result.effective_from, original.effective_from, (result.document-'reviewer'-'reviewedAt') IS NOT DISTINCT FROM candidate, result.document->>'reviewer', (SELECT status FROM public.daily_practice_drafts WHERE id=target);"
+ );
  await db.exec('SAVEPOINT stale_correction');
  await db.query("UPDATE public.daily_practice_batches SET document=jsonb_set(document,'{id}','\"changed-bank\"') WHERE id=$1", [correctionId]);
  await assert.rejects(db.exec(correctionSql), /checkpoint changed/);
@@ -486,7 +489,13 @@ try {
  await db.query('SELECT public.publish_daily_practice($1,2,$2)', [row.id, 'Owner']);
  assert.equal((await query<typeof bank>('SELECT public.get_daily_practice_bank() AS v')).reviewer, 'Owner');
  const due = await query<string>('SELECT next_due::text AS v FROM tradehq_private.daily_practice_state');
- await db.query('SELECT public.request_daily_practice(false)'); assert.equal((await db.query('SELECT * FROM net.requests')).rows.length, 0);
+ // Keep this no-early-request assertion independent of the wall-clock date.
+ // The normal preparation window opens seven days before next_due; on 2026-12-02
+ // the seeded 2026-12-09 due date is exactly at that boundary.
+ await db.query("UPDATE tradehq_private.daily_practice_state SET next_due=((clock_timestamp() AT TIME ZONE 'Asia/Colombo')::date+30)");
+ assert.equal(await query('SELECT public.request_daily_practice(false) AS v'), null);
+ assert.equal((await db.query('SELECT * FROM net.requests')).rows.length, 0);
+ await db.query('UPDATE tradehq_private.daily_practice_state SET next_due=$1::date', [due]);
  for (let part = 0; part < 5; part++) {
   await db.exec("UPDATE tradehq_private.daily_practice_state SET last_started=NULL");
   await db.query('SELECT public.request_daily_practice(true)');
