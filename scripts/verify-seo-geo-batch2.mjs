@@ -35,10 +35,19 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
    const stableSchemaTypes=a.schemaTypes.filter(type=>type!=='Course'),baselineStableSchemaTypes=before.schemaTypes.filter(type=>type!=='Course');
    assert.deepEqual(stableSchemaTypes,baselineStableSchemaTypes,path+' stable schema types; approved Course inventory is data-driven');
    if(path==='/courses') {
-    assert.ok(a.courseCardUrls.length>=4,'/courses visible approved track cards');
-    assert.equal(new Set(a.courseCardUrls).size,a.courseCardUrls.length,'/courses unique visible track URLs');
-    assert.deepEqual(a.courseSchemaUrls,a.courseCardUrls,'/courses Course schema matches visible approved track cards');
-    assert.deepEqual(a.itemListUrls,a.courseCardUrls,'/courses ItemList matches visible approved track cards');
+    if(js) {
+     // Hydrated React renders the interactive card grid and data-driven Course/ItemList JSON-LD.
+     await waitUntil(`document.querySelectorAll('main #tracks a[href^="/courses/"]').length>=4`,'/courses hydrated approved track cards');
+     assert.ok(a.courseCardUrls.length>=4,'/courses visible approved track cards');
+     assert.equal(new Set(a.courseCardUrls).size,a.courseCardUrls.length,'/courses unique visible track URLs');
+     assert.deepEqual(a.courseSchemaUrls,a.courseCardUrls,'/courses Course schema matches visible approved track cards');
+     assert.deepEqual(a.itemListUrls,a.courseCardUrls,'/courses ItemList matches visible approved track cards');
+    } else {
+     // The no-JS prerender is a publisher-readable course catalogue, not the hydrated React card grid.
+     for (const title of ['Options Trading Fundamentals','Futures & Derivatives','Macro Reading for Traders','Trading Decisions and Behaviour']) {
+      assert.ok(a.bodyText.includes(title),`/courses no-JS publisher notes include ${title}`);
+     }
+    }
    }
    if(c) {
     assert.equal(a.title,c.title,path);assert.deepEqual(a.meta.description,[c.description],path);
