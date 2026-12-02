@@ -2320,12 +2320,9 @@
       "content": null,
       "editorialParagraphs": [
         "Start with $100,000 virtual cash — the free simulator for stocks, ETFs & crypto. No signup. No real-money trades.",
-        "Five guided steps: learn an order, practise once, see your portfolio, reflect, and continue a free course.",
         "Prefer a short interactive challenge? Explore the Practice Arena.",
-        "Start with a short explanation of orders and fees, then practise when you feel ready. No real money or signup is required.",
         "Free to explore without signing up. Guest progress stays in this browser.",
         "Hypothetical exercise — figures, quotes and events are invented assumptions, not current market news.",
-        "Network revenue down 50%. Validators struggling. Real-app usage still growing.",
         "Quick scenario + 10-question case study · virtual learning only.",
         "Illustrative score from up to 30 saved or fixed practice inputs",
         "Regular weekday hours only; exchange holidays and special sessions are not included.",
@@ -2353,7 +2350,12 @@
         "A free, original, beginner-friendly financial lesson each week. Real examples, simple explanations, no trading jargon or hype. No account required.",
         "One educational email per week after editorial review. No promotions or account needed.",
         "Explore proposed portfolio worksheets and price widgets, alongside the features already available. Planned work has no confirmed release date."
-      ]
+      ],
+      "dynamicParagraphSelectors": [
+        ".thq-daily-challenge p.line-clamp-2",
+        "[data-testid=\"learning-activation-card\"] p.text-sm.leading-relaxed.text-muted-foreground"
+      ],
+      "dynamicParagraphCount": 2
     },
     {
       "path": "/trade/btc",
@@ -3199,12 +3201,9 @@
       "content": null,
       "editorialParagraphs": [
         "Start with $100,000 virtual cash — the free simulator for stocks, ETFs & crypto. No signup. No real-money trades.",
-        "Five guided steps: learn an order, practise once, see your portfolio, reflect, and continue a free course.",
         "Prefer a short interactive challenge? Explore the Practice Arena.",
-        "Start with a short explanation of orders and fees, then practise when you feel ready. No real money or signup is required.",
         "Free to explore without signing up. Guest progress stays in this browser.",
         "Hypothetical exercise — figures, quotes and events are invented assumptions, not current market news.",
-        "Network revenue down 50%. Validators struggling. Real-app usage still growing.",
         "Quick scenario + 10-question case study · virtual learning only.",
         "Illustrative score from up to 30 saved or fixed practice inputs",
         "Regular weekday hours only; exchange holidays and special sessions are not included.",
@@ -3232,7 +3231,12 @@
         "A free, original, beginner-friendly financial lesson each week. Real examples, simple explanations, no trading jargon or hype. No account required.",
         "One educational email per week after editorial review. No promotions or account needed.",
         "Explore proposed portfolio worksheets and price widgets, alongside the features already available. Planned work has no confirmed release date."
-      ]
+      ],
+      "dynamicParagraphSelectors": [
+        ".thq-daily-challenge p.line-clamp-2",
+        "[data-testid=\"learning-activation-card\"] p.text-sm.leading-relaxed.text-muted-foreground"
+      ],
+      "dynamicParagraphCount": 2
     },
     {
       "path": "/trade/btc",

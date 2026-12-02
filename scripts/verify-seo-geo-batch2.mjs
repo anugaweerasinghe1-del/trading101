@@ -28,11 +28,35 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
    await send('Page.navigate',{url:origin+path});
    await waitUntil(`location.pathname===${JSON.stringify(path)}&&document.readyState==='complete'&&document.querySelector('main h1')?.textContent===${JSON.stringify(c?.h1??before.h1)}${js?"&&!!document.querySelector('meta[data-rh]')&&!document.querySelector('meta[data-static-head]')&&!document.querySelector('#prerender-seo')":""}`,'Batch 2 page ready '+path);
    if(c)await waitUntil(`(()=>{const p=document.querySelector('main [data-route-answer]');if(!p?.getClientRects().length)return false;for(let e=p;e;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||s.visibility!=='visible'||Number(s.opacity)<0.99)return false;}return true;})()`,'Visible Batch 2 answer '+path);
-   const a=await evaluate(`(()=>{const h=document.querySelector('main h1'),main=document.querySelector('main'),p=main.querySelector('[data-route-answer]'),keys=['description','og:title','og:description','twitter:title','twitter:description','robots'];return {title:document.title,h1:h.textContent,h1s:main.querySelectorAll('h1').length,canonical:[...document.querySelectorAll('link[rel=canonical]')].map(e=>e.href),meta:Object.fromEntries(keys.map(k=>[k,[...document.querySelectorAll('meta[name="'+k+'"],meta[property="'+k+'"]')].map(e=>e.content)])),answer:{count:main.querySelectorAll('[data-route-answer]').length,next:h.nextElementSibling?.textContent,tag:h.nextElementSibling?.tagName,top:p?.getBoundingClientRect().top,bottom:p?.getBoundingClientRect().bottom},example:main.querySelector('[data-route-example]')?.textContent,bodyText:document.body.innerText,text:main.innerText,paragraphs:[...main.querySelectorAll('p')].map(e=>e.textContent),links:[...main.querySelectorAll('[data-route-next-actions] a')].map(e=>({href:e.getAttribute('href'),label:e.textContent.trim(),visible:!!e.getClientRects().length})),ids:[...main.querySelectorAll('[id]')].map(e=>e.id),schemaTypes:[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(e=>{try{const d=JSON.parse(e.textContent);return (Array.isArray(d)?d:[d]).flatMap(v=>v['@type']||[])}catch{return []}}).sort(),overflow:document.documentElement.scrollWidth>innerWidth};})()`);
+   const dynamicParagraphSelectors=before.dynamicParagraphSelectors??[];
+   const a=await evaluate(`(()=>{const dynamicParagraphSelectors=${JSON.stringify(dynamicParagraphSelectors)};const h=document.querySelector('main h1'),main=document.querySelector('main'),p=main.querySelector('[data-route-answer]'),keys=['description','og:title','og:description','twitter:title','twitter:description','robots'];return {title:document.title,h1:h.textContent,h1s:main.querySelectorAll('h1').length,canonical:[...document.querySelectorAll('link[rel=canonical]')].map(e=>e.href),meta:Object.fromEntries(keys.map(k=>[k,[...document.querySelectorAll('meta[name="'+k+'"],meta[property="'+k+'"]')].map(e=>e.content)])),answer:{count:main.querySelectorAll('[data-route-answer]').length,next:h.nextElementSibling?.textContent,tag:h.nextElementSibling?.tagName,top:p?.getBoundingClientRect().top,bottom:p?.getBoundingClientRect().bottom},example:main.querySelector('[data-route-example]')?.textContent,bodyText:document.body.innerText,text:main.innerText,dynamicParagraphs:dynamicParagraphSelectors.flatMap(selector=>[...main.querySelectorAll(selector)].map(e=>e.textContent)),paragraphs:[...main.querySelectorAll('p')].filter(e=>!dynamicParagraphSelectors.some(selector=>e.matches(selector))).map(e=>e.textContent),links:[...main.querySelectorAll('[data-route-next-actions] a')].map(e=>({href:e.getAttribute('href'),label:e.textContent.trim(),visible:!!e.getClientRects().length})),ids:[...main.querySelectorAll('[id]')].map(e=>e.id),schemaTypes:[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(e=>{try{const d=JSON.parse(e.textContent);return (Array.isArray(d)?d:[d]).flatMap(v=>Array.isArray(v['@type'])?v['@type']:v['@type']?[v['@type']]:[])}catch{return []}}).sort(),courseSchemaUrls:[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(e=>{try{const d=JSON.parse(e.textContent);return (Array.isArray(d)?d:[d]).filter(v=>v['@type']==='Course'||(Array.isArray(v['@type'])&&v['@type'].includes('Course'))).map(v=>v.url).filter(Boolean)}catch{return []}}).map(u=>new URL(u,location.origin).href).sort(),courseCardUrls:[...main.querySelectorAll('#tracks a[href^="/courses/"]')].map(e=>new URL(e.getAttribute('href'),location.origin).href).sort(),itemListUrls:[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(e=>{try{const d=JSON.parse(e.textContent);return (Array.isArray(d)?d:[d]).filter(v=>v['@type']==='ItemList').flatMap(v=>(v.itemListElement||[]).map(i=>i.url).filter(Boolean))}catch{return []}}).map(u=>new URL(u,location.origin).href).sort(),learningActivation:(()=>{const card=main.querySelector('[data-testid="learning-activation-card"]');if(!card)return null;const description=card.querySelector('p.text-sm.leading-relaxed.text-muted-foreground'),link=card.querySelector('a[href]');return {state:card.getAttribute('data-activation-state'),heading:card.querySelector('h2')?.textContent?.trim()??'',description:description?.textContent?.trim()??'',href:link?.getAttribute('href')??'',button:link?.textContent?.trim()??''};})(),overflow:document.documentElement.scrollWidth>innerWidth};})()`);
    assert.equal(a.h1s,1,path+' one H1');assert.equal(a.overflow,false,path+' '+width+' no overflow');
    assert.deepEqual(a.canonical,[canonical],path+' one self-canonical');
    assert.deepEqual(a.meta.robots,before.meta.robots,path+' unchanged DOM indexability');
-   assert.deepEqual(a.schemaTypes,before.schemaTypes,path+' existing schema types, no added FAQ');
+   if(path!=='/courses'||!js) {
+    assert.deepEqual(a.schemaTypes,before.schemaTypes,path+' existing schema types, no added FAQ');
+   }
+   if(path==='/courses') {
+    if(js) {
+     const stableTypes=types=>types.filter(type=>type!=='Course');
+     assert.deepEqual(stableTypes(a.schemaTypes),stableTypes(before.schemaTypes),path+' stable schema types; approved Course inventory is data-driven');
+     assert.equal(a.schemaTypes.filter(type=>type==='Course').length,a.courseSchemaUrls.length,'/courses every Course schema has a URL');
+     // Hydrated React renders the interactive card grid and data-driven Course/ItemList JSON-LD.
+     await waitUntil(`document.querySelectorAll('main #tracks a[href^="/courses/"]').length>=4`,'/courses hydrated approved track cards');
+     assert.ok(a.courseCardUrls.length>=4,'/courses visible approved track cards');
+     assert.equal(new Set(a.courseCardUrls).size,a.courseCardUrls.length,'/courses unique visible track URLs');
+     const paths=urls=>urls.map(url=>new URL(url).pathname).sort();
+     assert.ok(a.courseSchemaUrls.every(url=>new URL(url).origin==='https://www.thetradehq.com'),'/courses Course schema uses canonical publisher URLs');
+     assert.ok(a.itemListUrls.every(url=>new URL(url).origin==='https://www.thetradehq.com'),'/courses ItemList uses canonical publisher URLs');
+     assert.deepEqual(paths(a.courseSchemaUrls),paths(a.courseCardUrls),'/courses Course schema paths match visible approved track cards');
+     assert.deepEqual(paths(a.itemListUrls),paths(a.courseCardUrls),'/courses ItemList paths match visible approved track cards');
+    } else {
+     // The no-JS prerender is a publisher-readable course catalogue, not the hydrated React card grid.
+     for (const title of ['Options Trading Fundamentals','Futures & Derivatives','Macro Reading for Traders','Trading Decisions and Behaviour']) {
+      assert.ok(a.bodyText.includes(title),`/courses no-JS publisher notes include ${title}`);
+     }
+    }
+   }
    if(c) {
     assert.equal(a.title,c.title,path);assert.deepEqual(a.meta.description,[c.description],path);
     for(const key of ['og:title','twitter:title']) {assert.equal(a.meta[key].length,before.meta[key].length,path+' preserve social presence');if(a.meta[key].length)assert.deepEqual(a.meta[key],[c.title],path+' '+key);}
@@ -53,10 +77,23 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
     }
    } else {
     assert.equal(a.title,before.title,path+' control title');assert.deepEqual(a.meta,before.meta,path+' control metadata');assert.equal(a.h1,before.h1);
+    if(dynamicParagraphSelectors.length) {
+     assert.equal(a.dynamicParagraphs.length,before.dynamicParagraphCount??dynamicParagraphSelectors.length,path+' date-selected dynamic paragraph count');
+     assert.ok(a.dynamicParagraphs.every(p=>normalize(p).length>20),path+' date-selected dynamic paragraph remains present');
+     assert.ok(a.text.includes('Hypothetical exercise — figures, quotes and events are invented assumptions, not current market news.'),path+' rotating practice context remains explicitly labelled hypothetical');
+     if(path==='/' && js) {
+      const lead=a.learningActivation;
+      assert.ok(lead,'/ learning activation card remains visible');
+      assert.match(lead.state,/^(start|journey|lesson|mastery|quick-read|trade|recall)$/,'/ learning activation state is recognized');
+      assert.ok(lead.heading.length>0&&lead.description.length>20,'/ learning activation has a useful state-specific heading and explanation');
+      assert.match(lead.href,/^\/(?!\/)/,'/ learning activation action stays on-site');
+      assert.ok(lead.button.length>0,'/ learning activation action has a visible label');
+     }
+    }
     if(before.content!==null)assert.equal(normalize(a.text),before.content,path+' unchanged control content');
     assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),before.editorialParagraphs,path+' unchanged editorial paragraphs');
    }
-   frames.push({path,js,width,status:response.status,title:a.title,h1:a.h1,canonical:a.canonical,meta:a.meta,answer:c?a.answer.next:null,answerTop:c?a.answer.top:null,answerBottom:c?a.answer.bottom:null,example:a.example??null,links:c?a.links:[],schemaTypes:a.schemaTypes,result:'PASS'});
+   frames.push({path,js,width,status:response.status,title:a.title,h1:a.h1,canonical:a.canonical,meta:a.meta,answer:c?a.answer.next:null,answerTop:c?a.answer.top:null,answerBottom:c?a.answer.bottom:null,example:a.example??null,links:c?a.links:[],schemaTypes:a.schemaTypes,dynamicParagraphs:a.dynamicParagraphs??[],learningActivation:a.learningActivation??null,result:'PASS'});
   }
  } finally {await send('Emulation.setScriptExecutionDisabled',{value:false});}
  console.log(`PASS SEO/GEO Batch 2: ${frames.length} cases, 15 targets + 5 controls × mobile/desktop × JS off/on; status, exact head, one canonical/H1, indexability, visible unique leads, verified links, schema types and layout.`);
