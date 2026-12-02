@@ -93,30 +93,34 @@ export function PremiumHero() {
         </p>
 
         {/* CTA buttons */}
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8"
+        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-3"
         >
           <Button
               size="lg"
               className="group relative text-base px-12 py-7 bg-primary hover:bg-primary/90 transition-all duration-300 rounded-2xl min-h-[60px] font-bold overflow-hidden text-primary-foreground"
               style={{ boxShadow: '0 0 40px hsl(var(--primary) / 0.25)' }}
              asChild>
-<Link to="/trade">
+            <Link to="/start" aria-describedby="hero-journey-help">
               <span className="relative z-10 flex items-center text-primary-foreground font-bold tracking-tight">
                 Start Trading Free
                 <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1.5 transition-transform text-primary-foreground" />
               </span>
             </Link>
-</Button>
+          </Button>
           <Button
               size="lg"
               variant="outline"
               className="text-base px-8 py-7 bg-white/[0.06] border-white/20 text-foreground hover:bg-white/[0.10] hover:border-primary/40 transition-all duration-300 rounded-2xl min-h-[60px] backdrop-blur-xl font-semibold"
              asChild>
-<Link to="/learn">
-              Explore Learning
+            <Link to="/trade">
+              Launch Simulator
             </Link>
-</Button>
+          </Button>
         </div>
+
+        <p id="hero-journey-help" className="mb-8 text-sm text-muted-foreground">
+          Make your first practice trade step by step. No real money.
+        </p>
 
         {/* Sub-CTA text */}
         <motion.p
@@ -128,11 +132,9 @@ export function PremiumHero() {
           No signup required · No credit card · Instant access
         </motion.p>
 
-        <div className="mx-auto mb-12 max-w-lg rounded-2xl border border-primary/25 bg-primary/5 px-5 py-4 text-center">
-          <p className="text-sm font-semibold text-foreground">Never placed a virtual trade before?</p>
-          <p className="mt-1 text-xs text-muted-foreground">Five guided steps: learn an order, practise once, see your portfolio, reflect, and continue a free course.</p>
-          <Link to="/start" className="mt-3 inline-flex items-center gap-2 text-sm font-bold text-primary underline underline-offset-4 hover:opacity-80">
-            Follow the first-trade journey <ArrowRight className="h-4 w-4" />
+        <div className="mb-12">
+          <Link to="/learn" className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline underline-offset-4 hover:opacity-80">
+            Explore lessons <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
           <p className="mt-3 text-xs text-muted-foreground">Prefer a short interactive challenge? <Link to="/practice" className="text-primary font-semibold underline underline-offset-4">Explore the Practice Arena</Link>.</p>
         </div>
