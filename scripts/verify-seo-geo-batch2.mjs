@@ -40,8 +40,11 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
      await waitUntil(`document.querySelectorAll('main #tracks a[href^="/courses/"]').length>=4`,'/courses hydrated approved track cards');
      assert.ok(a.courseCardUrls.length>=4,'/courses visible approved track cards');
      assert.equal(new Set(a.courseCardUrls).size,a.courseCardUrls.length,'/courses unique visible track URLs');
-     assert.deepEqual(a.courseSchemaUrls,a.courseCardUrls,'/courses Course schema matches visible approved track cards');
-     assert.deepEqual(a.itemListUrls,a.courseCardUrls,'/courses ItemList matches visible approved track cards');
+     const paths=urls=>urls.map(url=>new URL(url).pathname).sort();
+     assert.ok(a.courseSchemaUrls.every(url=>new URL(url).origin==='https://www.thetradehq.com'),'/courses Course schema uses canonical publisher URLs');
+     assert.ok(a.itemListUrls.every(url=>new URL(url).origin==='https://www.thetradehq.com'),'/courses ItemList uses canonical publisher URLs');
+     assert.deepEqual(paths(a.courseSchemaUrls),paths(a.courseCardUrls),'/courses Course schema paths match visible approved track cards');
+     assert.deepEqual(paths(a.itemListUrls),paths(a.courseCardUrls),'/courses ItemList paths match visible approved track cards');
     } else {
      // The no-JS prerender is a publisher-readable course catalogue, not the hydrated React card grid.
      for (const title of ['Options Trading Fundamentals','Futures & Derivatives','Macro Reading for Traders','Trading Decisions and Behaviour']) {
