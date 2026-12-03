@@ -66,6 +66,31 @@
         "Public calculator input/output replay and protected-page controls"
       ],
       "measurement": "Educational affordance verified; no comprehension, ranking or retention improvement claimed."
+    },
+    {
+      "id": "THQ-G13",
+      "phase": 2,
+      "status": "Tests passed",
+      "scope": "Three exact historical Search Console URL aliases",
+      "problem": "/trade/BTC returns a200noindex shell although a staticredirect exists; /trade/xau and /wiki/Fibonacci-retracement return404.",
+      "cause": "Pages _redirects does not apply to Function-backed /trade/* requests.",
+      "solution": "Two exact301Function aliases before static/shell reads and one exactFibonacci static301rule. Keep origin/query and send known aliases directly to existing destinations. No wildcard or unknown-route remapping.",
+      "tests": [
+        "16Function alias cases cover production/preview,slash/query variants and no assetreads.",
+        "Unknown asset retains404/noindex.",
+        "Exact staticFibonacci rule validated.",
+        "Full local Cloudflare build passed."
+      ],
+      "source": "https://developers.cloudflare.com/pages/configuration/redirects/",
+      "acceptance": [
+        "Exact-headCI/nativePagespreview",
+        "Normalprotectedmerge/nativeproductionreceipt",
+        "Actualpublic301to200/canonical/queryverification and unchangedprotectedpagecontrols"
+      ],
+      "commit": null,
+      "pr": null,
+      "deployment": null,
+      "production_verification": null
     }
   ],
   "reconciliation": {

@@ -11,6 +11,14 @@ type PagesContext = {
 export async function onRequestGet({ request, env }: PagesContext): Promise<Response> {
   const url = new URL(request.url);
   const pathname = url.pathname.replace(/\/+$/, "") || "/";
+  // _redirects does not run for Function-backed /trade/* requests. Keep the
+  // observed historical aliases explicit; unknown paths must still be 404.
+  const historicalTarget = pathname === "/trade/BTC" ? "/trade/btc"
+    : pathname === "/trade/xau" ? "/trade/gold" : undefined;
+  if (historicalTarget) {
+    url.pathname = historicalTarget;
+    return Response.redirect(url.href, 301);
+  }
   if (url.pathname !== pathname) {
     url.pathname = pathname;
     return Response.redirect(url.href, 308);
