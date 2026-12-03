@@ -36,8 +36,8 @@ export function DrawdownCalculator() {
             <p><strong>Drawdown: {percent(result.drawdown)}%.</strong> The loss is measured against the previous peak.</p>
             <p>{result.recovery === null
               ? "At a zero balance, percentage growth alone cannot restore the peak. No finite recovery percentage is defined."
-              : <><strong>Growth needed to regain the peak: {percent(result.recovery)}%.</strong> This uses the smaller remaining balance as its starting point.</>}</p>
-            <p>A loss and its recovery use different denominators. Neither calculation predicts whether, when or how a balance will recover.</p>
+              : <><strong>Growth needed to regain the peak: {percent(result.recovery)}%.</strong> This uses the remaining balance as its starting point.</>}</p>
+            <p>After a loss, the recovery starts from a smaller balance than the previous peak. Neither calculation predicts whether, when or how a balance will recover.</p>
           </>
         ) : <p>{result.reason}</p>}
       </div>

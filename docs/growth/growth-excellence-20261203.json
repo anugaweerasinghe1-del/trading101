@@ -18,7 +18,7 @@
   },
   "reconciliation": {
     "585_and_586": "December 1 metadata and educational-content releases already completed; preserve these young experiments.",
-    "588": "Open and conflicting; its relevant test fixes were superseded by merged PR #590. Do not merge the stale branch.",
+    "588": "Closed as superseded: PR #590 merged the relevant fixture corrections; PR #591 fixed the later asynchronous Course head snapshot timing with exact assertions and negative controls.",
     "589": "Its four-file sitemap reporting change is adopted in this batch. Close as superseded only after this batch is verified.",
     "590": "Merged and independently confirmed as active production at the initial baseline.",
     "learning_telemetry": "Current code intentionally sends no new learning-funnel events. Earlier measurement-plan prose does not expand the existing consent scope."
@@ -92,15 +92,16 @@
       ],
       "validation": [
         "Math examples, fractional and equal balances, zero balance, reconstruction, invalid inputs and unrepresentable extremes passed.",
-        "Twelve real Chromium keyboard/feedback cases passed at 320px and 1440px, including labels, 44px controls, polite feedback, no overflow and unchanged metadata.",
+        "Fourteen real Chromium keyboard/feedback cases passed at 320px and 1440px, including labels, 44px controls, polite feedback, no overflow and unchanged metadata.",
         "Mobile visual inspection passed; the existing identity and consent banner remain.",
-        "Full Cloudflare build and application-specific TypeScript check passed."
+        "Full Cloudflare build and application-specific TypeScript check passed.",
+        "Final adversarial pass adds equal-peak feedback: 0% drawdown needs 0% recovery. Wording does not call an equal balance smaller."
       ],
       "implementation_commits": [
         "6695b47812b17da77dfdac5cdebdbca42c868f1f",
         "4f9ec42e30c8086275a248598c75a8f83fd95118"
       ],
-      "pr": null,
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/592",
       "deployment": null,
       "production_verification": null,
       "limitations": "No account, storage, tracking, API call, trading action or new route. Comprehension and retention improvements are not claimed.",
@@ -131,7 +132,7 @@
       "implementation_commits": [
         "c4f735d91c1c2c121ed1ae6df5f6dbc1e28de875"
       ],
-      "pr": null,
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/592",
       "deployment": null,
       "production_verification": null,
       "limitations": "Preview and production redirects remain to be verified. No traffic gain is claimed.",
@@ -161,7 +162,7 @@
       "implementation_commits": [
         "ab578fc5986967a3dbf2797cda8ad79bfe9ea6fd"
       ],
-      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/589",
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/592",
       "deployment": null,
       "production_verification": null,
       "limitations": "Audit tooling only; no application data or publication change.",
@@ -170,7 +171,7 @@
   ],
   "phase_dispositions": {
     "1": "Relevant prior releases, open PRs, existing editorial controls and current production were reconciled. Reporting from #589 is adopted in this batch; #588 is superseded by #590.",
-    "2": "Asset repair is production-verified; three historical aliases are in this batch. Ninety-three other accurate head variants are deferred for route-specific editorial review. Field Core Web Vitals are blocked without a verified field dataset.",
+    "2": "Asset repair is production-verified; three historical aliases are in this batch. Ninety-three other head variants are deferred for route-specific editorial review. Field Core Web Vitals are blocked without a verified field dataset.",
     "3": "All 246 page and 1,000 query rows were screened privately. December 1 experiments are protected; no mass title rewrite is justified. Subsequent growth validation remains separate.",
     "4": "Existing worksheets were reviewed. Only the variable drawdown exercise was selected; additional repetitive content is deferred.",
     "5": "Existing guest and isolated signed-in journeys were retested. Learning telemetry remains suspended. Genuine private customer accounts were not used for testing.",

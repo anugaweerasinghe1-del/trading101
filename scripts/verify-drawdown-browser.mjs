@@ -31,6 +31,8 @@ export async function verifyDrawdownCalculator({send,evaluate,waitUntil,origin})
     await output('Enter a peak above zero');
     await change('[data-drawdown-peak]','100');
     await output('Growth needed to regain the peak: 100%');
+    await change('[data-drawdown-remaining]','100');
+    await output('Growth needed to regain the peak: 0%');
     const a=await evaluate(`(()=>{const card=document.querySelector('[data-drawdown-calculator]');return {labels:[...card.querySelectorAll('input')].map(e=>({labels:[...e.labels].map(l=>l.textContent),height:e.getBoundingClientRect().height})),status:card.querySelector('[role=status]')?.getAttribute('aria-live'),overflow:document.documentElement.scrollWidth>innerWidth+1,h1s:document.querySelectorAll('main h1').length,head:{title:document.title,description:document.querySelector('meta[name=description]')?.content,canonical:document.querySelector('link[rel=canonical]')?.href},text:card.textContent};})()`);
     assert.equal(a.labels.length,2);assert.ok(a.labels.every(e=>e.labels.length===1&&e.height>=44));
     assert.equal(a.status,'polite');assert.equal(a.overflow,false);assert.equal(a.h1s,1);
