@@ -20,6 +20,7 @@ import { verifyMobileRetentionUx } from "./verify-mobile-retention-ux.mjs";
 import { verifyGuidedLesson } from "./verify-guided-lesson.mjs";
 import { verifyComparisonArticle } from "./verify-comparison-article.mjs";
 import { verifySeoGeoBatch } from "./verify-seo-geo-batch.mjs";
+import { verifyAssetSeoBrowser } from "./verify-asset-seo-browser.mjs";
 import { verifySeoGeoBatch2, verifySeoGeoBatch2GuestFlow } from "./verify-seo-geo-batch2.mjs";
 import { verifyCourseOverviewArticle } from "./verify-course-overview-article.mjs";
 import { verifyWikiShareContrast } from "./verify-wiki-share-contrast.mjs";
@@ -686,8 +687,11 @@ try {
     assert.equal(await evaluate(`document.documentElement.scrollWidth > innerWidth+1`), false, symbol + ': guide fits mobile');
   }
   assert.deepEqual(nicheReferenceFailures, [], 'All niche reference-price and Bitcoin explanation checks pass');
+  const assetSeoReceipt = await verifyAssetSeoBrowser({send,evaluate,waitUntil,origin});
+  if (process.env.TRADEHQ_ASSET_SEO_RECEIPT) writeFileSync(process.env.TRADEHQ_ASSET_SEO_RECEIPT, JSON.stringify(assetSeoReceipt, null, 2) + "\n");
   const seoGeoReceipt = await verifySeoGeoBatch({send,evaluate,waitUntil,origin});
   if (process.env.TRADEHQ_SEO_GEO_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_RECEIPT, JSON.stringify(seoGeoReceipt, null, 2) + "\n");
+  await import("./verify-settled-course-snapshot.mjs");
   await import("./verify-seo-geo-batch2-data.ts");
   const batch2 = await verifySeoGeoBatch2({send,evaluate,waitUntil,origin});
   batch2.guestFlows = await verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origin});
