@@ -101,7 +101,7 @@ export default function LearnArticle() {
             <article className="rounded-3xl border border-white/[0.08] bg-white/[0.02] p-8 md:p-10 backdrop-blur-xl">
               <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5"><Clock className="w-4 h-4" />{article.readTime}</span>
-                <span className="inline-flex items-center gap-1.5"><BookOpen className="w-4 h-4" />{article.author ? "Guest article" : "Beginner Guide"}</span>
+                {!article.author && <span className="inline-flex items-center gap-1.5"><BookOpen className="w-4 h-4" />Beginner Guide</span>}
               </div>
 
               <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">{metadata?.h1 ?? article.title}</h1>
