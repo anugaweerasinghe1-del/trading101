@@ -52,7 +52,7 @@
       "validation": [
         "Full Cloudflare build and 357 served-route fixtures passed.",
         "149 frozen asset metadata/indexability rows passed; 356 final route definitions remain unchanged. Only LOW and MCD noindex company-name rows differ.",
-        "48 focused browser head cases and the complete local Phase 6 suite passed.",
+        "24 focused browser head cases and the complete local Phase 6 suite passed.",
         "The initial CI run exposed asynchronous course-head snapshot timing. A test-only helper now returns the same coherent snapshot it checks; exact assertions remain. Negative controls reject missing, extra, wrong-path and duplicate inventories.",
         "All final required checks passed at head 0a3645e61d3fc12807d107a65c81cbdeb7552c01.",
         "Native immutable Pages preview and 32 browser cases passed for that exact head.",

@@ -825,7 +825,8 @@ export const ASSET_CONTENT: Record<string, AssetContent> = {
   },
 };
 
-// CTR-optimized titles — Variant A (active): "Learn & Practice" benefit-first
+// Stored Variant A candidates. Production head identity is shared through
+// assetSimulatorSeo.ts; retain these candidates for a separately reviewed test.
 const CUSTOM_META_TITLES: Record<string, string> = {
   btc: BITCOIN_SIMULATOR_SEO.title,
   eth: "Learn & Practice Ethereum Trading Free — $100K Simulator | Simulated ETH Data",
@@ -846,7 +847,8 @@ const CUSTOM_META_TITLES: Record<string, string> = {
   gbpusd: "Learn & Practice GBP/USD Forex Free — $100K Simulator | Simulated Data"
 };
 
-// Variant B titles for A/B testing (stored, not yet active — swap in after 7-day test)
+// Stored Variant B candidates. Do not swap them automatically after a fixed
+// interval; evaluate finalized page/query evidence and the existing release first.
 export const META_TITLE_VARIANTS_B: Record<string, string> = {
   btc: "BTC Simulated Analysis — Free $100K Trading Simulator | TradeHQ",
   eth: "ETH Simulated Analysis — Free $100K Trading Simulator | TradeHQ",
@@ -891,7 +893,7 @@ const CUSTOM_META_DESCRIPTIONS: Record<string, string> = {
 // Alternate descriptions stay consistent if imported by another surface.
 export const META_DESC_VARIANTS_B: Record<string, string> = { ...CUSTOM_META_DESCRIPTIONS };
 
-// Generate meta title - Institutional pattern for priority, fallback for others
+// Generate a stored candidate title for legacy consumers and editorial review.
 export function generateAssetMetaTitle(asset: Asset): string {
   // Priority assets get institutional-grade titles
   if (CUSTOM_META_TITLES[asset.id]) {
