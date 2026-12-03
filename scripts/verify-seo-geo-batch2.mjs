@@ -24,6 +24,8 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
    const response=await get(origin+path),oldHttp=httpBefore.find(r=>r.path===path);
    if(origin==='https://www.thetradehq.com')assert.equal(response.xRobotsTag,oldHttp.xRobotsTag||'',path+' unchanged production indexability');
    if(origin.endsWith('.pages.dev'))assert.match(response.xRobotsTag,/noindex/i,'Preview remains noindex');
+   await send('Page.navigate',{url:'about:blank'});
+   await waitUntil(`location.href==='about:blank'&&document.readyState==='complete'`,'Fresh Batch 2 render context');
    await send('Emulation.setScriptExecutionDisabled',{value:!js});
    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
    await send('Page.navigate',{url:origin+path});
@@ -133,9 +135,19 @@ export async function verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origi
  await waitUntil(`!!document.querySelector('button[aria-controls="case-study-content"]')`,'Optional longer case action');
  await evaluate(`document.querySelector('button[aria-controls="case-study-content"]').click()`);
  await waitUntil(`!!document.querySelector('#case-study-content input[type="radio"]')`,'Daily longer case opens');
+ // The initial bank query intentionally reconciles progress and clears a pick.
+ // Wait for that existing effect before testing answer selection/persistence.
+ await waitUntil(`document.querySelector('#deeper-practice')?.dataset.practiceBankState==='settled'`,'Daily bank query settles');
+ await evaluate(`window.__batch2DailyInputReady=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__batch2DailyInputReady=true}));true`);
+ await waitUntil(`window.__batch2DailyInputReady===true`,'Daily bank reconciliation reaches the rendered frame');
  assert.match(await evaluate(`document.querySelector('#case-study-content').innerText`),/Question 1 of 10/);
  await evaluate(`document.querySelector('#case-study-content input[type="radio"]').click()`);
- await waitUntil(`[...document.querySelectorAll('#case-study-content button')].some(b=>b.textContent.startsWith('Check answer')&&!b.disabled)`,'Daily answer selection enables check');
+ try {
+  await waitUntil(`[...document.querySelectorAll('#case-study-content button')].some(b=>b.textContent.startsWith('Check answer')&&!b.disabled)`,'Daily answer selection enables check');
+ } catch(error) {
+  console.error('DAILY_SELECTION_STATE',JSON.stringify(await evaluate(`({bank:document.querySelector('#deeper-practice')?.dataset.practiceBankState,radios:[...document.querySelectorAll('#case-study-content input[type=radio]')].map(e=>({checked:e.checked,disabled:e.disabled})),buttons:[...document.querySelectorAll('#case-study-content button')].map(e=>({label:e.textContent,disabled:e.disabled}))})`)));
+  throw error;
+ }
  await evaluate(`[...document.querySelectorAll('#case-study-content button')].find(b=>b.textContent.startsWith('Check answer')).click()`);
  await waitUntil(`!!document.querySelector('#case-study-content [role="status"]')`,'Daily worked explanation');
  await evaluate(`[...document.querySelectorAll('#case-study-content button')].find(b=>b.textContent.trim()==='Next question').click()`);

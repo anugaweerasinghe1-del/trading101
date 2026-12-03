@@ -1,57 +1,204 @@
 {
   "project": "Project TradeHQ \u2014 Growth & Excellence",
+  "updated": "2026-12-03",
   "base_sha": "9841bac49bbe2a05938f098eded26d670e70d012",
   "additional_expenditure": 0,
-  "privacy": "Workbook and row-level analytics remain private outside this repository.",
-  "cost_evidence": "Owner confirmed Pages Free and no deployment overage charges on2026-12-03. No paid upgrade or service authorised.",
+  "privacy": "The uploaded workbook and row-level Search Console analysis remain private, outside this public repository.",
+  "cost_evidence": "The owner confirmed Cloudflare Pages Free and that deployment overages cannot incur charges. No upgrade or paid service was enabled.",
   "inventory": {
-    "static_routes": 358,
-    "static_indexable": 151,
+    "static_route_definitions": 358,
+    "static_indexable_routes": 151,
     "dynamic_course_sitemap_urls": 12,
-    "production_get_screened": 370,
-    "production_get_200": 370,
+    "production_http_urls_screened": 370,
+    "production_http_200": 370,
+    "hydrated_indexable_pages_screened": 163,
+    "historical_gsc_variants_screened": 28,
     "gsc_pages_screened": 246,
     "gsc_queries_screened": 1000
   },
-  "tasks": [
+  "reconciliation": {
+    "585_and_586": "December 1 metadata and educational-content releases already completed; preserve these young experiments.",
+    "588": "Closed as superseded: PR #590 merged the relevant fixture corrections; PR #591 fixed the later asynchronous Course head snapshot timing with exact assertions and negative controls.",
+    "589": "Its four-file sitemap reporting change is adopted in this batch. Close as superseded only after this batch is verified.",
+    "590": "Merged and independently confirmed as active production at the initial baseline.",
+    "learning_telemetry": "Current code intentionally sends no new learning-funnel events. Earlier measurement-plan prose does not expand the existing consent scope."
+  },
+  "implementation_tasks": [
     {
       "id": "THQ-G03",
       "phase": 2,
-      "status": "Tests passed",
-      "problem": "147 of149 final manifest asset routes changed title or description during hydration.",
-      "solution": "Shared fallback preserves published initial identity; route overrides remain authoritative. Stored experimental candidates are untouched.",
-      "exceptions": "Correct apostrophes in two existing noindex company names: LOW and MCD.",
-      "scope": "Only these two final manifest rows change; homepage, BTC, Gold and all other final initial metadata remain unchanged.",
-      "acceptance": [
-        "Full Cloudflare build and focused regression",
-        "Real desktop/mobile initial/hydrated browser checks",
-        "Protected exact-head CI and native Pages preview",
-        "Normal protected merge, exact-SHA native production receipt and public verification"
+      "status": "Production verified",
+      "scope": "147 of 149 final-manifest asset metadata pairs",
+      "problem": "Initial HTML and hydrated React selected different title/description fallbacks.",
+      "severity": "Medium",
+      "confidence": "High: source comparison, generated output and live Solana browser reproduction.",
+      "previous_work": "Bitcoin already used shared metadata; the QQQ override already agreed. Stored alternative copy dates to February 7, 2026, without a verified consistent experiment receipt.",
+      "solution": "Share the published initial-HTML fallback and retain route overrides in both callers. Correct two truncated company names on existing noindex routes.",
+      "alternatives": "Reject a mass switch of initial titles to stored candidate copy: no suitable causal or experiment evidence supports that risk.",
+      "files": [
+        "src/lib/assetSimulatorSeo.ts",
+        "src/pages/TradeAsset.tsx",
+        "scripts/routes.ts",
+        "scripts/verify-asset-seo.ts",
+        "scripts/verify-asset-seo-browser.mjs",
+        "scripts/fixtures/asset-seo-published.json",
+        "scripts/verify-seo-geo-batch.mjs",
+        "scripts/verify-seo-geo-batch2.mjs",
+        "scripts/settled-course-snapshot.mjs",
+        "scripts/verify-settled-course-snapshot.mjs",
+        "scripts/verify-publisher-browser.mjs",
+        "package.json"
       ],
-      "tests": [
-        "Full local Cloudflare build: pass",
-        "149-row metadata/indexability check: pass",
-        "48 browser metadata frames: pass; broader Phase6 pending"
+      "validation": [
+        "Full Cloudflare build and 357 served-route fixtures passed.",
+        "149 frozen asset metadata/indexability rows passed; 356 final route definitions remain unchanged. Only LOW and MCD noindex company-name rows differ.",
+        "24 focused browser head cases and the complete local Phase 6 suite passed.",
+        "The initial CI run exposed asynchronous course-head snapshot timing. A test-only helper now returns the same coherent snapshot it checks; exact assertions remain. Negative controls reject missing, extra, wrong-path and duplicate inventories.",
+        "All final required checks passed at head 0a3645e61d3fc12807d107a65c81cbdeb7552c01.",
+        "Native immutable Pages preview and 32 browser cases passed for that exact head.",
+        "The application-specific TypeScript check passed."
       ],
-      "commit": null,
-      "pr": null,
+      "merge_sha": "ad2934ad48cc155d5c8a0e1114e9f46a3d980180",
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/591",
+      "deployment": {
+        "id": "81a38fa6-60e2-411b-bb82-39766fc558bb",
+        "environment": "production",
+        "sha": "ad2934ad48cc155d5c8a0e1114e9f46a3d980180",
+        "custom_domain_bound": true
+      },
+      "production_verification": "32 public Chromium cases passed across eight routes, two widths and JavaScript off/on. Native GitHub production receipt also passed.",
+      "limitations": "This verifies consistency and preservation, not an SEO or retention gain.",
+      "follow_up": "Use finalized 28\u201356 day comparison periods with query, device, country and ranking context."
+    },
+    {
+      "id": "THQ-G10",
+      "phase": 4,
+      "status": "Tests passed; release pending",
+      "scope": "Existing /wiki/drawdown page",
+      "problem": "The existing worked loss/recovery example could not be varied by the learner.",
+      "severity": "Educational usability opportunity",
+      "confidence": "High that the interaction is missing; its effect on learning outcomes is unmeasured.",
+      "previous_work": "Keep the existing worked example, references and simulator limitations.",
+      "solution": "An optional local calculator compares hypothetical peak and remaining balances and explains the different denominators.",
+      "alternatives": "Avoid duplicate prose, a remote service, profit incentives or predictive claims.",
+      "files": [
+        "src/components/DrawdownCalculator.tsx",
+        "src/lib/drawdownRecovery.ts",
+        "src/pages/WikiTerm.tsx",
+        "scripts/verify-drawdown-recovery.ts",
+        "scripts/verify-drawdown-browser.mjs",
+        "scripts/verify-publisher-browser.mjs",
+        "package.json"
+      ],
+      "validation": [
+        "Math examples, fractional and equal balances, zero balance, reconstruction, invalid inputs and unrepresentable extremes passed.",
+        "Fourteen real Chromium keyboard/feedback cases passed at 320px and 1440px, including labels, 44px controls, polite feedback, no overflow and unchanged metadata.",
+        "Mobile visual inspection passed; the existing identity and consent banner remain.",
+        "Full Cloudflare build and application-specific TypeScript check passed.",
+        "Final adversarial pass adds equal-peak feedback: 0% drawdown needs 0% recovery. Wording does not call an equal balance smaller."
+      ],
+      "implementation_commits": [
+        "6695b47812b17da77dfdac5cdebdbca42c868f1f",
+        "4f9ec42e30c8086275a248598c75a8f83fd95118"
+      ],
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/592",
       "deployment": null,
       "production_verification": null,
-      "measurement": "No growth claim. Compare finalized28\u201356day periods with query/device/country/ranking context."
+      "limitations": "No account, storage, tracking, API call, trading action or new route. Comprehension and retention improvements are not claimed.",
+      "follow_up": "Complete exact-head CI, native preview, normal merge, native production receipt and public input/output replay."
+    },
+    {
+      "id": "THQ-G13",
+      "phase": 2,
+      "status": "Tests passed; release pending",
+      "scope": "/trade/BTC, /trade/xau and /wiki/Fibonacci-retracement",
+      "problem": "Live requests returned a noindex 200 shell for BTC and 404 for the other two known aliases.",
+      "severity": "Low-volume historical URL correctness",
+      "confidence": "High: direct HTTP evidence and current destinations.",
+      "previous_work": "The BTC static redirect already existed but did not run on the Function-backed route.",
+      "solution": "Two fixed Function redirects and one exact static redirect target the existing canonical pages. Function redirects preserve origin and query strings without reading assets.",
+      "alternatives": "Avoid wildcard redirects and retain genuine 404 handling for unknown URLs.",
+      "files": [
+        "functions/[[path]].ts",
+        "public/_redirects",
+        "scripts/verify-historical-redirects.ts",
+        "package.json"
+      ],
+      "validation": [
+        "Sixteen Function cases passed across origins, slashes and queries.",
+        "Unknown asset still returns 404/noindex.",
+        "Exact Fibonacci static rule and full Cloudflare build passed."
+      ],
+      "implementation_commits": [
+        "c4f735d91c1c2c121ed1ae6df5f6dbc1e28de875"
+      ],
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/592",
+      "deployment": null,
+      "production_verification": null,
+      "limitations": "Preview and production redirects remain to be verified. No traffic gain is claimed.",
+      "follow_up": "Verify 301 to 200, exact destination, query behavior and protected-page controls."
+    },
+    {
+      "id": "THQ-G14",
+      "phase": 1,
+      "status": "Tests passed; release pending",
+      "scope": "Adopt PR #589 sitemap-source reporting",
+      "problem": "The audit fetched both sitemaps but exposed only the main count.",
+      "severity": "Audit evidence completeness",
+      "confidence": "High",
+      "previous_work": "Preserve PR #589 implementation rather than duplicate it.",
+      "solution": "Report main/course raw and unique counts, duplicates, overlap and the canonical publisher union.",
+      "alternatives": "Do not hard-code the current inventory or infer course counts from the main count.",
+      "files": [
+        "scripts/audit-live-sitemap.mjs",
+        "scripts/sitemapInventory.mjs",
+        "scripts/verify-sitemap-inventory.mjs",
+        ".github/workflows/adsense-live-sitemap.yml"
+      ],
+      "validation": [
+        "Unit test for duplicates, overlap, union, empty input and invalid records passed.",
+        "Current read-only source reconciliation is 151 main + 12 course = 163 unique, with zero duplicates or overlap."
+      ],
+      "implementation_commits": [
+        "ab578fc5986967a3dbf2797cda8ad79bfe9ea6fd"
+      ],
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/592",
+      "deployment": null,
+      "production_verification": null,
+      "limitations": "Audit tooling only; no application data or publication change.",
+      "follow_up": "Verify exact-head live workflow artifact, protected merge and production receipt; then close #589 as superseded."
     }
   ],
-  "reconciliation": {
-    "588": "Open, conflicting; relevant test fixes superseded by merged590. Do not merge stale branch.",
-    "589": "Open; additive sitemap reporting requires reconciliation against590 before merge.",
-    "590": "Merged; exact main active Cloudflare production verified.",
-    "585_586": "ReleasedDec1; preserve young experiments pending suitable data.",
-    "learning_telemetry": "Intentionally disabled for consent-scope reasons; earlier measurement-plan prose is superseded."
+  "phase_dispositions": {
+    "1": "Relevant prior releases, open PRs, existing editorial controls and current production were reconciled. Reporting from #589 is adopted in this batch; #588 is superseded by #590.",
+    "2": "Asset repair is production-verified; three historical aliases are in this batch. Ninety-three other head variants are deferred for route-specific editorial review. Field Core Web Vitals are blocked without a verified field dataset.",
+    "3": "All 246 page and 1,000 query rows were screened privately. December 1 experiments are protected; no mass title rewrite is justified. Subsequent growth validation remains separate.",
+    "4": "Existing worksheets were reviewed. Only the variable drawdown exercise was selected; additional repetitive content is deferred.",
+    "5": "Existing guest and isolated signed-in journeys were retested. Learning telemetry remains suspended. Genuine private customer accounts were not used for testing.",
+    "6": "No evidence justifies a major redesign. Preserve the existing identity; all 163 desktop public pages had no overflow, and the calculator was checked on mobile.",
+    "7": "Creator, source and limitation disclosures remain. The calculator adds a free educational resource. Teacher packets and outreach are deferred pending concrete demand; no third-party messages or endorsements."
   },
-  "remaining": [
-    "Current guest and isolated account journeys",
-    "Educational tool feasibility and originality review",
-    "Minor design/accessibility review without redesign",
-    "Credibility/resource review",
-    "Post-release SEO and retention measurement remain separate from engineering completion."
-  ]
+  "deferred_or_blocked": [
+    {
+      "scope": "93 non-asset head variants, including 28 differing titles",
+      "status": "Deferred",
+      "reason": "Both variants identify existing content; no canonical or availability failure was demonstrated. Unify at the next justified route-specific editorial change while preserving legal/product caveats and young experiments. The protected homepage title is exact in both modes."
+    },
+    {
+      "scope": "Field Core Web Vitals",
+      "status": "Blocked",
+      "reason": "No verified field dataset is available. HTTP, layout and isolated browser tests do not establish 75th-percentile LCP, INP or CLS."
+    },
+    {
+      "scope": "SEO and retention outcomes",
+      "status": "Monitoring required",
+      "reason": "The historical workbook ends December 1. New learning telemetry lacks an expanded consent scope and remains disabled. No subsequent effect is claimed."
+    },
+    {
+      "scope": "Major visual redesign, new brand system and external outreach",
+      "status": "Deferred",
+      "reason": "No demonstrated need supports this work now. A major production redesign requires owner approval; external communications were not authorized."
+    }
+  ],
+  "recovery": "Read this ledger together with the release PR descriptions for final CI, merge, deployment and production receipts. Each implementation task has a stable ID; do not repeat verified work."
 }
