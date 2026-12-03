@@ -38,7 +38,7 @@ export function DailyPractice({ date, reviewMissed = false, open, onOpen, onClos
   const [reviewAcknowledged, setReviewAcknowledged] = useState(() => hasReviewedDailyMistakes(progress));
   const heading = useRef<HTMLHeadingElement>(null);
   const ownedProgress = useRef(progress); ownedProgress.current = progress;
-  const { data: bank } = useQuery({ queryKey: ['daily-practice-bank', date], staleTime: 300000,
+  const { data: bank, isFetching: bankLoading } = useQuery({ queryKey: ['daily-practice-bank', date], staleTime: 300000,
     queryFn: async (): Promise<DailyBatch> => {
       const { data, error } = await (supabase.rpc as unknown as (name: string) => Promise<{ data: unknown; error: unknown }>)('get_daily_practice_bank');
       return error || !validateBatch(data) ? starterPracticeBank : data;
@@ -77,7 +77,7 @@ export function DailyPractice({ date, reviewMissed = false, open, onOpen, onClos
     if (saved.saved) setPick(null);
     if (savedPracticeComplete(saved)) onComplete();
   };
-  return <section id="deeper-practice" aria-labelledby="deeper-title" className="scroll-mt-24 rounded-[24px] border border-primary/20 bg-gradient-to-br from-primary/[0.06] to-white/[0.02] p-6 md:p-8 mb-8">
+  return <section id="deeper-practice" data-practice-bank-state={bankLoading ? 'loading' : 'settled'} aria-labelledby="deeper-title" className="scroll-mt-24 rounded-[24px] border border-primary/20 bg-gradient-to-br from-primary/[0.06] to-white/[0.02] p-6 md:p-8 mb-8">
     <div className="flex flex-wrap justify-between gap-3 mb-5"><p className="flex items-center gap-2 text-xs uppercase tracking-widest text-primary"><BookOpen className="w-4 h-4" />Daily case study</p><span className="text-xs text-muted-foreground">{total === 10 ? '8–12 minutes' : 'Saved shorter attempt'} · {answered}/{total} reviewed</span></div>
     <h2 ref={heading} tabIndex={-1} id="deeper-title" className="scroll-mt-24 outline-none text-2xl md:text-3xl font-bold tracking-tight">{exercise.title}</h2>
     <p className="text-sm text-muted-foreground mt-2">{exercise.category} · {date}</p>

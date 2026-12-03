@@ -133,9 +133,19 @@ export async function verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origi
  await waitUntil(`!!document.querySelector('button[aria-controls="case-study-content"]')`,'Optional longer case action');
  await evaluate(`document.querySelector('button[aria-controls="case-study-content"]').click()`);
  await waitUntil(`!!document.querySelector('#case-study-content input[type="radio"]')`,'Daily longer case opens');
+ // The initial bank query intentionally reconciles progress and clears a pick.
+ // Wait for that existing effect before testing answer selection/persistence.
+ await waitUntil(`document.querySelector('#deeper-practice')?.dataset.practiceBankState==='settled'`,'Daily bank query settles');
+ await evaluate(`window.__batch2DailyInputReady=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__batch2DailyInputReady=true}));true`);
+ await waitUntil(`window.__batch2DailyInputReady===true`,'Daily bank reconciliation reaches the rendered frame');
  assert.match(await evaluate(`document.querySelector('#case-study-content').innerText`),/Question 1 of 10/);
  await evaluate(`document.querySelector('#case-study-content input[type="radio"]').click()`);
- await waitUntil(`[...document.querySelectorAll('#case-study-content button')].some(b=>b.textContent.startsWith('Check answer')&&!b.disabled)`,'Daily answer selection enables check');
+ try {
+  await waitUntil(`[...document.querySelectorAll('#case-study-content button')].some(b=>b.textContent.startsWith('Check answer')&&!b.disabled)`,'Daily answer selection enables check');
+ } catch(error) {
+  console.error('DAILY_SELECTION_STATE',JSON.stringify(await evaluate(`({bank:document.querySelector('#deeper-practice')?.dataset.practiceBankState,radios:[...document.querySelectorAll('#case-study-content input[type=radio]')].map(e=>({checked:e.checked,disabled:e.disabled})),buttons:[...document.querySelectorAll('#case-study-content button')].map(e=>({label:e.textContent,disabled:e.disabled}))})`)));
+  throw error;
+ }
  await evaluate(`[...document.querySelectorAll('#case-study-content button')].find(b=>b.textContent.startsWith('Check answer')).click()`);
  await waitUntil(`!!document.querySelector('#case-study-content [role="status"]')`,'Daily worked explanation');
  await evaluate(`[...document.querySelectorAll('#case-study-content button')].find(b=>b.textContent.trim()==='Next question').click()`);

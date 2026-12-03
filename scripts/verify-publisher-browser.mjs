@@ -105,6 +105,7 @@ const server = createServer((request, response) => {
   }
 });
 let browser, socket;
+const runtimeErrors = [];
 try {
   server.listen(0, "127.0.0.1"); await once(server, "listening");
   const origin = "http://127.0.0.1:" + server.address().port;
@@ -113,27 +114,28 @@ try {
   const port = await waitForChromePort({ readPort: () => { try { return readFileSync(join(temp, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch { return null; } }, processState: () => browser, launchError: () => launchError, delay });
   const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   socket = new WebSocket(pages.find(page => page.type === "page").webSocketDebuggerUrl); await once(socket, "open");
-  const pending = new Map(); let sequence = 0;
+  const pending = new Map(); let sequence = 0, latestNavigation = 'about:blank';
   socket.addEventListener("message", event => {
     const reply = JSON.parse(event.data); const task = pending.get(reply.id); if (!task) return;
     pending.delete(reply.id); clearTimeout(task.timer); if (reply.error) task.reject(Error(task.method + ": " + reply.error.message)); else task.resolve(reply.result);
   });
   const send = (method, params = {}) => new Promise((resolveTask, reject) => {
-    if (method === "Page.navigate") console.log("BROWSER_NAVIGATE " + params.url);
+    if (method === "Page.navigate") { latestNavigation = params.url; console.log("BROWSER_NAVIGATE " + params.url); }
     const id = ++sequence; const timer = setTimeout(() => { pending.delete(id); reject(Error("CDP timeout: " + method + (params.url ? " " + params.url : ""))); }, 10000);
     pending.set(id, { resolve: resolveTask, reject, timer, method }); socket.send(JSON.stringify({ id, method, params }));
   });
   const evaluate = async expression => { const result = await send("Runtime.evaluate", { expression, returnByValue: true }); assert.ok(!result.exceptionDetails, "Browser evaluation failed"); return result.result?.value; };
-  const runtimeErrors = [];
   socket.addEventListener('message', event => {
     const message = JSON.parse(event.data);
     if (message.method === 'Runtime.exceptionThrown') {
       const detail = message.params.exceptionDetails;
       runtimeErrors.push(JSON.stringify({
         description: detail.exception?.description || detail.text,
-        page: 'visible-compiled-fixture',
+        page: latestNavigation,
         source: detail.url || detail.stackTrace?.callFrames?.[0]?.url || '',
         line: detail.lineNumber,
+        column: detail.columnNumber,
+        stack: detail.stackTrace?.callFrames?.slice(0,6),
       }));
     }
   });
@@ -705,6 +707,7 @@ try {
   const phaseDescription = phase === null ? 'desktop/mobile × JS on/off' : phase >= 4 ? `fresh interaction phase ${phase}; no matrix repeated` : `matrix phase ${phase} only`;
   console.log(`PASS real Chromium: ${checked} compiled route visits (${routes.length} URLs × ${phaseDescription}), canonical/H1/content parity and overflow. Native courses use read-only published fixtures, not production services.`);
 } finally {
+  if (runtimeErrors.length) console.error('UNCAUGHT_BROWSER_ERRORS', JSON.stringify(runtimeErrors));
   socket?.close();
   // Chromium forks subprocesses; waiting only for its parent can leave a child
   // writing into Default/ while fs.rmdir traverses the temporary profile.

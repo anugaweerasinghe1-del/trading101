@@ -6,6 +6,10 @@ const published=JSON.parse(readFileSync('scripts/fixtures/asset-seo-published.js
 export async function verifyAssetSeoBrowser({send,evaluate,waitUntil,origin}) {
   const frames=[];
   for(const width of [320,1440]) for(const js of [false,true]) {
+    // Leave the running application before disabling its script callbacks.
+    // Disabling an active document can make queued native callbacks unrunnable.
+    await send('Page.navigate',{url:'about:blank'});
+    await waitUntil(`location.href==='about:blank'&&document.readyState==='complete'`,'Fresh asset metadata context');
     await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width===320});
     await send('Emulation.setScriptExecutionDisabled',{value:!js});
     for(const id of ['btc','gold','sol','eth','qqq','crm']) {
