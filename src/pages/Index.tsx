@@ -1,3 +1,4 @@
+import { HOMEPAGE_SHARE_IMAGE } from "@/lib/homepageShareImage";
 import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
 import { Link } from "react-router-dom";
@@ -143,14 +144,16 @@ const Index = () => {
         <meta property="og:title" content="TradeHQ — Free Paper Trading Simulator | $100K Virtual Cash (No Signup)" />
         <meta property="og:description" content="Practice simulated trading with $100K virtual money. Rule-based mentor + simulated charts. No signup needed. Start in seconds." />
         <meta property="og:url" content="https://www.thetradehq.com/" />
-        <meta property="og:image" content="https://www.thetradehq.com/tradehq-preview-2026.png?editorial=20261116" />
-        <meta property="og:image:width" content="1731" />
-        <meta property="og:image:height" content="909" />
+        <meta property="og:image" content={HOMEPAGE_SHARE_IMAGE.url} />
+        <meta property="og:image:width" content={String(HOMEPAGE_SHARE_IMAGE.width)} />
+        <meta property="og:image:height" content={String(HOMEPAGE_SHARE_IMAGE.height)} />
+        <meta property="og:image:alt" content={HOMEPAGE_SHARE_IMAGE.alt} />
         <meta property="og:site_name" content="TradeHQ" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="TradeHQ — Free Paper Trading Simulator" />
         <meta name="twitter:description" content="Practice stocks & crypto with $100K virtual cash. No signup. Educational mentor included." />
-        <meta name="twitter:image" content="https://www.thetradehq.com/tradehq-preview-2026.png?editorial=20261116" />
+        <meta name="twitter:image" content={HOMEPAGE_SHARE_IMAGE.url} />
+        <meta name="twitter:image:alt" content={HOMEPAGE_SHARE_IMAGE.alt} />
         <script type="application/ld+json">{JSON.stringify(homeFaqSchema)}</script>
         <script type="application/ld+json">{JSON.stringify(orgSchema)}</script>
         <script type="application/ld+json">{homepageApplicationJsonLd}</script>

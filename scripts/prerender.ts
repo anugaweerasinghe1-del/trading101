@@ -1,3 +1,4 @@
+import { HOMEPAGE_SHARE_IMAGE } from "../src/lib/homepageShareImage";
 import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 /**
  * Post-build SSG prerender.
@@ -153,6 +154,19 @@ function renderHead(r: RouteMeta, template: string, body: string, page: Publishe
     /<meta\s[^>]*name=["']twitter:description["'][^>]*>/i,
     `<meta data-static-head name="twitter:description" content="${desc}" />`
   );
+
+  // Keep the existing shared card on every other route and on the app shell.
+  if (r.path === "/") {
+    const { url: image, width, height, alt } = HOMEPAGE_SHARE_IMAGE;
+    html = html.replace(/<meta\s[^>]*property=["']og:image["'][^>]*>/i, () =>
+      `<meta data-static-head property="og:image" content="${esc(image)}" />
+    <meta data-static-head property="og:image:width" content="${width}" />
+    <meta data-static-head property="og:image:height" content="${height}" />
+    <meta data-static-head property="og:image:alt" content="${esc(alt)}" />`);
+    html = html.replace(/<meta\s[^>]*name=["']twitter:image["'][^>]*>/i, () =>
+      `<meta data-static-head name="twitter:image" content="${esc(image)}" />
+    <meta data-static-head name="twitter:image:alt" content="${esc(alt)}" />`);
+  }
 
   html = html.replace(/<div\s+id=["']root["']><\/div>/i, `<div id="root">${body}</div>`);
 
