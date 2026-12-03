@@ -63,6 +63,7 @@ for(const r of routes){
     add("meta","title",r.title);
     add("meta","description",r.description);
     add("main-heading","h1",r.h1);
+    if (page.author) add("author-byline","author",`By ${page.author}`);
     add("intro","summary",r.summary);
     page.sections.forEach((s,i)=>{
       add("section-heading","sections."+i+".h",s.h);

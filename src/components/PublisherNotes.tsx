@@ -2,6 +2,7 @@ import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import React from "react";
 export interface PublisherPage {
   path: string;
+  author?: string;
   heading: string;
   summary: string;
   sections: { h: string; id?: string; p?: string[]; list?: string[] }[];
@@ -14,8 +15,9 @@ export function PublisherNotes({ page, showSummary = !getRouteMetadataOverride(p
     <article data-publisher-notes={page.path} aria-label="Learning and reference notes"
       style={{ maxWidth: 820, margin: "0 auto", padding: "40px 24px 100px", color: "hsl(var(--foreground, 220 10% 80%))", lineHeight: 1.7, overflowWrap: "anywhere" }}>
       <h2 style={{ fontSize: "1.6rem", color: "hsl(var(--foreground, 220 10% 96%))" }}>Learning notes: {page.heading}</h2>
+      {page.author && <p style={{ fontSize: "0.875rem" }}>By {page.author}</p>}
       {showSummary && <p>{page.summary}</p>}
-      <p style={{ fontSize: "0.875rem" }}>Published by TradeHQ, created by Anuga Weerasinghe. <a href="/about" style={{ textDecoration: "underline" }}>Publisher background and editorial approach</a>. No independent professional review is claimed; any recorded source-check scope appears on the page.</p>
+      {!page.author && <p style={{ fontSize: "0.875rem" }}>Published by TradeHQ, created by Anuga Weerasinghe. <a href="/about" style={{ textDecoration: "underline" }}>Publisher background and editorial approach</a>. No independent professional review is claimed; any recorded source-check scope appears on the page.</p>}
       {page.sections.map((section, i) => (
         <section key={i} id={section.id}>
           <h3 style={{ fontSize: "1.2rem", margin: "28px 0 12px", color: "hsl(var(--foreground, 220 10% 96%))" }}>{section.h}</h3>

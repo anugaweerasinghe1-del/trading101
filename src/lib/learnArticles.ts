@@ -20,6 +20,14 @@ export interface LearnArticle {
   relatedLinks: LearnArticleLink[];
 }
 
+export function guestArticlePublisherNote(sourceCheck?: LearnArticle["sourceCheck"]): string {
+  if (!sourceCheck) return "Published by TradeHQ.";
+  const date = new Intl.DateTimeFormat("en-US", {
+    year: "numeric", month: "short", day: "numeric", timeZone: "UTC",
+  }).format(new Date(sourceCheck.date + "T00:00:00Z"));
+  return `Published by TradeHQ. Sources checked ${date}.`;
+}
+
 export const LEARN_ARTICLES: LearnArticle[] = [
   {
     "slug": "ai-bubble-vs-dot-com-bubble",

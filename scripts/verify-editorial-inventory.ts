@@ -31,7 +31,15 @@ for (const article of LEARN_ARTICLES) {
     `${article.slug}: published article must retain a real external HTTPS source`);
 }
 for (const article of LEARN_ARTICLES) {
-  const editorial = content.get(`/learn/article/${article.slug}`)?.sections.find(section => section.h === "Publisher and editorial transparency");
+  const page = content.get(`/learn/article/${article.slug}`);
+  const editorial = page?.sections.find(section => section.h === "Publisher and editorial transparency");
+  if (article.slug === "ai-bubble-vs-dot-com-bubble") {
+    assert.equal(page?.author, "Troy Swetnam");
+    assert.deepEqual(editorial?.p, ["Published by TradeHQ. Sources checked Dec 3, 2026."]);
+    assert.equal(page?.sections.at(-1), editorial, "Keep the note by the references");
+    assert.ok(!page?.sections.some(section => section.h === "Source-check scope"));
+    continue;
+  }
   assert.ok(editorial?.p?.some(paragraph =>
     paragraph.includes(`limited source check dated ${article.sourceCheck!.date}`) &&
     paragraph.includes("no independent professional review is claimed") &&
