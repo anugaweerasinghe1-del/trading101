@@ -8,9 +8,28 @@
 
 import { readFileSync, existsSync, readdirSync } from "fs";
 import { resolve } from "path";
+import { createHash } from "node:crypto";
 
 const DIST = resolve(process.cwd(), "dist");
 const DOMAIN = "https://www.thetradehq.com";
+
+// Keep the recovered homepage art exact and scope it to the homepage.
+const homepageImageFile = "tradehq-home-preview-20261116-9f5bb8c2.png";
+const homepageImageUrl = `${DOMAIN}/${homepageImageFile}`;
+const homepageImage = readFileSync(resolve(DIST, homepageImageFile));
+if (createHash("sha256").update(homepageImage).digest("hex") !== "9f5bb8c2a8c07fd7d91f1792e4d70b7cc2d73ed9293256032fa3e7c8f51ccf3a"
+    || homepageImage.readUInt32BE(16) !== 1731 || homepageImage.readUInt32BE(20) !== 909) {
+  throw new Error("Homepage preview must match the documented November artwork and dimensions");
+}
+const social = readFileSync(resolve(DIST, "index.html"), "utf8");
+for (const [name, value] of [
+  ["og:image", homepageImageUrl], ["twitter:image", homepageImageUrl],
+  ["og:image:width", "1731"], ["og:image:height", "909"],
+]) {
+  const found = [...social.matchAll(/<meta\s[^>]*(?:name|property)="([^"]+)"\s+content="([^"]+)"[^>]*>/gi)]
+    .filter(([, key]) => key === name).map(([, , content]) => content);
+  if (found.length !== 1 || found[0] !== value) throw new Error(`Incorrect homepage social tag: ${name}`);
+}
 
 // The product entity belongs to the homepage, not the universal HTML shell.
 // Other routes may still describe their own app with a different canonical URL.
@@ -25,6 +44,7 @@ function homepageApps(value) {
 
 for (const file of readdirSync(DIST, { recursive: true }).filter(file => file.endsWith(".html"))) {
   const html = readFileSync(resolve(DIST, file), "utf8");
+  if (file !== "index.html" && html.includes(homepageImageUrl)) throw new Error(`Homepage image leaked to ${file}`);
   const apps = [...html.matchAll(/<script\b([^>]*\btype=["']application\/ld\+json["'][^>]*)>([\s\S]*?)<\/script>/gi)]
     .flatMap(([, attributes, json]) => homepageApps(JSON.parse(json)).map(app => ({ attributes, app })));
   if (file === "index.html") {
