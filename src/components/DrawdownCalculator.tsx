@@ -31,7 +31,7 @@ export function DrawdownCalculator() {
       </fieldset>
       <p id={`${id}-hint`} className="text-sm text-muted-foreground">Use plain numbers without commas. Percentages below are rounded to two decimal places.</p>
       <div role="status" aria-live="polite" aria-atomic="true" className="space-y-2 text-sm leading-relaxed" data-drawdown-result>
-        {result.ok ? (
+        {result.ok === true ? (
           <>
             <p><strong>Drawdown: {percent(result.drawdown)}%.</strong> The loss is measured against the previous peak.</p>
             <p>{result.recovery === null
