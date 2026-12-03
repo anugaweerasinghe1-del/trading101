@@ -31,13 +31,41 @@
       "tests": [
         "Full local Cloudflare build: pass",
         "149-row metadata/indexability check: pass",
-        "48 browser metadata frames: pass; broader Phase6 pending"
+        "48 focused browser metadata cases and complete Phase6: pass",
+        "32 exact-head native Pages preview Chromium cases: pass",
+        "TypeScript: pass"
+      ],
+      "commit": "889c49c3c7382bc6d7f5c4cdb438d168a20746a2",
+      "pr": "https://github.com/anugaweerasinghe1-del/trading101/pull/591",
+      "deployment": null,
+      "production_verification": null,
+      "measurement": "No growth claim. Compare finalized28\u201356day periods with query/device/country/ranking context."
+    },
+    {
+      "id": "THQ-G10",
+      "phase": 4,
+      "status": "Tests passed",
+      "scope": "Existing /wiki/drawdown only",
+      "problem": "Existing worked loss/recovery example cannot be varied interactively.",
+      "solution": "Optional local calculator compares hypothetical peak and remaining balances; explains denominator asymmetry and zero-balance limits. No account, tracking, API, storage, trade action or newroute.",
+      "alternatives": "Avoid duplicate prose, remote services, forecast claims or profit-based incentives.",
+      "tests": [
+        "Pure math:20/25,50/100,25/33.33,fractional/equal/zero, reconstruction and invalid/extreme inputs passed.",
+        "12 real Chromium keyboard/feedback cases at320/1440 passed; labels,44px inputs,status announcements,no overflow and unchanged head.",
+        "Full local Cloudflare build passed.",
+        "TypeScript and scoped ESLint passed.",
+        "Mobile visual inspection passed; existing identity and consent banner retained."
       ],
       "commit": null,
       "pr": null,
       "deployment": null,
       "production_verification": null,
-      "measurement": "No growth claim. Compare finalized28\u201356day periods with query/device/country/ranking context."
+      "acceptance": [
+        "Exact-head requiredCI and native Pages preview",
+        "Normal protected merge and native exact-SHA production receipt",
+        "Public calculator input/output replay and protected-page controls"
+      ],
+      "measurement": "Educational affordance verified; no comprehension, ranking or retention improvement claimed."
     }
   ],
   "reconciliation": {
