@@ -14,12 +14,81 @@ export interface LearnArticle {
   summary: string;
   metaDescription: string;
   readTime: string;
+  author?: string;
   sourceCheck?: { date: string; scope: string };
   sections: LearnArticleSection[];
   relatedLinks: LearnArticleLink[];
 }
 
 export const LEARN_ARTICLES: LearnArticle[] = [
+  {
+    "slug": "ai-bubble-vs-dot-com-bubble",
+    "title": "Is AI a Bubble? 2 Clues From the Dot-Com Crash",
+    "author": "Troy Swetnam",
+    "summary": "Are we really in another bubble? The historical record does not establish that the U.S. economy is ‘due’ for a downturn. But the dot-com era raises a more useful question: how similar is today’s market to previous periods of extreme speculation? The AI boom shows some startling parallels with the late 1990s and early 2000s, but there are important differences too. This comparison centers on two clues: hype and valuation. It’s up to you to decide what to make of the bubble fears.",
+    "metaDescription": "Compare the AI boom with the dot-com crash. Troy Swetnam explains how hype moves prices and why earnings expectations matter.",
+    "readTime": "5 min read",
+    "sourceCheck": {
+      "date": "2026-12-03",
+      "scope": "Limited check of the cited filings, market reports and working paper. Historical examples and hypothetical valuation math do not forecast returns."
+    },
+    "sections": [
+      {
+        "heading": "Clue 1: What does hype do to prices?",
+        "paragraphs": [
+          "During the dot-com boom, even some companies that changed their names to sound internet-related saw their shares rise after the announcements. That doesn’t show that a name change created a better business. It shows how quickly the market’s expectations can change when a company is linked to the technology everyone is talking about.",
+          "Source: Cooper, Dimitrov and Rau, “A Rose.Com by Any Other Name” (SSRN working paper)"
+        ]
+      },
+      {
+        "heading": "The story of Allbirds",
+        "paragraphs": [
+          "Allbirds’ shares jumped after the company announced an AI pivot and new financing in April 2026. The footwear company planned to move into AI computing infrastructure. This wasn’t just attaching AI to the end of a name. Allbirds had already agreed to sell its footwear assets and announced a convertible financing facility of up to $50 million for the new business.",
+          "The reaction is striking, but a jump in the stock price doesn’t tell us how much more valuable the underlying business had become. Because the financing and proposed change in business were announced together, the price move alone can’t tell us whether AI hype contributed, or by how much. At first glance, it echoes the dot-com era, when simply being associated with the internet could attract enormous attention.",
+          "Source: Allbirds’ April 2026 announcement filed with the SEC",
+          "Source: Reuters’ report on Allbirds’ April 15, 2026 share-price move",
+          "However, the Allbirds example should not be interpreted as evidence that AI itself is a fraudulent or purely speculative trend. Hype clearly exists, but the existence of hype alone does not determine whether an entire market is in a bubble."
+        ]
+      },
+      {
+        "heading": "Zapata and Zap.Com",
+        "paragraphs": [
+          "Zapata had a stake in Omega Protein, which produced fish oil and fish meal. During the dot-com boom it backed Zap.Com, an internet venture that intended to build a network of websites. Zap.Com reported no significant revenue for 2000 and ceased its internet operations that December. The parallel isn’t that both businesses were destined to end the same way. It’s that being associated with a new technology can draw attention long before we know whether the new business can deliver.",
+          "Source: Zap.Com’s 2000 annual report",
+          "Source: Zapata’s 2000 annual report on its holdings",
+          "One informal but noticeable example of the enthusiasm surrounding AI can be seen among younger investors. In my own experience at school, when the stock market comes up in conversation, companies such as Nvidia are often more recognizable to students than broader indices like the S&P 500. This is only anecdotal evidence and should not be treated as a representation of teenagers as a whole, but it provides an interesting illustration of how prominent AI-related companies have become in popular investment culture.",
+          "The next time a stock jumps after a big announcement, ask: what changed besides the story? Look for what happened to the assets, financing or actual operating plans. The price move alone can’t tell you which of those mattered most."
+        ]
+      },
+      {
+        "heading": "Clue 2: Can earnings live up to expectations?",
+        "paragraphs": [
+          "However, the differences are just as important. Some of today’s largest technology companies have substantial revenues, significant profits, and established customer bases. That makes them different from the most speculative companies of the dot-com era. In its October 2026 report, the IMF noted that core AI companies had been profitable so far, but also pointed to rising borrowing in the AI ecosystem. That does not make today’s market safe, but it does make a direct comparison to the dot-com bubble incomplete.",
+          "Source: IMF, October 2026 Global Financial Stability Report",
+          "Valuation may be the most important distinction. A company trading at an elevated valuation because investors expect extraordinary future growth is risky, but it is fundamentally different from a company with little or no revenue being valued primarily on the promise of the internet. Valuation is about what you’re paying relative to what the business earns or is expected to earn. Those expectations can be wrong in either direction. Take a fictional company. Its shares cost $30 and its expected earnings for next year are $10 per share. That’s a forward price-to-earnings ratio of 3×. If the forecast for that same year falls to $5 and the share price doesn’t move, the ratio rises to 6×. Same share price, but now you’re paying twice as much for each dollar of expected earnings.",
+          "When you see a stock called cheap, ask: what happens to the valuation if the earnings forecast is too high? A low ratio can tell a very different story once you change the earnings assumption.",
+          "None of this means a major market decline cannot happen. Markets do not need to be as irrational as they were in 2000 to fall substantially. Expectations can become too optimistic, economic growth can weaken, interest rates can remain elevated, corporate earnings can disappoint, or AI investment can produce lower returns than investors currently expect. Any of these outcomes could cause valuations to contract sharply.",
+          "The dot-com crash shows how far prices can fall when expectations change. It doesn’t give us a target for what happens next. Nasdaq puts the Nasdaq-100’s decline from its March 2000 peak to its October 2002 low at over 80%. Those dates tell us what happened to that particular index over that period. They don’t tell us how much another index, a single stock, or anyone’s portfolio would fall if expectations about AI changed.",
+          "Source: Nasdaq’s account of the Nasdaq-100 peak-to-trough decline"
+        ]
+      },
+      {
+        "heading": "So, are we in another bubble?",
+        "paragraphs": [
+          "The answer, based on the evidence presented, is not a simple yes or no. Both extremes are dangerous: assuming the market must crash because history appears to show a cycle, and assuming AI makes today’s market immune to a crash. The similarities deserve attention, but the differences deserve just as much.",
+          "History provides warnings, not schedules.",
+          "Try it on TradeHQ: In the Practice Arena, choose “Size Changes Everything” to see how position size affects the result when a fictional price moves.",
+          "Educational commentary, not a recommendation to buy or sell any security."
+        ]
+      }
+    ],
+    "relatedLinks": [
+      {
+        "href": "/practice",
+        "label": "Try it on TradeHQ: In the Practice Arena, choose “Size Changes Everything” to see how position size affects the result when a fictional price moves."
+      }
+    ]
+  },
   {
     slug: "what-is-paper-trading",
     title: "What Is Paper Trading? Practice, Uses and Limitations",

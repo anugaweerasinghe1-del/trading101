@@ -568,7 +568,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
   for (const a of d.LEARN_ARTICLES as any[]) {
     map.set(`/learn/article/${a.slug}`, {
       sections: [
-        { h: "Publisher and editorial transparency", p: [a.sourceCheck
+        { h: "Publisher and editorial transparency", p: [...(a.author ? [`By ${a.author}`] : []), a.sourceCheck
           ? `Published by TradeHQ. Site creator: Anuga Weerasinghe. A limited source check dated ${a.sourceCheck.date} is documented below, with its precise scope. This is not a full independent editorial or professional review; no independent professional review is claimed.`
           : "Published by TradeHQ. Site creator: Anuga Weerasinghe. This page has no recorded editorial review date. No independent professional review is claimed; see About for the editorial approach."] },
         // The page intro already publishes a.summary before these sections.
@@ -579,6 +579,12 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
       ],
       links: [...(ARTICLE_REFERENCES[a.slug] || []), ...(a.relatedLinks || []).map((l: any) => ({ href: l.href, label: l.label })), { href: "/about", label: "Publisher and editorial approach" }, { href: "/learn", label: "All learn articles" }],
     });
+  }
+
+  // Keep guest articles discoverable from the static Learning Center too.
+  const learnPage = map.get("/learn");
+  for (const article of d.LEARN_ARTICLES) {
+    if (article.author) learnPage?.links.push({ href: `/learn/article/${article.slug}`, label: article.title });
   }
 
   // ---------- Trade asset pages with authored content ----------

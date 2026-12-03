@@ -4,7 +4,26 @@ import { LEARN_ARTICLES } from "../src/lib/learnArticles";
 import { ARTICLE_REFERENCES } from "../src/lib/articleReferences";
 const bySlug=new Map(LEARN_ARTICLES.map(a=>[a.slug,a]));
 const all=LEARN_ARTICLES.flatMap(a=>a.sections.flatMap(s=>s.paragraphs)).join("\n");
-assert.equal(LEARN_ARTICLES.length,9);
+assert.equal(LEARN_ARTICLES.length,10);
+assert.equal(bySlug.size, LEARN_ARTICLES.length, "Article slugs must be unique");
+const guest = bySlug.get("ai-bubble-vs-dot-com-bubble")!;
+assert.equal(guest.author, "Troy Swetnam");
+assert.equal(guest.title, "Is AI a Bubble? 2 Clues From the Dot-Com Crash");
+assert.equal(LEARN_ARTICLES.filter(a => a.author).length, 1);
+assert.deepEqual(guest.sections.map(section => section.heading), [
+  "Clue 1: What does hype do to prices?",
+  "The story of Allbirds",
+  "Zapata and Zap.Com",
+  "Clue 2: Can earnings live up to expectations?",
+  "So, are we in another bubble?",
+]);
+assert.ok(guest.sections[4].paragraphs.includes("History provides warnings, not schedules."));
+assert.equal(ARTICLE_REFERENCES[guest.slug].length, 7);
+for (const reference of ARTICLE_REFERENCES[guest.slug]) {
+  assert.match(reference.href, /^https:\/\//);
+  assert.ok(guest.sections.some(section => section.paragraphs.includes(reference.label)));
+}
+assert.equal(guest.relatedLinks[0]?.href, "/practice");
 assert.doesNotMatch(all,/Candlestick charts are the most popular|You can trade 170 assets/);
 assert.match(all,/hollow-candle conventions vary/);
 assert.match(all,/The Nasdaq-100 is a distinct index/);
