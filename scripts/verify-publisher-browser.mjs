@@ -693,6 +693,7 @@ try {
   if (process.env.TRADEHQ_ASSET_SEO_RECEIPT) writeFileSync(process.env.TRADEHQ_ASSET_SEO_RECEIPT, JSON.stringify(assetSeoReceipt, null, 2) + "\n");
   const seoGeoReceipt = await verifySeoGeoBatch({send,evaluate,waitUntil,origin});
   if (process.env.TRADEHQ_SEO_GEO_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_RECEIPT, JSON.stringify(seoGeoReceipt, null, 2) + "\n");
+  await import("./verify-settled-course-snapshot.mjs");
   await import("./verify-seo-geo-batch2-data.ts");
   const batch2 = await verifySeoGeoBatch2({send,evaluate,waitUntil,origin});
   batch2.guestFlows = await verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origin});
