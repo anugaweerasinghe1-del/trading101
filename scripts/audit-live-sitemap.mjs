@@ -5,9 +5,10 @@
  */
 import {readFileSync, writeFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {summarizeSitemapEntries} from "./sitemapInventory.mjs";
 const ORIGIN = "https://www.thetradehq.com";
 const reportOnly = process.argv.includes("--report-only");
-const report = {checkedAt:new Date().toISOString(), sitemap:ORIGIN+"/sitemap.xml", count:0, pages:[], links:[], externalReferences:[], problems:[], warnings:[], limits:[
+const report = {checkedAt:new Date().toISOString(), sitemap:ORIGIN+"/sitemap.xml", sitemaps:[ORIGIN+"/sitemap.xml",ORIGIN+"/course-sitemap.xml"], count:0, sitemapCounts:{main:0,course:0}, sitemapInvalidLocationCounts:{main:0,course:0}, sitemapInventory:null, publisherUrlCount:0, sitemapOverlapCount:0, pages:[], links:[], externalReferences:[], problems:[], warnings:[], limits:[
   "Sequential GET crawl of current sitemaps, discovered anchors and historical route seeds",
   "Initial HTML review is separate from the compiled browser matrix and live interactions",
   "Historical seeds are only discovery inputs; every reported observation is fetched again",
@@ -37,7 +38,7 @@ async function get(url) {
   }
   throw last;
 }
-const queue=[], queued=new Set(), sitemapPages=new Set(), external=new Set();
+const queue=[], queued=new Set(), sitemapPages=new Set(), sitemapEntries=[], external=new Set();
 const sources=new Map(), documentIds=new Map();
 function normalize(value,base=ORIGIN) {
   try {
@@ -60,24 +61,45 @@ function enqueue(value,from) {
   queued.add(url);queue.push(url);
 }
 try {
-  for(const sitemap of [ORIGIN+"/sitemap.xml",ORIGIN+"/course-sitemap.xml"]) {
-    const {response,html}=await get(sitemap);
-    if(!response.ok||!/<(?:urlset|sitemapindex)\b/.test(html))throw Error("Sitemap unavailable or invalid: "+sitemap+" HTTP "+response.status);
-    const locations=[...html.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map(m=>decode(m[1].trim()));
-    if(sitemap.endsWith("/sitemap.xml"))report.count=locations.length;
-    for(const location of locations) {
-      const url=normalize(location);
-      if(!url){report.problems.push({type:"invalid-sitemap-location",url:location});continue;}
-      sitemapPages.add(url);enqueue(url,sitemap);
+  const sitemapSources=[
+    {key:"main",url:ORIGIN+"/sitemap.xml"},
+    {key:"course",url:ORIGIN+"/course-sitemap.xml"},
+  ];
+  for(const source of sitemapSources) {
+    try {
+      const {response,html}=await get(source.url);
+      if(!response.ok||!/<(?:urlset|sitemapindex)\b/.test(html))throw Error("Sitemap unavailable or invalid: HTTP "+response.status);
+      const locations=[...html.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)].map(m=>decode(m[1].trim()));
+      report.sitemapCounts[source.key]=locations.length;
+      if(source.key==="main")report.count=locations.length;
+      for(const location of locations) {
+        const url=normalize(location);
+        if(!url) {
+          report.sitemapInvalidLocationCounts[source.key]++;
+          report.problems.push({type:"invalid-sitemap-location",source:source.key,url:location});
+          continue;
+        }
+        sitemapPages.add(url);
+        sitemapEntries.push({source:source.key,url});
+        enqueue(url,source.url);
+      }
+    } catch(error) {
+      report.problems.push({type:"sitemap-unavailable",source:source.key,url:source.url,detail:String(error?.message??error).slice(0,250)});
     }
   }
+  report.sitemapInventory=summarizeSitemapEntries(sitemapEntries);
+  report.publisherUrlCount=report.sitemapInventory.uniquePublisherUrlCount;
+  report.sitemapOverlapCount=report.sitemapInventory.overlapUrlCount;
   try {
     const seeds=JSON.parse(readFileSync("docs/adsense-2026-10-19/Baseline-357-HTTP-Observations.json","utf8")).observations;
     for(const seed of seeds)enqueue(seed.url,"historical-route-discovery");
     report.historicalSeedCount=seeds.length;
     console.log("SEEDED_PAGE_COUNT "+queue.length);
   }catch(error){report.problems.push({type:"historical-seeds-unavailable",detail:String(error.message)});}
-  console.log("LIVE_SITEMAP_URL_COUNT "+report.count);
+  console.log("LIVE_SITEMAP_MAIN_COUNT "+report.sitemapCounts.main);
+  console.log("LIVE_SITEMAP_COURSE_COUNT "+report.sitemapCounts.course);
+  console.log("LIVE_PUBLISHER_URL_COUNT "+report.publisherUrlCount);
+  console.log("LIVE_SITEMAP_INVENTORY "+JSON.stringify(report.sitemapInventory));
   for(let index=0;index<queue.length;index++) {
     const url=queue[index], member=isPublicProfile(url), page={index:index+1,url:member?publicProfileRef(url):url,checkedAt:new Date().toISOString(),status:null,words:0,errors:[],warnings:[],title:"",canonical:"",h1Count:0,inSitemap:sitemapPages.has(url)};
     if(member){
@@ -156,7 +178,7 @@ try {
   report.discoveredCount=queue.length;
 }catch(error){report.problems.push({type:"inventory-blocked",detail:String(error?.message??error)});}
 writeFileSync("adsense-live-sitemap-audit.json",JSON.stringify(report,null,2)+"\n");
-console.log("AUDIT_SUMMARY "+JSON.stringify({sitemapCount:report.count,checked:report.pages.length,discovered:report.discoveredCount,internalLinks:report.links.length,externalReferences:report.externalReferences.length,failures:report.problems.length,warnings:report.warnings.length,report:"adsense-live-sitemap-audit.json"}));
+console.log("AUDIT_SUMMARY "+JSON.stringify({mainSitemapCount:report.sitemapCounts.main,courseSitemapCount:report.sitemapCounts.course,publisherUrlCount:report.publisherUrlCount,sitemapOverlapCount:report.sitemapOverlapCount,checked:report.pages.length,discovered:report.discoveredCount,internalLinks:report.links.length,externalReferences:report.externalReferences.length,failures:report.problems.length,warnings:report.warnings.length,report:"adsense-live-sitemap-audit.json"}));
 for(const problem of report.problems)console.log("AUDIT_PROBLEM "+JSON.stringify(problem));
 for(const warning of report.warnings)console.log("AUDIT_WARNING "+JSON.stringify(warning));
 if(!reportOnly&&report.problems.length)process.exitCode=1;

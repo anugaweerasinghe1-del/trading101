@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/audit-live-sitemap.mjs'
+      - 'scripts/sitemapInventory.mjs'
+      - 'scripts/verify-sitemap-inventory.mjs'
       - '.github/workflows/adsense-live-sitemap.yml'
   workflow_dispatch:
 
@@ -25,6 +27,8 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+      - name: Verify sitemap source-count reconciliation
+        run: node scripts/verify-sitemap-inventory.mjs
       - name: Audit the live production sitemap and every listed URL
         run: node scripts/audit-live-sitemap.mjs --report-only
       - name: Attach per-URL evidence
