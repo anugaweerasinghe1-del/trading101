@@ -6,7 +6,7 @@ import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
 import { MegaFooter } from "@/components/MegaFooter";
 import { ArrowRight, Home, ChevronRight, Clock, BookOpen } from "lucide-react";
-import { LEARN_ARTICLES } from "@/lib/learnArticles";
+import { guestArticlePublisherNote, LEARN_ARTICLES } from "@/lib/learnArticles";
 import { ARTICLE_REFERENCES } from "@/lib/articleReferences";
 import { SEOSection } from "@/components/SEOSection";
 import { ContextualLinks } from "@/components/ContextualLinks";
@@ -107,10 +107,10 @@ export default function LearnArticle() {
               <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">{metadata?.h1 ?? article.title}</h1>
               {article.author && <p className="mb-2 text-sm font-medium">By {article.author}</p>}
               {metadata?.answer && <><RouteAnswer metadata={metadata} /><RouteNextActions metadata={metadata} /></>}
-              <p className="text-sm text-muted-foreground mb-6">
+              {!article.author && <p className="text-sm text-muted-foreground mb-6">
                 Published by TradeHQ. <Link to="/about" className="underline underline-offset-4">Site creator and editorial approach: Anuga Weerasinghe</Link>.
                 {" "}{article.sourceCheck ? `Source check: ${article.sourceCheck.date}. ${article.sourceCheck.scope}` : "This page has no recorded editorial review date."}
-              </p>
+              </p>}
               {!metadata?.answer && <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-8">{article.summary}</p>}
 
               <div className="space-y-10">
@@ -129,6 +129,7 @@ export default function LearnArticle() {
               {resources.length > 0 && (
                 <section className="mt-12 border-t border-white/[0.08] pt-8">
                   <h3 className="text-xl font-semibold mb-4">Sources and Related Resources</h3>
+                  {article.author && <p className="mb-4 text-sm text-muted-foreground">{guestArticlePublisherNote(article.sourceCheck)}</p>}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     {resources.map((link) => (
                       <Link key={link.href} to={normalizeLearnHref(link.href)} className="rounded-2xl border border-white/[0.08] bg-card/40 px-4 py-3 text-sm font-medium text-foreground transition-all hover:border-primary/30 hover:text-primary">
