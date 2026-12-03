@@ -19,6 +19,7 @@ const response=await onRequestGet({request:new Request('https://www.thetradehq.c
 assert.equal(response.status,404);assert.match(response.headers.get('X-Robots-Tag')||'',/noindex/);
 assert.equal(fetches.length,2,'Unknown route keeps existing static-then-shell behavior');
 const redirects=readFileSync('public/_redirects','utf8');
+assert.match(redirects,/^\/trade\/xau \/trade\/gold 301$/m,'HEAD falls through to static routing and needs the same alias');
 assert.equal(redirects.split('\n').filter(row=>row.startsWith('/wiki/Fibonacci-retracement ')).length,1);
 assert.match(redirects,/^\/wiki\/Fibonacci-retracement \/wiki\/fibonacci-retracement 301$/m);
 console.log('PASS 16 alias redirects preserve origin/query and avoid asset reads; unknown route remains404/noindex; Fibonacci static rule is exact.');
