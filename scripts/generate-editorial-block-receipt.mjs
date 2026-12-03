@@ -16,6 +16,15 @@ const rows = [...text.matchAll(/^"([^"]+)","([^"]+)"/gm)].map(m=>({url:m[1],mode
 assert.equal(rows.length,163,"The exact audited publisher list must have 163 entries");
 const expected=new Map(rows.map(r=>[r.url,r.mode]));
 assert.equal(expected.size,163,"Duplicate expected canonical route");
+// Keep later publications in the source inventory without giving them the
+// historical first/second-pass labels from the November 22 audit.
+const postAudit = new Map([
+  [DOMAIN + "/learn/article/ai-bubble-vs-dot-com-bubble", "post-audit-source-inventory"],
+]);
+for (const [url, mode] of postAudit) {
+  assert.ok(!expected.has(url), "Post-audit route appears in historic inventory: " + url);
+  expected.set(url, mode);
+}
 const approved=JSON.parse(readFileSync(join(base,"approved-public-course-source-2026-11-22.json"),"utf8"));
 assert.equal(approved.docs.length,3,"Expected exactly three already published dynamic course snapshots");
 const routes=uniqueRoutes().filter(x=>!x.noindex);
@@ -43,7 +52,8 @@ function addPage(path,meta,mode,cb){
   const pageHash=sha256(mine.map(x=>x.kind+"|"+x.sourceKey+"|"+x.sha256).join("\n"));
   pages.push({url,title:meta,secondPassMode:mode,pageSourceHash:pageHash,
     inventoriedBlocks:mine.length,perBlockIndividuallyAttested:0,
-    firstPass:"PAGE_LEVEL_REVIEW_RECORDED",secondPass:"BOUNDED_BODY_REVIEW_RECORDED",
+    firstPass:postAudit.has(url)?"NOT_ATTESTED_BY_HISTORIC_AUDIT":"PAGE_LEVEL_REVIEW_RECORDED",
+    secondPass:postAudit.has(url)?"NOT_ATTESTED_BY_HISTORIC_AUDIT":"BOUNDED_BODY_REVIEW_RECORDED",
     finalStatus:"BLOCKED_FULL_RENDERED_BLOCK_AND_MEDIA_ACCEPTANCE"});
 }
 for(const r of routes){
@@ -99,8 +109,8 @@ for(const {slug,document:raw} of approved.docs){
     });
   });
 }
-assert.equal(routes.length,151,"Expected 151 statically indexable publisher routes");
-assert.equal(pages.length,163,"Missing source publishers");
+assert.equal(routes.length,151 + postAudit.size,"Expected historical static publishers and explicitly registered later routes");
+assert.equal(pages.length,163 + postAudit.size,"Missing source publishers");
 assert.equal(seen.size,expected.size,"Source inventory differs from page ledger");
 for(const url of expected.keys())assert.ok(seen.has(url),"Uninventoried canonical URL "+url);
 const directory=join(base,"generated-block-receipt");
