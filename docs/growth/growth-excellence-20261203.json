@@ -1,0 +1,57 @@
+{
+  "project": "Project TradeHQ \u2014 Growth & Excellence",
+  "base_sha": "9841bac49bbe2a05938f098eded26d670e70d012",
+  "additional_expenditure": 0,
+  "privacy": "Workbook and row-level analytics remain private outside this repository.",
+  "cost_evidence": "Owner confirmed Pages Free and no deployment overage charges on2026-12-03. No paid upgrade or service authorised.",
+  "inventory": {
+    "static_routes": 358,
+    "static_indexable": 151,
+    "dynamic_course_sitemap_urls": 12,
+    "production_get_screened": 370,
+    "production_get_200": 370,
+    "gsc_pages_screened": 246,
+    "gsc_queries_screened": 1000
+  },
+  "tasks": [
+    {
+      "id": "THQ-G03",
+      "phase": 2,
+      "status": "Tests passed",
+      "problem": "147 of149 final manifest asset routes changed title or description during hydration.",
+      "solution": "Shared fallback preserves published initial identity; route overrides remain authoritative. Stored experimental candidates are untouched.",
+      "exceptions": "Correct apostrophes in two existing noindex company names: LOW and MCD.",
+      "scope": "Only these two final manifest rows change; homepage, BTC, Gold and all other final initial metadata remain unchanged.",
+      "acceptance": [
+        "Full Cloudflare build and focused regression",
+        "Real desktop/mobile initial/hydrated browser checks",
+        "Protected exact-head CI and native Pages preview",
+        "Normal protected merge, exact-SHA native production receipt and public verification"
+      ],
+      "tests": [
+        "Full local Cloudflare build: pass",
+        "149-row metadata/indexability check: pass",
+        "48 browser metadata frames: pass; broader Phase6 pending"
+      ],
+      "commit": null,
+      "pr": null,
+      "deployment": null,
+      "production_verification": null,
+      "measurement": "No growth claim. Compare finalized28\u201356day periods with query/device/country/ranking context."
+    }
+  ],
+  "reconciliation": {
+    "588": "Open, conflicting; relevant test fixes superseded by merged590. Do not merge stale branch.",
+    "589": "Open; additive sitemap reporting requires reconciliation against590 before merge.",
+    "590": "Merged; exact main active Cloudflare production verified.",
+    "585_586": "ReleasedDec1; preserve young experiments pending suitable data.",
+    "learning_telemetry": "Intentionally disabled for consent-scope reasons; earlier measurement-plan prose is superseded."
+  },
+  "remaining": [
+    "Current guest and isolated account journeys",
+    "Educational tool feasibility and originality review",
+    "Minor design/accessibility review without redesign",
+    "Credibility/resource review",
+    "Post-release SEO and retention measurement remain separate from engineering completion."
+  ]
+}

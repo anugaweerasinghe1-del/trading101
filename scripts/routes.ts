@@ -22,6 +22,7 @@ import { starterPracticeBank } from "../src/lib/dailyPracticeBank";
 import { BITCOIN_SIMULATOR_SEO } from "../src/lib/bitcoinSimulatorSeo";
 import { CHALLENGE_SEO } from "../src/lib/challengeSeo";
 import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
+import { getAssetSimulatorSeo } from "../src/lib/assetSimulatorSeo";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -66,10 +67,10 @@ function extractAssetIds(): string[] {
 function extractAssets(): { id: string; name: string; symbol: string }[] {
   const src = readSrc("src/lib/assets.ts");
   const results: { id: string; name: string; symbol: string }[] = [];
-  const re = /id:\s*['"]([^'"]+)['"][\s\S]*?symbol:\s*['"]([^'"]+)['"][\s\S]*?name:\s*['"]([^'"]+)['"]/g;
+  const re = /id:\s*['"]([^'"]+)['"][\s\S]*?symbol:\s*['"]([^'"]+)['"][\s\S]*?name:\s*(?:"([^"]+)"|'([^']+)')/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(src)) !== null) {
-    results.push({ id: m[1], symbol: m[2], name: m[3] });
+    results.push({ id: m[1], symbol: m[2], name: m[3] ?? m[4] });
   }
   return results;
 }
@@ -417,8 +418,7 @@ export function buildRoutes(): RouteMeta[] {
   for (const a of extractAssets()) {
     routes.push({
       path: `/trade/${a.id}`,
-      title: a.id === "btc" ? BITCOIN_SIMULATOR_SEO.title : `Paper Trade ${a.name} (${a.symbol}) Free — ${BALANCE} Simulator | TradeHQ`,
-      description: a.id === "btc" ? BITCOIN_SIMULATOR_SEO.description : `Practise ${a.name} (${a.symbol}) with ${BALANCE} virtual cash. Simulated charts, portfolio tracking, no signup. Educational only.`,
+      ...getAssetSimulatorSeo(a),
       h1: a.id === "btc" ? BITCOIN_SIMULATOR_SEO.h1 : `Paper Trade ${a.name} (${a.symbol})`,
       summary: `Simulate buying and selling ${a.name} (${a.symbol}) with ${BALANCE} in virtual cash. Charts and prices are for education only — no real money, no brokerage relationship.`,
       priority: "0.8",

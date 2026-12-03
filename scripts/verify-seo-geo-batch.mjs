@@ -43,7 +43,13 @@ export async function verifySeoGeoBatch({ send, evaluate, waitUntil, origin, fet
           await waitUntil(`location.pathname===${JSON.stringify(contract.link.href)}&&document.title===${JSON.stringify(expected[contract.link.href].title)}&&document.querySelector('main h1')?.nextElementSibling?.textContent===${JSON.stringify(expected[contract.link.href].answer)}`, "Cross-link navigation " + contract.link.href);
         }
       } else {
-        assert.equal(actual.title, before.title); assert.deepEqual(actual.meta, before.meta);
+        // Asset consistency repair: the NVDA control now keeps its published
+        // initial-HTML identity after hydration. Preserve the historical
+        // observations and all control content/schema/canonical assertions.
+        const head = path === '/trade/nvda' && js
+          ? baseline.find(row => row.path === path && row.width === width && !row.js)
+          : before;
+        assert.equal(actual.title, head.title); assert.deepEqual(actual.meta, head.meta);
         assert.equal(actual.h1, before.h1); assert.deepEqual(actual.canonical, before.canonical);
       }
       verified.push({ path, js, width, title: actual.title, h1: actual.h1, canonical: actual.canonical, meta: actual.meta, schemaTypes: actual.schemaTypes, answer: contract ? actual.next.text : null, link: contract?.link ?? null });

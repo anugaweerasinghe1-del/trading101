@@ -10,6 +10,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { RelatedMarkets } from "@/components/RelatedMarkets";
 import { AssetFAQSection } from "@/components/AssetFAQSection";
 import { BITCOIN_SIMULATOR_SEO } from "@/lib/bitcoinSimulatorSeo";
+import { getAssetSimulatorSeo } from "@/lib/assetSimulatorSeo";
 import { trackLearningMilestone } from "@/lib/learningTelemetry";
 import { RecentAnalysis } from "@/components/RecentAnalysis";
 import { AssetIntelligence } from "@/components/AssetIntelligence";
@@ -37,8 +38,6 @@ import { marketRequests } from "@/lib/marketDataClient";
 import { persistPrice, getPersistedPrices } from "@/lib/pricePersistence";
 import { 
   getAssetContent, 
-  generateAssetMetaTitle, 
-  generateAssetMetaDescription,
   generateMarketOutlook,
   generateStudentUseSection,
   isInSeedSet,
@@ -272,8 +271,9 @@ export default function TradeAsset() {
   // the instrument temporarily selected in the practice desk.
   const routeAsset = symbol ? findAssetBySymbol(symbol) : ASSETS[0];
   const metadata = routeAsset ? getRouteMetadataOverride(`/trade/${routeAsset.id}`) : undefined;
-  const metaTitle = metadata?.title ?? ( routeAsset ? generateAssetMetaTitle(routeAsset) : "Trade | TradeHQ");
-  const metaDescription = metadata?.description ?? (routeAsset ? generateAssetMetaDescription(routeAsset) : "");
+  const assetSeo = routeAsset ? getAssetSimulatorSeo(routeAsset) : undefined;
+  const metaTitle = metadata?.title ?? assetSeo?.title ?? "Trade | TradeHQ";
+  const metaDescription = metadata?.description ?? assetSeo?.description ?? "";
   const canonicalUrl = routeAsset
     ? `https://www.thetradehq.com/trade/${routeAsset.id}`
     : "https://www.thetradehq.com/trade";
