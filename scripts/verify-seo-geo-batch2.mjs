@@ -24,6 +24,8 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
    const response=await get(origin+path),oldHttp=httpBefore.find(r=>r.path===path);
    if(origin==='https://www.thetradehq.com')assert.equal(response.xRobotsTag,oldHttp.xRobotsTag||'',path+' unchanged production indexability');
    if(origin.endsWith('.pages.dev'))assert.match(response.xRobotsTag,/noindex/i,'Preview remains noindex');
+   await send('Page.navigate',{url:'about:blank'});
+   await waitUntil(`location.href==='about:blank'&&document.readyState==='complete'`,'Fresh Batch 2 render context');
    await send('Emulation.setScriptExecutionDisabled',{value:!js});
    await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});
    await send('Page.navigate',{url:origin+path});

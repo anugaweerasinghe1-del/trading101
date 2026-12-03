@@ -14,6 +14,8 @@ export async function verifySeoGeoBatch({ send, evaluate, waitUntil, origin, fet
   try {
     for (const before of baseline) {
       const { path, js, width } = before, contract = expected[path];
+      await send("Page.navigate", { url: "about:blank" });
+      await waitUntil(`location.href==='about:blank'&&document.readyState==='complete'`, "Fresh SEO/GEO render context");
       await send("Emulation.setScriptExecutionDisabled", { value: !js });
       await send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: width < 500 });
       await send("Page.navigate", { url: origin + path });
