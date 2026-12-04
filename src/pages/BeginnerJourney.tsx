@@ -205,6 +205,12 @@ export default function BeginnerJourney() {
             <Button asChild className="min-h-11"><Link to="/trade?journey=1">Open guided practice terminal <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
             <p className="text-sm text-muted-foreground">Enter a quantity, check the price, fee and estimated cash used, then decide whether to press Buy. A successful order will offer a link back here to review it.</p>
             <p className="text-xs text-muted-foreground">You can leave and return to /start at any time. Your saved step will still be here.</p>
+            {portfolio && portfolio.trades.length > 0 && <section aria-label="Recover your recorded practice order" className="rounded-xl border border-primary/30 p-4 space-y-3">
+              <p className="text-sm text-muted-foreground">An order is already recorded in this portfolio. If its link to this guide was not saved, you can review it without placing another order.</p>
+              <Button type="button" variant="outline" className="h-auto min-h-11 whitespace-normal" onClick={() => update({ tradeId: portfolio.trades[0].id })}>
+                Review my recorded {portfolio.trades[0].symbol} order
+              </Button>
+            </section>}
             <section aria-label="Optional fictional warm-up before your first virtual trade" className="rounded-2xl border border-primary/30 bg-primary/[0.045] p-4 sm:p-5 space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />

@@ -107,6 +107,29 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
     await waitUntil(`!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retry advances only after durable save');
     await send('Page.reload');
     await waitUntil(`!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retried lesson survives reload');
+    const beforeRecoveryPortfolio = await evaluate(`localStorage.getItem('tradehq_portfolio')`);
+    try {
+      await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+      await evaluate(`document.querySelector('a[href="/trade?journey=1"]').click();true`);
+      await waitUntil(`!!document.querySelector('input[aria-label="Amount in AAPL"]')`,'Guided AAPL order panel');
+      const priorOrderCount=await evaluate(`JSON.parse(localStorage.getItem('tradehq_portfolio')||'{"trades":[]}').trades.length`);
+      await evaluate(`window.__originalJourneySet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(journeyKey)})throw new DOMException('Isolated reference write denied','QuotaExceededError');return window.__originalJourneySet.call(this,k,v)};(()=>{const input=document.querySelector('input[aria-label="Amount in AAPL"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'1');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+      try {
+        await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Buy AAPL'&&!b.disabled)`,'Voluntary one-unit order is enabled');
+        await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Buy AAPL').click();true`);
+        await waitUntil(`JSON.parse(localStorage.getItem('tradehq_portfolio')||'{"trades":[]}').trades.length===${priorOrderCount+1}&&!!document.querySelector('a[aria-label="Review cash and holding"]')`,'Order saves although guide reference is denied');
+        await evaluate(`document.querySelector('a[aria-label="Review cash and holding"]').click();true`);
+        await waitUntil(`!!document.querySelector('section[aria-label="Recover your recorded practice order"] button')`,'Missing reference offers existing-order recovery');
+        assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),null,'Failed reference is not invented');
+      } finally { await evaluate(`Storage.prototype.setItem=window.__originalJourneySet;true`); }
+      const recordedPortfolio=await evaluate(`localStorage.getItem('tradehq_portfolio')`);
+      await evaluate(`document.querySelector('section[aria-label="Recover your recorded practice order"] button').click();true`);
+      await waitUntil(`document.querySelector('main').textContent.includes('Where did your virtual money go?')`,'Explicit recovery reaches the existing order review');
+      assert.equal(await evaluate(`localStorage.getItem('tradehq_portfolio')`),recordedPortfolio,'Recovery never adds or changes an order');
+      assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),JSON.parse(recordedPortfolio).trades[0].id,'Recovery names the active guest exact recorded order');
+    } finally {
+      await evaluate(beforeRecoveryPortfolio===null?`localStorage.removeItem('tradehq_portfolio');true`:`localStorage.setItem('tradehq_portfolio',${JSON.stringify(beforeRecoveryPortfolio)});true`);
+    }
     await send('Page.navigate',{url:origin+'/ai-mentor'});
     await waitUntil(`!!document.querySelector('[role=log]')&&!document.querySelector('#prerender-seo')`,'Mentor conversation mounts');
     for(let i=0;i<7;i++) {
