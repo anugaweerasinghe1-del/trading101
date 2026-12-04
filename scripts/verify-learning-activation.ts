@@ -53,7 +53,7 @@ assert.match(card, /COURSE_PROGRESS_EVENT/);
 assert.match(card, /JOURNEY_EVENT/);
 assert.doesNotMatch(card, /supabase|\.insert\(|sendEmail|navigator\.share/, "Activation is private/read-only, not a messaging campaign");
 assert.match(trade, /setPostTradeLesson\(\{ symbol: asset.symbol, side: type, tradeId: result\.tradeId, ownerId: result\.ownerId \?\? null \}\)/);
-assert.match(trade, /Understand this virtual trade/);
+assert.match(files("src/components/trading/RecordedOrderReview.tsx"), /Understand my trade/);
 assert.match(trade, /<RecordedOrderReview[\s\S]*?journey/);
 assert.match(board, /profile\?\.is_public === false/, "Private member sees non-disclosing visibility guidance");
 assert.match(board, /Private accounts never appear/);

@@ -104,6 +104,11 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
       .replace('Ways to begin learning Open the markets', 'Ways to begin learning '+beginnerCopy+' Open the markets');
      expectedParagraphs.splice(6, 0, beginnerCopy);
     }
+    // The sitewide practice release adds these order-panel instructions only.
+    // Preserve the independent exact comparison for every existing editorial paragraph.
+    if (path === '/trade/btc' && js) expectedParagraphs.splice(3, 0,
+      "Amount is the number of units, for example 1. Buy adds a holding; Sell removes units you already hold. Use this panel's price and 0.1% fee to check the cash estimate; chart inputs can differ. The final Buy or Sell button records your virtual order.",
+      "If enabled, write a reason before submitting your virtual order.");
     if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved beginner copy');
     assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),expectedParagraphs,path+' exact editorial paragraphs');
    }

@@ -135,7 +135,7 @@ assert.match(start, /stepRef.current\?\.focus/);
 assert.ok(start.indexOf('to="/trade?journey=1"') < start.indexOf('aria-label="Optional fictional warm-up'));
 assert.match(trade, /result.portfolio.trades.find\(trade => trade.id === result.tradeId\)/);
 assert.match(trade, /guided-mobile-order-panel/);
-assert.match(trade, /keepOpenOnConfirmation=\{guidedPractice\}/);
+assert.match(trade, /confirmation=\{orderConfirmation\} keepOpenOnConfirmation/);
 assert.match(read("src/components/Navigation.tsx"), /rememberJourneyReturn/);
 assert.match(read("src/pages/Auth.tsx"), /Continue the guide as a guest/);
 console.log("PASS beginner definitions, required-action order, reflection guidance, exact confirmed order and return path");

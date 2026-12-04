@@ -32,6 +32,19 @@ export default function BeginnerJourney() {
   const metadata = getRouteMetadataOverride("/start")!;
   const [progress, setProgress] = useState(readJourney);
   const { user } = useAuth();
+  type PendingSave = { ownerId: string | null; patch: Parameters<typeof saveJourney>[0] };
+  const [failedSave, setFailedSave] = useState<PendingSave | null>(null);
+  const failedSaveRef = useRef<PendingSave | null>(null);
+  const ownerRef = useRef<string | null>(user?.id ?? null);
+  ownerRef.current = user?.id ?? null;
+  const saveErrorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { failedSaveRef.current = null; setFailedSave(null); }, [user?.id]);
+  useEffect(() => {
+    if (!failedSave || failedSave.ownerId !== ownerRef.current ||
+        ("reflection" in failedSave.patch && !failedSave.patch.completedAt)) return;
+    saveErrorRef.current?.focus({ preventScroll: true });
+    saveErrorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [failedSave]);
   const [guestPortfolio, setGuestPortfolio] = useState<Portfolio>(getPortfolio);
   const account = useSyncExternalStore(
     subscribeAccountPortfolio,
@@ -66,7 +79,9 @@ export default function BeginnerJourney() {
     const refresh = () => {
       const savedJourney = readJourney();
       setProgress(savedJourney);
-      setReflection(savedJourney.reflection);
+      const pending = failedSaveRef.current;
+      setReflection(pending?.ownerId === ownerRef.current && pending.patch.reflection !== undefined
+        ? pending.patch.reflection : savedJourney.reflection);
       setGuestPortfolio(getPortfolio());
       setCourseProgress(loadProgress());
     };
@@ -89,7 +104,19 @@ export default function BeginnerJourney() {
     };
   }, []);
 
-  const update = (patch: Parameters<typeof saveJourney>[0]) => setProgress(saveJourney(patch));
+  const update = (patch: Parameters<typeof saveJourney>[0]) => {
+    const next = saveJourney(patch);
+    if (patch.reflection !== undefined) setReflection(next.reflection);
+    if (JSON.stringify(readJourney()) !== JSON.stringify(next)) {
+      const pending = { ownerId: ownerRef.current, patch };
+      failedSaveRef.current = pending;
+      setFailedSave(pending);
+      return;
+    }
+    failedSaveRef.current = null;
+    setFailedSave(null);
+    setProgress(next);
+  };
   const trade = portfolio?.trades.find(t => t.id === progress.tradeId);
   const gross = trade ? trade.quantity * trade.price : 0;
   const estimatedFee = trade ? Math.abs(trade.total - gross) : 0;
@@ -127,7 +154,7 @@ export default function BeginnerJourney() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Your place is saved in this browser. Optional sign-in syncs completed learning steps when online. Your reflection stays in this browser.</p>
+          <p className="mt-3 text-xs text-muted-foreground">This guide saves your place in this browser when storage is available. Optional sign-in syncs completed learning steps when online. Your reflection stays in this browser.</p>
         </Card>
 
         <Card id="first-practice-lesson" ref={stepRef} tabIndex={-1} role="region" aria-label={`Step ${stage + 1} of 5: ${steps[stage].title}`} className="p-5 sm:p-8 space-y-5 scroll-mt-24 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
@@ -287,6 +314,12 @@ export default function BeginnerJourney() {
               </details>
             </section>
           </>}
+          {failedSave && failedSave.ownerId === (user?.id ?? null) && <div ref={saveErrorRef} tabIndex={-1} role="alert" className="rounded-xl border border-amber-500/40 p-4 text-sm space-y-3">
+            <p>Your latest step could not be saved in this browser. Your entry is still here. Retry when browser storage is available.</p>
+            <Button type="button" variant="outline" className="min-h-11" onClick={() => {
+              if (failedSave.ownerId === ownerRef.current) update(failedSave.patch);
+            }}>Retry saving this step</Button>
+          </div>}
         </Card>
         {stage === 0 && (
           <section aria-label="Optional Daily Practice" className="mb-6 rounded-2xl border border-primary/40 bg-primary/5 p-5 sm:p-6 space-y-3">

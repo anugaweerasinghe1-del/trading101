@@ -1,3 +1,4 @@
+import { OrderGuidance } from "@/components/trading/OrderGuidance";
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { DailyFxReference } from "@/components/trading/DailyFxReference";
@@ -228,10 +229,6 @@ export default function TradeAsset() {
       if (!portfolioOwnerIs(result.ownerId ?? null)) return false;
       setPortfolio(getPortfolio());
       setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId, ownerId: result.ownerId ?? null });
-      toast({
-        title: `${type === 'buy' ? '🟢' : '🔴'} Order Executed`,
-        description: result.message,
-      });
       trackLearningMilestone("Virtual Practice Order Confirmed");
       return true;
     } else {
@@ -245,10 +242,10 @@ export default function TradeAsset() {
     }
   }, [portfolio, toast]);
 
-  const btcConfirmation = selectedAsset?.id === "btc" && postTradeLesson?.tradeId
+  const orderConfirmation = postTradeLesson?.tradeId
     && portfolioOwnerIs(postTradeLesson.ownerId)
     && portfolio.trades.some(trade => trade.id === postTradeLesson.tradeId)
-    ? <RecordedOrderReview tradeId={postTradeLesson.tradeId} side={postTradeLesson.side} onDismiss={() => setPostTradeLesson(null)} />
+    ? <RecordedOrderReview tradeId={postTradeLesson.tradeId} symbol={postTradeLesson.symbol} side={postTradeLesson.side} onDismiss={() => setPostTradeLesson(null)} />
     : null;
 
   const handleToggleFavorite = useCallback((assetId: string) => {
@@ -484,19 +481,6 @@ export default function TradeAsset() {
 
         <main className="flex-1 container mx-auto px-4 py-6 space-y-6 max-w-7xl pt-20">
           {selectedAsset && <Breadcrumb items={breadcrumbItems} />}
-          {postTradeLesson && selectedAsset?.id !== "btc" && (
-            <section aria-label="Understand your recorded simulated order" role="status" className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-              <div className="max-w-2xl">
-                <p className="text-sm font-semibold">Your virtual {postTradeLesson.side} order for {postTradeLesson.symbol} was recorded.</p>
-                <p className="mt-1 text-sm text-muted-foreground">Want to understand what changed in your cash and fees? Review your saved trade and answer one short, optional question. This does not place another order.</p>
-              </div>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Link to="/learn/trade-review" state={{ tradeId: postTradeLesson.tradeId }} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Understand my trade</Link>
-                <button type="button" onClick={() => setPostTradeLesson(null)} className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm text-muted-foreground hover:bg-muted">Not now</button>
-              </div>
-            </section>
-          )}
-          
           {selectedAsset && (
             <header className="pb-2">
               <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2 tracking-tight">
@@ -581,8 +565,9 @@ export default function TradeAsset() {
               availableCash={portfolio.cash}
               portfolio={portfolio}
               onTrade={handleTrade}
-              confirmation={btcConfirmation}
-              keepOpenOnConfirmation={selectedAsset?.id === "btc"}
+              confirmation={orderConfirmation}
+              guidance={<OrderGuidance />}
+              keepOpenOnConfirmation
             />
           </div>
 
@@ -641,7 +626,8 @@ export default function TradeAsset() {
                 availableCash={portfolio.cash}
                 portfolio={portfolio}
                 onTrade={handleTrade}
-                confirmation={btcConfirmation}
+                confirmation={orderConfirmation}
+              guidance={<OrderGuidance />}
               />
               
               {selectedAsset && showSeoBlocks && (

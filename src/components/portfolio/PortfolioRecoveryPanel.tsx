@@ -16,6 +16,7 @@ interface Candidate { filename: string; portfolio: Portfolio; date: string | nul
 export function PortfolioRecoveryPanel({ signedIn, authLoading = false, userId = null }: { signedIn: boolean; authLoading?: boolean; userId?: string | null }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const chooseBackupButtonRef = useRef<HTMLButtonElement>(null);
+  const previewHeadingRef = useRef<HTMLHeadingElement>(null);
   const [warning, setWarning] = useState(false);
   const [unreadable] = useState(() => { try { return Boolean(localStorage.getItem(UNREADABLE_KEY)); } catch { return false; } });
   const [imported, setImported] = useState(isGuestImportUnverified);
@@ -23,6 +24,11 @@ export function PortfolioRecoveryPanel({ signedIn, authLoading = false, userId =
   const [message, setMessage] = useState("");
   const [candidate, setCandidate] = useState<Candidate | null>(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    if (!candidate || signedIn || authLoading) return;
+    previewHeadingRef.current?.focus({ preventScroll: true });
+    previewHeadingRef.current?.scrollIntoView({ block: "start" });
+  }, [candidate, signedIn, authLoading]);
 
   useEffect(() => {
     setWarning(!browserCanPersistPortfolio());
@@ -162,7 +168,7 @@ export function PortfolioRecoveryPanel({ signedIn, authLoading = false, userId =
       </div>}
       {candidate && !signedIn && !authLoading && (
         <div className="mt-4 rounded-xl border border-primary/40 p-4 space-y-3">
-          <h3 className="font-semibold">Preview backup before restoring</h3>
+          <h3 ref={previewHeadingRef} tabIndex={-1} className="scroll-mt-28 font-semibold">Preview backup before restoring</h3>
           <p className="text-sm text-muted-foreground break-all">{candidate.filename}{candidate.date ? ` · exported ${candidate.date}` : ""}</p>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
             {[["Virtual cash",dollars(candidate.portfolio.cash)],["Portfolio total",dollars(candidate.portfolio.totalValue)],["Positions",String(candidate.portfolio.positions.length)],["Saved trades",String(candidate.portfolio.trades.length)]].map(([k,v])=><div key={k} className="bg-muted/40 rounded-lg p-3"><p className="text-xs text-muted-foreground">{k}</p><strong>{v}</strong></div>)}

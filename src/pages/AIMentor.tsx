@@ -58,9 +58,8 @@ export default function AIMentor() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-    }
+    const viewport = scrollRef.current?.querySelector<HTMLDivElement>("[data-radix-scroll-area-viewport]");
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
   }, [messages]);
 
   const sendMessage = async (messageText: string) => {
@@ -148,16 +147,15 @@ export default function AIMentor() {
             <span className="text-xs text-muted-foreground">You choose your level; no proficiency is inferred.</span>
           </div>
           {/* Chat Area */}
-          <Card className="flex-1 flex flex-col glass-panel border-white/10 overflow-hidden animate-scale-in">
-            <ScrollArea className="flex-1 p-4" ref={scrollRef}>
-              <div className="space-y-4">
+          <Card className="h-[min(38rem,75vh)] min-h-80 flex-none flex flex-col glass-panel border-white/10 overflow-hidden animate-scale-in">
+            <ScrollArea className="min-h-0 flex-1 p-4" ref={scrollRef}>
+              <div role="log" aria-live="polite" aria-relevant="additions" aria-label="Learning mentor conversation" className="space-y-4">
                 {messages.map((message, index) => (
                   <div
                     key={index}
                     className={`flex gap-3 animate-fade-in ${
                       message.role === "user" ? "justify-end" : "justify-start"
                     }`}
-                    style={{ animationDelay: `${index * 50}ms` }}
                   >
                     {message.role === "assistant" && (
                       <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center flex-shrink-0">
@@ -171,7 +169,7 @@ export default function AIMentor() {
                           : "bg-muted/50 text-foreground rounded-bl-md"
                       }`}
                     >
-                      <p className="text-sm leading-relaxed whitespace-pre-wrap">
+                      <p className="text-sm leading-relaxed whitespace-pre-wrap break-words">
                         {message.content}
                         {isLoading && index === messages.length - 1 && message.role === "assistant" && !message.content && (
                           <span className="inline-flex gap-1 ml-1">
@@ -214,6 +212,7 @@ export default function AIMentor() {
               </div>
             )}
 
+            <p className="px-4 pt-3 text-xs text-muted-foreground">Messages clear when you leave or reload this page.</p>
             {/* Input Area */}
             <form onSubmit={handleSubmit} className="p-4 border-t border-white/5">
               <div className="flex gap-2">
