@@ -136,7 +136,7 @@ export default function BeginnerJourney() {
             <h2 className="text-2xl font-bold">Understand the displayed price and the fee.</h2>
             <p className="text-muted-foreground leading-relaxed">
               A quote is the price shown before an order. The execution price, also called the fill price, is the price recorded when the order succeeds.
-              A share is one unit of a company's stock. Here, all shares and money are virtual.
+              A share represents a unit of ownership in a company. Here, all shares and money are virtual.
             </p>
             <p className="text-muted-foreground leading-relaxed">
               Imagine buying two fictional Northstar shares at a displayed $50 each. Their value is $100.
@@ -153,7 +153,7 @@ export default function BeginnerJourney() {
               {[
                 ["guaranteed", "The last displayed quote guarantees the final execution price."],
                 ["different", "The execution price can differ; fees also change the cash used."],
-                ["profit", "Buying a share guarantees a positive return."],
+                ["profit", "Buying a share guarantees a profit."],
               ].map(([value, label]) => (
                 <button key={value} type="button" aria-pressed={answer === value}
                   onClick={() => setAnswer(value)}
