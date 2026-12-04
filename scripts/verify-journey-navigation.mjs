@@ -12,7 +12,7 @@ assert.deepEqual(heroLinks, [
   ["/practice", "Explore the Practice Arena"],
 ]);
 assert.match(hero, /<Link to="\/start" aria-describedby="hero-journey-help">/);
-assert.match(hero, /<p id="hero-journey-help"[^>]*>\s*Make your first practice trade step by step\. No real money\.\s*<\/p>/);
+assert.match(hero, /<p id="hero-journey-help"[^>]*>\s*Begin with a free quote-and-fee lesson\. No real money\.\s*<\/p>/);
 const bottom = readFileSync("src/components/MobileBottomNav.tsx", "utf8");
 const routes = readFileSync("src/App.tsx", "utf8");
 

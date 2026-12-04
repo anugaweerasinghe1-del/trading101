@@ -230,7 +230,7 @@ export function buildRoutes(): RouteMeta[] {
     title: "Start Here — Beginner Practice Trading Journey | TradeHQ",
     description: "Learn how virtual trading works, practise an order, understand its costs, review your portfolio and continue with daily exercises.",
     h1: "Your First Virtual Trade, Explained",
-    summary: "Try an optional Daily Practice scenario, then follow five guided steps to understand an order, place a voluntary simulated trade, review cash and holdings, reflect, and choose what to learn next. No account or real money is required.",
+    summary: "Begin with the quote-and-fee lesson, then follow five guided steps to understand an order, place a voluntary simulated trade, review cash and holdings, reflect, and choose what to learn next. No account or real money is required.",
     priority: "0.8",
     changefreq: "weekly",
   });

@@ -26,7 +26,7 @@ export function PremiumFAQ() {
     },
     {
       question: "How do I start trading on TradeHQ?",
-      answer: "Just click 'Start Trading Free' — you'll instantly receive $100,000 in virtual cash to trade 170 assets. No signup, no email, no account creation needed."
+      answer: "Click 'Start Trading Free' to begin a free quote-and-fee lesson. Then choose whether to place a virtual trade using the $100,000 practice portfolio. No signup is required."
     },
     {
       question: "What stocks and crypto can I trade?",

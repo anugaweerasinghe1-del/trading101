@@ -80,7 +80,7 @@ function renderBody(r: RouteMeta, content: PageContent | undefined): string {
     : notes;
   return `<div id="prerender-seo" style="background:#0A0A0F;color:#e6e7ea;font-family:Inter,system-ui,sans-serif;padding:24px;">
     <nav aria-label="Main"><ul style="display:flex;flex-wrap:wrap;gap:14px;list-style:none;padding:0;">${linkList(NAV)}</ul></nav>
-    <main><h1>${esc(r.h1)}</h1>${answerFirst ? `<p data-route-answer>${esc(r.summary)}</p>` : ""}${metadata?.example ? `<p data-route-example>${esc(metadata.example)}</p>` : ""}${metadata?.links ? `<nav data-route-next-actions aria-label="Next learning steps"><ul>${linkList(metadata.links)}</ul></nav>` : ""}${nativeNotes || (answerFirst ? "" : `<p>${esc(r.summary)}</p>`)}</main>
+    <main><h1>${esc(r.h1)}</h1>${r.path === "/" ? `<nav aria-label="Ways to start"><ul>${linkList([{ href: "/start", label: "Start Trading Free" }, { href: "/trade", label: "Launch Simulator" }, { href: "/learn", label: "Explore lessons" }])}</ul><p>Begin with a free quote-and-fee lesson. No real money.</p></nav>` : ""}${answerFirst ? `<p data-route-answer>${esc(r.summary)}</p>` : ""}${metadata?.example ? `<p data-route-example>${esc(metadata.example)}</p>` : ""}${metadata?.links ? `<nav data-route-next-actions aria-label="Next learning steps"><ul>${linkList(metadata.links)}</ul></nav>` : ""}${nativeNotes || (answerFirst ? "" : `<p>${esc(r.summary)}</p>`)}</main>
     <footer><ul style="display:flex;flex-wrap:wrap;gap:14px;list-style:none;padding:0;">${linkList(FOOTER)}</ul></footer>
   </div>`;
 }
