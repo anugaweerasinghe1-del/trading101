@@ -1,6 +1,7 @@
+import { setPendingPath } from "@/lib/pendingRedirect";
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { CheckCircle2, LockKeyhole, ShieldCheck, Trophy } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { trophyEvidenceKey, trophyRequest, useVerifiedTrophyState, type ScoredChallenge } from "@/lib/trophyEvidenceClient";
@@ -35,8 +36,10 @@ const labelFor = (id:string) => names[id] ?? "Trophy";
 export function VerifiedTrophyChallenges() {
   const { id, token, authLoading, query } = useVerifiedTrophyState();
   const location = useLocation();
+  const navigate = useNavigate();
   const cache = useQueryClient();
   const owner = useRef(id);
+  const challengeHeading = useRef<HTMLHeadingElement>(null);
   const [selected,setSelected] = useState<string|null>(null);
   const [challenge,setChallenge] = useState<ScoredChallenge|null>(null);
   const [daily,setDaily] = useState<Array<{id:string;title:string}>>([]);
@@ -52,6 +55,14 @@ export function VerifiedTrophyChallenges() {
     owner.current = id;
     setChallenge(null); setSelected(null); setGrade(null); setDaily([]); setError(""); setPins([]);
   }, [id]);
+  useEffect(() => {
+    if (!challenge || !selected || challenge.id !== selected) return;
+    if (new URLSearchParams(location.search).get("challenge") === challenge.id && location.hash !== "#trophy-challenge-heading") {
+      navigate({ pathname: location.pathname, search: location.search, hash: "#trophy-challenge-heading" }, { replace: true });
+    }
+    challengeHeading.current?.focus({ preventScroll: true });
+    challengeHeading.current?.scrollIntoView({ block: "start" });
+  }, [challenge?.attemptId]);
   const state = query.data;
   useEffect(() => {
     if (!state) return;
@@ -136,7 +147,7 @@ export function VerifiedTrophyChallenges() {
   return (
     <section id="trophy-challenges" aria-labelledby="trophy-challenges-title" className="mb-12 space-y-5 scroll-mt-28">
       <div>
-        <h2 id="trophy-challenges-title" className="flex items-center gap-2 text-2xl font-semibold"><Trophy aria-hidden="true" className="h-6 w-6 text-primary" /> Scored trophy challenges</h2>
+        <h2 tabIndex={-1} id="trophy-challenges-title" className="flex items-center gap-2 text-2xl font-semibold"><Trophy aria-hidden="true" className="h-6 w-6 text-primary" /> Scored trophy challenges</h2>
         <p className="mt-2 text-sm text-muted-foreground max-w-3xl">
           Your own authenticated answers are marked on the server. Earned trophies persist across devices.
           These short fictional exercises are for learning, not a certification of trading skill, profit or financial advice.
@@ -144,7 +155,7 @@ export function VerifiedTrophyChallenges() {
         </p>
       </div>
       {authLoading ? <p role="status">Checking your account…</p> : !id || !token ?
-        <Card className="p-5 text-sm"><LockKeyhole className="inline h-4 w-4 mr-2 text-primary"/><Link to="/auth" className="underline">Sign in</Link> to earn saved, server-scored trophies. Guest exercises remain free and private.</Card> : (
+        <Card className="p-5 text-sm"><LockKeyhole className="inline h-4 w-4 mr-2 text-primary"/><Link to="/auth" onClick={() => setPendingPath("/achievements" + location.search + "#trophy-challenges")} className="underline">Sign in</Link> to earn saved, server-scored trophies. Guest exercises remain free and private.</Card> : (
         <>
           <Card className="p-5 space-y-2">
             <div className="flex flex-wrap justify-between gap-2 items-center">
@@ -182,11 +193,12 @@ export function VerifiedTrophyChallenges() {
             </Card>
           </div>
           {selected && (
-            <Card className="p-5 sm:p-6 space-y-5">
-              <h3 className="text-lg font-semibold">{challenge?.title??selectedLabel}</h3>
+            <Card role="region" aria-labelledby="trophy-challenge-heading" className="p-5 sm:p-6 space-y-5">
+              <h3 ref={challengeHeading} id="trophy-challenge-heading" tabIndex={-1} className="scroll-mt-28 text-lg font-semibold">{challenge?.title??selectedLabel}</h3>
               {working&&!challenge?<p role="status">Loading scored challenge…</p>:null}
               {challenge && <>
                 <p className="text-sm text-muted-foreground whitespace-pre-line">{dailyPracticeDisplayText(challenge.detail)}</p>
+                <p className="text-sm text-muted-foreground">Only submitted scores are saved. Reloading or opening another exercise clears unfinished answers.</p>
                 {challenge.questions.map((question,i)=>(
                   <fieldset key={i} disabled={working||!!grade} className="space-y-2">
                     <legend className="font-medium text-sm">{i+1}. {question.prompt}</legend>

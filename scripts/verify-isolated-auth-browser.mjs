@@ -710,7 +710,16 @@ async function main(){
     await wait(()=>devtools.evaluate("document.body.textContent.includes('Sign-in required')"),"guest trophy cannot read trade evidence");
     assert.equal(privateTradeReads,0,"Guest must not query the protected trade ledger");
     assert.equal(foundationsReads,0,"Guest must not request Foundations evidence");
-    await loadDocument(origin+"/auth");
+    await loadDocument(origin+"/achievements?challenge=arena-first-order#trophy-challenges");
+    await wait(()=>devtools.evaluate("!!document.querySelector('#trophy-challenges a[href=\"/auth\"]')"),'Guest Arena scoring handoff');
+    await devtools.evaluate("document.querySelector('#trophy-challenges a[href=\"/auth\"]').click()");
+    await wait(()=>devtools.evaluate("location.pathname==='/auth'"),'Arena scoring sign-in');
+    assert.equal(await devtools.evaluate("sessionStorage.getItem('tradehq_pending_path')"),"/achievements?challenge=arena-first-order#trophy-challenges","Arena scenario context survives sign-in entry");
+    await loadDocument(origin+"/achievements");
+    assert.equal(await devtools.evaluate("!![...document.querySelectorAll('main h3')].find(h=>h.textContent==='Markets and Orders')"),true,"Guests can inspect the actual Foundations courses before signing in");
+    await devtools.evaluate("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Sign in to take a scored checkpoint').click()");
+    await wait(()=>devtools.evaluate("location.pathname==='/auth'"),"certificate sign-in entry");
+    assert.equal(await devtools.evaluate("sessionStorage.getItem('tradehq_pending_path')"),"/achievements#course-certificates");
     await wait(()=>devtools.evaluate("!!(document.querySelector('input[type=email]')&&document.querySelector('input[type=password]'))"),"real TradeHQ login form");
     const submit=(mail,pass)=>{
       const values=[mail,pass];
@@ -728,7 +737,8 @@ async function main(){
     await wait(()=>devtools.evaluate("!!document.querySelector('button[type=submit]') && !document.querySelector('button[type=submit]').disabled"),"login UI ready for submission");
     await submit(EMAIL,PASSWORD);
     await wait(()=>approved===1,"positive Supabase fixture login");
-    await wait(()=>devtools.evaluate("location.pathname==='/trader/me'"),"authenticated profile redirect");
+    await wait(()=>devtools.evaluate("location.pathname==='/achievements' && location.hash==='#course-certificates'"),"authenticated certificate return");
+    await wait(()=>devtools.evaluate("document.activeElement?.id==='foundations-programme-title'"),"certificate return focuses its heading");
     await wait(()=>portfolioInitialized>=1,"isolated account portfolio initialization");
     await wait(()=>devtools.evaluate("localStorage.getItem('tradehq:portfolio-owner')==="+JSON.stringify(USER_ID)+" && JSON.parse(localStorage.getItem('tradehq_portfolio')||'{}').trades?.[0]?.id==='fixture-account-trade'"),'account cache restored separately from guest orders');
     // Loopback Phoenix frames exercise the app's real Supabase channel callback.
@@ -870,6 +880,7 @@ async function main(){
     assert.equal(await devtools.evaluate(collection+".textContent.includes('Evidence unavailable')"),true,'Unwired evidence must not display false zero progress');
     await programmeClick('Markets and instruments');
     await wait(()=>devtools.evaluate(programme+".querySelectorAll('fieldset').length===5"),'Private Foundations checkpoint ready');
+    await wait(()=>devtools.evaluate("document.activeElement?.id==='foundations-checkpoint-heading'"),'Opened checkpoint receives keyboard focus');
     await devtools.evaluate(programme+".querySelectorAll('fieldset').forEach(el=>el.querySelector('input').click())");
     await programmeClick('Submit answers');
     await wait(()=>devtools.evaluate(programme+".textContent.includes('Your result could not be confirmed')"),'Foundations grade outage shown');
@@ -939,6 +950,7 @@ async function main(){
     await wait(()=>devtools.evaluate("document.querySelector('#trophy-challenges')?.textContent.includes('0 / 20 earned')"),'Authenticated twenty-award snapshot');
     await devtools.evaluate("[...document.querySelectorAll('#trophy-challenges button')].find(b=>b.textContent.trim()==='Exit planning')?.click()");
     await wait(()=>devtools.evaluate("document.querySelectorAll('#trophy-challenges fieldset').length===3"),'Scored Exit Planner loaded');
+    await wait(()=>devtools.evaluate("document.activeElement?.id==='trophy-challenge-heading'"),'Opened scored case receives keyboard focus');
     await devtools.evaluate("document.querySelectorAll('#trophy-challenges fieldset').forEach(f=>f.querySelector('input')?.click())");
     await devtools.evaluate("[...document.querySelectorAll('#trophy-challenges button')].find(b=>b.textContent.trim()==='Submit to be scored')?.click()");
     await wait(()=>trophyEarned&&trophyGrades===1,'Server-scored trophy earned exactly once');

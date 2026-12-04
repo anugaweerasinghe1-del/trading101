@@ -50,8 +50,13 @@ export default function Daily() {
 
   useEffect(() => {
     setDeeperOpen(reviewMistakes);
-    setStreak(getStreak());
-    setSubmitted(hasPlayedQuickToday()); setSelected(null); setBonusPick(null); setUnsavedCompletion(null);
+    const saved = getStreak();
+    const playedQuickToday = hasPlayedQuickToday();
+    const selectedIndex = playedQuickToday ? challenge.options.findIndex(option => saved.history.some(
+      entry => entry.date === saved.lastCompletedDate && entry.challengeId === challenge.id && entry.decision === option.value,
+    )) : -1;
+    setStreak(saved);
+    setSubmitted(playedQuickToday); setSelected(selectedIndex >= 0 ? selectedIndex : null); setBonusPick(null); setUnsavedCompletion(null);
   }, [date]);
 
   useEffect(() => {
@@ -251,6 +256,7 @@ export default function Daily() {
                       key={`${challenge.id}-${optionIndex}`}
                       onClick={() => handleSubmit(opt.value, optionIndex)}
                       disabled={submitted}
+                      aria-pressed={isSelected}
                       className={cn(
                         "group w-full text-left p-4 md:p-5 rounded-2xl border transition-all duration-200 active:scale-[0.98]",
                         !submitted && "bg-white/[0.03] border-white/[0.08] hover:border-primary/50 hover:bg-primary/[0.06] hover:translate-x-0.5 cursor-pointer",

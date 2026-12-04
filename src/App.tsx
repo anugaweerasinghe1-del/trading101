@@ -130,14 +130,27 @@ function RouteScrollManager() {
     let id: string;
     try { id = decodeURIComponent(hash.slice(1)); }
     catch { id = hash.slice(1); }
+    let userInteracted = false;
+    const interacted = () => { userInteracted = true; };
+    window.addEventListener("pointerdown", interacted, { passive: true });
+    window.addEventListener("wheel", interacted, { passive: true });
+    window.addEventListener("touchstart", interacted, { passive: true });
+    window.addEventListener("keydown", interacted);
     const jumpToAnchor = () => {
+      if (userInteracted) return false;
       const element = document.getElementById(id);
       if (!element) return false;
       window.scrollTo({ top: Math.max(0, element.getBoundingClientRect().top + window.scrollY - 88), behavior: "instant" });
       return true;
     };
     const attempts = [0, 250, 750].map(delay => window.setTimeout(jumpToAnchor, delay));
-    return () => attempts.forEach(window.clearTimeout);
+    return () => {
+      attempts.forEach(window.clearTimeout);
+      window.removeEventListener("pointerdown", interacted);
+      window.removeEventListener("wheel", interacted);
+      window.removeEventListener("touchstart", interacted);
+      window.removeEventListener("keydown", interacted);
+    };
   }, [pathname, hash]);
 
   return null;

@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { lessonData } from '../src/lib/lessonData.ts';
+import { getTodayChallenge } from '../src/lib/dailyChallenge.ts';
 import { loadSiteData } from './loadData.ts';
 
 /** Isolated progress fixtures exercise layout without touching real learners. */
@@ -54,6 +56,41 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
     await waitUntil(`!window.__reflectionFixtureReload&&document.querySelector('#journey-reflection')?.value===${JSON.stringify(draft)}&&!document.querySelector('#prerender-seo')`,'Draft resumes after reload');
     await evaluate(`[...document.querySelectorAll('main button')].find(button=>button.textContent.trim()==='Complete my first journey').click();true`);
     await waitUntil(`!document.querySelector('#journey-reflection') && document.querySelector('main')?.textContent.includes('5 of 5 steps completed')`,'Only explicit completion advances to the next step');
+    await send('Page.navigate',{url:origin+'/achievements#course-certificates'});
+    await waitUntil(`document.activeElement?.id==='foundations-programme-title'`,'Achievement deep link focuses its heading');
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',x:5,y:300,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:5,y:300,button:'left',clickCount:1});
+    await evaluate(`window.scrollTo({top:0,behavior:'instant'});true`);
+    await delay(1000);
+    assert.equal(await evaluate(`window.scrollY`),0,'Delayed anchor retries must respect an explicit later interaction');
+    const quick = lessonData[0];
+    await send('Page.navigate',{url:origin+'/learn/'+quick.id});
+    await waitUntil(`document.querySelector('main h1')?.textContent===${JSON.stringify(quick.title)}`,'Quick read opens');
+    for (let index=0; index<quick.subtopics.length; index++) {
+      const label=index===quick.subtopics.length-1?'Take Quiz':'Continue';
+      await waitUntil(`!document.querySelector('#prerender-seo') && !![...document.querySelectorAll('main h2')].find(h=>h.textContent===${JSON.stringify(quick.subtopics[index].title)}) && !![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled)`,'Current quick-read subtopic is interactive');
+      await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}).click();true`);
+    }
+    for (const [index, question] of quick.quiz.entries()) {
+      await waitUntil(`document.activeElement?.textContent===${JSON.stringify(question.question)}`,'Quick-read question receives keyboard focus');
+      await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(question.options[question.correctAnswer])}).click();true`);
+      await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Submit Answer'&&!b.disabled)`,'Quiz choice is ready to submit');
+      await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Submit Answer').click();true`);
+      const label=index===quick.quiz.length-1?'See Results':'Next Question';
+      await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)})`,'Quiz result gives a next action');
+      await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}).click();true`);
+    }
+    await waitUntil(`document.activeElement?.textContent==='Quiz Complete!'`,'Quick-read summary receives keyboard focus');
+    assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(key)})).tracks['quick-reads'].lessons['read-'+${quick.id}].status`),'completed','Explicit result completion still saves normally');
+    const daily = getTodayChallenge();
+    await send('Page.navigate',{url:origin+'/daily'});
+    await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(daily.options[0].label)}&&!b.disabled)`,'Fresh quick Daily choice');
+    await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(daily.options[0].label)}).click();true`);
+    await waitUntil(`document.querySelector('main')?.textContent.includes(${JSON.stringify('Your stated reasoning: '+daily.options[0].rationale)})`,'Quick Daily reasoning is recorded');
+    const recordedDaily = await evaluate(`localStorage.getItem(${JSON.stringify(dailyKey)})`);
+    await send('Page.reload');
+    await waitUntil(`!![...document.querySelectorAll('main button[aria-pressed=true]')].find(b=>b.textContent.includes(${JSON.stringify(daily.options[0].label)})&&b.disabled)`,'Reload restores the selected Daily choice');
+    assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(dailyKey)})`),recordedDaily,'Displaying the saved Daily choice never records another completion');
   } finally {
     await evaluate(previousDaily===null?`localStorage.removeItem(${JSON.stringify(dailyKey)});true`:`localStorage.setItem(${JSON.stringify(dailyKey)},${JSON.stringify(previousDaily)});true`);
     await evaluate(previous===null?`localStorage.removeItem(${JSON.stringify(key)});true`:`localStorage.setItem(${JSON.stringify(key)},${JSON.stringify(previous)});true`);

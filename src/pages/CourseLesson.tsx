@@ -44,6 +44,8 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
   const reviewingSaved = savedLesson?.status === "completed" && !retaking && !submitted;
   const requiredLessons = track.lessons.map((item) => item.slug);
   const [badgePending, setBadgePending] = useState(() => hasPendingBadge(track.slug, requiredLessons));
+  const courseBadgeSaved = Boolean(getTrackProgress(track.slug, progress).badgeEarnedAt)
+    && requiredLessons.every(slug => getTrackProgress(track.slug, progress).lessons[slug]?.status === "completed");
   const [badgeRetryFeedback, setBadgeRetryFeedback] = useState<string>();
   const quizReceiptRef = useRef<HTMLDivElement>(null);
   const quizStartRef = useRef<HTMLButtonElement>(null);
@@ -392,6 +394,10 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
                     {next ? "Continue to next lesson" : "Explore next course"} <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
+                {courseBadgeSaved && <p className="mt-4 text-sm text-muted-foreground">
+                  All {requiredLessons.length} lessons are complete and your personal course badge is saved. {" "}
+                  <Link to="/achievements#course-badges-heading" className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">View my personal course badge</Link>
+                </p>}
               </section>
             )}
           </div>

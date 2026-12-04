@@ -1,3 +1,4 @@
+import { setPendingPath } from "@/lib/pendingRedirect";
 import { useEffect } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -76,7 +77,7 @@ export function FirstRecordedTradeMilestone() {
   return (
     <section aria-labelledby="recorded-practice-heading" className="mb-10">
       <div className="mb-4">
-        <h2 id="recorded-practice-heading" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+        <h2 tabIndex={-1} id="recorded-practice-heading" className="flex items-center gap-2 text-2xl font-bold tracking-tight">
           <ShieldCheck className="w-6 h-6 text-primary" aria-hidden="true" />
           Account-recorded activity
         </h2>
@@ -107,7 +108,7 @@ export function FirstRecordedTradeMilestone() {
           </span>
         </div>
         {!userId && !authLoading && (
-          <Link to="/auth" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">
+          <Link to="/auth" onClick={() => setPendingPath("/achievements#recorded-practice-heading")} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">
             Sign in <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         )}
