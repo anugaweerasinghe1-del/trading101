@@ -1,6 +1,6 @@
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Helmet } from "react-helmet-async";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, CheckCircle2, Compass, RotateCcw, ShieldCheck } from "lucide-react";
@@ -44,6 +44,12 @@ export default function BeginnerJourney() {
   const [answer, setAnswer] = useState("");
   const [reflection, setReflection] = useState(() => readJourney().reflection);
   const stage = journeyStage(progress);
+  const stepRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (stage === 0) return;
+    stepRef.current?.focus({ preventScroll: true });
+    stepRef.current?.scrollIntoView({ block: "start" });
+  }, [stage]);
   const { data: publishedCourses, tracks, isError: courseCatalogError, refetch: refreshCatalog } = useCourseCatalog();
   const [courseProgress, setCourseProgress] = useState(loadProgress);
   const courseOverview = buildLearningOverview(tracks, courseProgress, progress);
@@ -102,7 +108,11 @@ export default function BeginnerJourney() {
           <p className="text-xs uppercase tracking-[0.18em] text-primary font-semibold">Start here · TradeHQ learning journey</p>
           <h1 className="mt-3 text-3xl sm:text-5xl font-bold tracking-tight">{metadata.h1}</h1>
           <RouteAnswer metadata={metadata} />
-          <RouteNextActions metadata={metadata} />
+          {stage === 0 ? <RouteNextActions metadata={metadata} /> : (
+            <a href="#first-practice-lesson" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">
+              {stage === 4 ? "Review your completed guide" : "Resume your current step"}
+            </a>
+          )}
         </header>
         <Card className="p-4 sm:p-6 mb-6">
           <div className="flex items-center justify-between gap-3 mb-3">
@@ -117,23 +127,28 @@ export default function BeginnerJourney() {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">Your place is saved on this browser; when signed in, lesson and journey progress also sync privately to your account when online. Portfolio backups protect separate trading history, not course progress.</p>
+          <p className="mt-3 text-xs text-muted-foreground">Your place is saved in this browser. Optional sign-in syncs completed learning steps when online. Your reflection stays in this browser.</p>
         </Card>
 
-        <Card id="first-practice-lesson" className="p-5 sm:p-8 space-y-5 scroll-mt-24" aria-live="polite">
+        <Card id="first-practice-lesson" ref={stepRef} tabIndex={-1} aria-label={`Step ${stage + 1} of 5: ${steps[stage].title}`} className="p-5 sm:p-8 space-y-5 scroll-mt-24 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <div className="flex items-center gap-2 text-primary text-sm font-semibold"><Compass className="h-4 w-4" /> Step {stage + 1} of 5 · {steps[stage].title}</div>
           {stage === 0 && <>
-            <h2 className="text-2xl font-bold">A quote is not a guaranteed execution price.</h2>
+            <h2 className="text-2xl font-bold">Understand the displayed price and the fee.</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Imagine buying two shares of a fictional company, Northstar, at a displayed price of $50 each. The quoted trade value would be $100.
-              If the simulator charges a 0.1% fee, the estimated total cost is $100.10. In real markets, a market order may execute at a different price from the last quote.
+              A quote is the price shown before an order. The execution price, also called the fill price, is the price recorded when the order succeeds.
+              A share is one unit of a company's stock. Here, all shares and money are virtual.
+            </p>
+            <p className="text-muted-foreground leading-relaxed">
+              Imagine buying two fictional Northstar shares at a displayed $50 each. Their value is $100.
+              A fee is a cost added to a purchase or taken from a sale. This simulator uses a 0.1% model fee: ten cents on $100.
+              If the fill is $50 per share, the cash used is $100.10. A displayed quote does not guarantee that fill or a profit.
             </p>
             <div className="rounded-xl bg-muted/50 p-4 text-sm space-y-1">
               <p>2 shares × $50 = <strong>$100.00</strong> before fees</p>
               <p>$100 × 0.001 = <strong>$0.10</strong> simulated fee</p>
               <p>Estimated cash used = <strong>$100.10</strong></p>
             </div>
-            <p className="text-sm font-medium">Which statement is accurate?</p>
+            <p className="text-sm font-medium">Choose one answer, then continue. You can try again.</p>
             <div className="space-y-2">
               {[
                 ["guaranteed", "The last displayed quote guarantees the final execution price."],
@@ -147,16 +162,22 @@ export default function BeginnerJourney() {
                 </button>
               ))}
             </div>
-            {answer && answer !== "different" && <p role="status" className="text-sm text-amber-500">Not quite. A quote is a reference, not a guaranteed fill price or return.</p>}
+            {answer && answer !== "different" && <p role="status" className="text-sm text-amber-500">Try again. The quote is the price you see first. The recorded fill can differ, and the fee changes the cash used. A purchase does not guarantee a profit.</p>}
+            {answer === "different" && <p role="status" className="text-sm text-primary">Correct. Check the recorded price and fee to understand the cash used.</p>}
             <a className="text-sm text-primary underline" href="https://www.investor.gov/introduction-investing/investing-basics/how-stock-markets-work/types-orders" target="_blank" rel="noopener noreferrer">Source: U.S. SEC Investor.gov — Types of Orders</a>
-            <Button disabled={answer !== "different"} onClick={() => update({ lessonCompleted: true })}>Continue to practice <ArrowRight className="ml-2 h-4 w-4" /></Button>
+            <Button className="min-h-11" disabled={answer !== "different"} onClick={() => update({ lessonCompleted: true })}>Continue to practice <ArrowRight className="ml-2 h-4 w-4" /></Button>
           </>}
           {stage === 1 && <>
             <h2 className="text-2xl font-bold">Place one virtual order yourself.</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Open the existing trading terminal with AAPL selected as an illustration. Check the displayed quote source, quantity, estimated total and the fee before confirming.
-              The price can change; the displayed symbol is an exercise, <strong>not a recommendation</strong>. You can choose another asset.
+              Open the simulator to choose and record a virtual order. Apple is selected as an example; AAPL is its short market label.
+              A buy uses virtual cash to add a holding: an asset you keep in your practice portfolio. You choose whether to trade and how many units to use.
+              This example is educational, <strong>not a recommendation</strong>. You can choose another asset.
             </p>
+            <p className="text-sm text-muted-foreground">The $50 Northstar figures were a worked example. The simulator uses the selected asset's current practice price.</p>
+            <Button asChild className="min-h-11"><Link to="/trade?journey=1">Open guided practice terminal <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <p className="text-sm text-muted-foreground">Enter a quantity, check the price, fee and estimated cash used, then decide whether to press Buy. A successful order will offer a link back here to review it.</p>
+            <p className="text-xs text-muted-foreground">You can leave and return to /start at any time. Your saved step will still be here.</p>
             <section aria-label="Optional fictional warm-up before your first virtual trade" className="rounded-2xl border border-primary/30 bg-primary/[0.045] p-4 sm:p-5 space-y-3">
               <div className="flex items-center gap-2 text-xs font-semibold text-primary">
                 <RotateCcw className="h-4 w-4 shrink-0" aria-hidden />
@@ -164,9 +185,8 @@ export default function BeginnerJourney() {
               </div>
               <h3 className="text-lg font-semibold tracking-tight">Want to try a fictional decision first?</h3>
               <p className="text-sm leading-relaxed text-muted-foreground">
-                Before using your main virtual portfolio, practise five invented price snapshots.
-                See how a purchase changes cash, holdings and a model fee. Nothing from this
-                exercise can alter your $100,000 practice balance or leaderboard.
+                The Arena uses a separate $10,000 fictional exercise balance. Try five decisions about cash, holdings and fees, then return to this guide.
+                Your main simulator portfolio starts with $100,000 in virtual cash.
               </p>
               {beginnerWarmupCompleted && <p className="text-xs font-medium text-primary" role="status">
                 You've completed this fictional warm-up in this browser. You can revisit it, or continue straight to the terminal.
@@ -175,61 +195,81 @@ export default function BeginnerJourney() {
                 Your unfinished fictional warm-up is saved on this device. Resume whenever you're ready.
               </p>}
               <Button asChild variant="outline">
-                <Link to="/practice?from=start">
+                <Link to="/practice?from=start&scenario=first-order">
                   {beginnerWarmupInProgress ? "Resume fictional warm-up" : beginnerWarmupCompleted ? "Review fictional practice" : "Try fictional practice first"}
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <p className="text-xs text-muted-foreground">You may skip this warm-up entirely. It doesn't add a sixth requirement or count as a trade.</p>
             </section>
-            <p className="rounded-xl border border-border p-4 text-sm">Your $100,000 practice portfolio will be used in the guided terminal below, not in the fictional warm-up. This journey never submits an order automatically. Once your order succeeds, return here to see its recorded numbers.</p>
-            <Button asChild><Link to="/trade?journey=1">Open guided practice terminal <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-            <p className="text-xs text-muted-foreground">If you leave halfway, return to /start tomorrow; this step remains available.</p>
           </>}
           {stage === 2 && <>
             <h2 className="text-2xl font-bold">Where did your virtual money go?</h2>
-            <p className="text-muted-foreground">These figures come from your saved simulated portfolio, not a sample screenshot.</p>
+            <p className="text-muted-foreground">Your portfolio is the record of your virtual cash and holdings. Cash is unspent money. A holding is an asset you bought and still own in the simulator.</p>
             {portfolio ? <div className="grid sm:grid-cols-2 gap-3">
               {[
                 ["Cash remaining", money(portfolio.cash)],
+                ["Current holding value", money(portfolio.totalValue - portfolio.cash)],
                 ["Portfolio total", money(portfolio.totalValue)],
-                ["Open positions", String(portfolio.positions.length)],
-                ["Practice trades", String(portfolio.trades.length)],
+                ["Different assets held", String(portfolio.positions.length)],
+                ["Orders recorded", String(portfolio.trades.length)],
               ].map(([label, value]) => <div key={label} className="p-4 bg-muted/40 rounded-xl"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 font-bold text-xl tabular-nums">{value}</p></div>)}
             </div> : <p role="status" className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
               {account?.error ? "Your verified account portfolio is unavailable. Open Portfolio to retry before completing this step." : "Restoring your signed-in practice portfolio. Your progress will resume when the recorded trade is available."}
             </p>}
+            {portfolio && <p className="rounded-xl bg-muted/40 p-4 text-sm">
+              Cash {money(portfolio.cash)} + current holding value {money(portfolio.totalValue - portfolio.cash)} = portfolio total {money(portfolio.totalValue)}.
+              {" "}{portfolio.positions.length > 0
+                ? "Holdings still contribute to your total after their purchase uses cash. Their value can change with practice prices."
+                : "You currently hold no assets. This portfolio total is the virtual cash shown."}
+            </p>}
             {trade ? <div className="rounded-xl border border-border p-4 text-sm space-y-2">
               <p><strong>Recorded {trade.type}:</strong> {trade.quantity} {trade.symbol} × {money(trade.price)} = {money(gross)} before fees.</p>
-              <p>Calculated fee: {money(estimatedFee)}. Total recorded cash movement: {money(trade.total)}.</p>
-              <p className="text-muted-foreground">An open position's value changes with displayed practice prices. Unrealized P&L is not cash received or guaranteed.</p>
-            </div> : portfolio ? <p className="text-amber-500 text-sm">Your guided order is not in the currently verified practice portfolio. Review your saved transactions before placing another order.</p> : null}
+              <p>Calculated fee: {money(estimatedFee)}. Cash {trade.type === "buy" ? "used" : "received"} for this recorded order: {money(trade.total)}.</p>
+              <p className="text-muted-foreground">A sale turns a holding into virtual cash after another model fee. Keeping a holding can change your total value without changing your cash.</p>
+            </div> : portfolio ? <div role="status" className="rounded-xl border border-amber-500/40 p-4 text-sm space-y-3">
+              <p>The order saved for this guide is not available in the current portfolio. Open Portfolio to check its records.</p>
+              {portfolio.trades[0] && <Button variant="outline" className="h-auto min-h-11 whitespace-normal text-left" onClick={() => {
+                update({ tradeId: portfolio.trades[0].id });
+                requestAnimationFrame(() => stepRef.current?.focus({ preventScroll: true }));
+              }}>
+                Review my recorded {portfolio.trades[0].symbol} order instead
+              </Button>}
+              {!portfolio.trades.length && <Button asChild variant="outline" className="h-auto min-h-11 whitespace-normal">
+                <Link to="/trade?journey=1">Choose a new virtual order to review</Link>
+              </Button>}
+              {user && <p>If you started as a guest, you can use the account menu to sign out and return here to your browser-held guest order. Your account restores its own recorded trades.</p>}
+            </div> : null}
             <div className="flex gap-2 flex-wrap">
               <Button variant="outline" asChild><Link to="/portfolio">Open full portfolio</Link></Button>
-              <Button disabled={!trade} onClick={() => update({ portfolioExplained: true })}>I understand my portfolio <ArrowRight className="ml-2 h-4 w-4" /></Button>
+              <Button className="h-auto min-h-11 whitespace-normal" disabled={!trade} onClick={() => update({ portfolioExplained: true })}>I have reviewed cash, holding and fee <ArrowRight className="ml-2 h-4 w-4" /></Button>
             </div>
           </>}
           {stage === 3 && <>
-            <h2 className="text-2xl font-bold">Reflect on the decision, not the profit.</h2>
+            <h2 className="text-2xl font-bold">Write one thing you learned.</h2>
             <p className="text-muted-foreground">Write down what you expected from your virtual order, what the recorded price and fee showed, and one thing you'd check before the next exercise.</p>
             <label htmlFor="journey-reflection" className="text-sm font-medium">Your private learning reflection</label>
-            <textarea id="journey-reflection" value={reflection} maxLength={1200} rows={5}
+            <p id="journey-reflection-help" className="text-sm text-muted-foreground">Write at least 15 characters. For example, explain what the fee changed and what you would check next. Your draft saves as you type.</p>
+            <textarea id="journey-reflection" aria-describedby="journey-reflection-help journey-reflection-count" value={reflection} maxLength={1200} rows={5}
               onChange={e => { setReflection(e.target.value); update({ reflection: e.target.value }); }}
               placeholder="I expected ... I noticed ... Next time I will check ..."
               className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
             <p className="text-xs text-muted-foreground">New reflection text stays in this browser. If you're signed in, your completed steps can sync privately across devices.</p>
-            <Button disabled={reflection.trim().length < 15} onClick={() => update({ reflection: reflection.trim(), completedAt: new Date().toISOString() })}>
+            <p id="journey-reflection-count" role="status" className="text-xs text-muted-foreground">
+              {reflection.trim().length < 15 ? `${15 - reflection.trim().length} more characters needed to complete this step.` : "Your reflection is ready. Complete the guide when you are satisfied with it."}
+            </p>
+            <Button className="min-h-11" disabled={reflection.trim().length < 15} onClick={() => update({ reflection: reflection.trim(), completedAt: new Date().toISOString() })}>
               Complete my first journey <CheckCircle2 className="ml-2 w-4 h-4" />
             </Button>
           </>}
           {stage === 4 && <>
             <h2 className="text-2xl font-bold">You've completed your first learning journey.</h2>
-            <p className="text-muted-foreground">Finishing one practice trade doesn't establish real-world readiness. Keep improving the process: revisit costs, risk, diversification and your own assumptions.</p>
+            <p className="text-muted-foreground">This finishes the five-step guide. You practised reading a price and fee, recording a virtual order, reviewing cash and holdings, and reflecting on the result. Choose another lesson when you are ready. Finishing one practice trade doesn't establish real-world readiness.</p>
             <section aria-label="Your recommended next step" className="rounded-2xl border border-primary/40 bg-primary/5 p-5 space-y-3">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">Your next step</p>
               <h3 className="text-xl font-semibold">{recentCourse ? "Continue learning" : "Keep practising what you've learned"}</h3>
               <p className="text-sm text-muted-foreground">
-                {recentCourse ? `Your next approved lesson is ${recentCourse.title}. Return here whenever you need a reminder of your first trade.` : "You've finished the currently available lessons. Keep improving through practice and review, without repeating completed courses."}
+                {recentCourse ? `Your next lesson is ${recentCourse.title}. Return here whenever you need a reminder of your first trade.` : "You've finished the currently available lessons. Keep improving through practice and review, without repeating completed courses."}
               </p>
               <Button asChild size="lg" className="w-full sm:w-auto">
                 <Link to={recentCourse?.href ?? "/daily"}>
@@ -268,15 +308,15 @@ export default function BeginnerJourney() {
 
         <details className="mt-6 rounded-2xl border border-border bg-card/80 p-4 sm:p-5">
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold text-foreground">Courses added to your journey (optional)</summary>
-        <section className="mt-3 p-2 sm:p-3" aria-label="Approved course releases in your journey">
+        <section className="mt-3 p-2 sm:p-3" aria-label="Optional courses in your journey">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <h2 className="font-semibold text-lg flex items-center gap-2"><BookOpen className="w-5 h-5 text-primary" /> Courses added to your journey</h2>
-              <p className="mt-1 text-sm text-muted-foreground max-w-2xl">Owner-approved course releases appear here automatically—including monthly releases. AI-generated drafts never enter your journey before publication. Your earlier lesson completions stay saved.</p>
+              <p className="mt-1 text-sm text-muted-foreground max-w-2xl">Extra courses are optional. Open a published course to see its lessons, or resume one you already started. Your earlier lesson completions stay saved.</p>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={() => void refreshCatalog()}>Check for courses</Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => void refreshCatalog()}>Refresh course list</Button>
           </div>
-          {courseCatalogError && <p role="status" className="mt-3 text-sm text-amber-600">The newest approved catalog could not be loaded. Existing courses are still available.</p>}
+          {courseCatalogError && <p role="status" className="mt-3 text-sm text-amber-600">New courses could not be loaded. The existing courses are still available. Try Refresh course list again.</p>}
           {newPublishedCourses.length > 0 ? (
             <div className="grid md:grid-cols-2 gap-3 mt-4">
               {newPublishedCourses.map(course => {
@@ -291,7 +331,7 @@ export default function BeginnerJourney() {
                 );
               })}
             </div>
-          ) : !courseCatalogError ? <p className="mt-4 text-sm text-muted-foreground">No newly published catalog additions loaded yet. Your existing courses and progress remain available.</p> : null}
+          ) : !courseCatalogError ? <p className="mt-4 text-sm text-muted-foreground">There are no extra course additions to show yet. Your existing courses and progress remain available.</p> : null}
         </section>
         </details>
         <p className="mt-6 text-xs text-muted-foreground flex gap-2 items-center"><ShieldCheck className="h-4 w-4" /> TradeHQ is educational simulation software. No investment returns or market execution are promised.</p>

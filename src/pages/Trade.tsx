@@ -31,15 +31,16 @@ import { useToast } from "@/hooks/use-toast";
 import { persistPrice, getPersistedPrices } from "@/lib/pricePersistence";
 import { refreshAssetSnapshots } from "@/lib/marketDataClient";
 import type { PickerQuoteOrigin } from "@/lib/assetPickerPresentation";
-import { markJourneyTrade, readJourney } from "@/lib/beginnerJourney";
+import { markJourneyTrade } from "@/lib/beginnerJourney";
 import { trackLearningMilestone } from "@/lib/learningTelemetry";
+
+import { RecordedOrderReview } from "@/components/trading/RecordedOrderReview";
 
 export default function Trade() {
   const { symbol } = useParams();
   const [query] = useSearchParams();
   const guidedPractice = query.get("journey") === "1";
-  const [guidedOrderComplete, setGuidedOrderComplete] = useState(() => Boolean(readJourney().tradeId));
-  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string } | null>(null);
+  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string; ownerId: string | null } | null>(null);
   const [portfolio, setPortfolio] = useState(getPortfolio());
   useEffect(() => {
     const refresh = () => setPortfolio(getPortfolio());
@@ -195,10 +196,10 @@ export default function Trade() {
         }
 
         setPortfolio(getPortfolio());
-        setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId });
-        if (guidedPractice && result.portfolio.trades[0]) {
-          markJourneyTrade(result.portfolio.trades[0]);
-          setGuidedOrderComplete(true);
+        setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId, ownerId: result.ownerId ?? null });
+        const journeyTrade = result.portfolio.trades.find(trade => trade.id === result.tradeId);
+        if (guidedPractice && journeyTrade) {
+          markJourneyTrade(journeyTrade);
         }
 
         toast({
@@ -241,6 +242,22 @@ export default function Trade() {
     symbol ? `/${symbol.toLowerCase()}` : ""
   }`;
 
+  const guidedGuidance = guidedPractice ? (
+    <p className="rounded-xl bg-primary/5 p-3 text-sm leading-relaxed">
+      Amount is the number of units, for example 1. Buy adds a holding; Sell removes units you already hold.
+      {" "}Use this panel's price and 0.1% fee to check the cash estimate; chart inputs can differ. The final Buy or Sell button records your virtual order.
+    </p>
+  ) : null;
+  const guidedConfirmation = guidedPractice && postTradeLesson?.tradeId
+    && portfolioOwnerIs(postTradeLesson.ownerId)
+    && portfolio.trades.some(trade => trade.id === postTradeLesson.tradeId)
+    ? <RecordedOrderReview tradeId={postTradeLesson.tradeId} symbol={postTradeLesson.symbol} side={postTradeLesson.side} journey onDismiss={() => setPostTradeLesson(null)} />
+    : null;
+  const mobileOrderPanel = selectedAsset && !isLoading ? (
+    <MobileOrderDrawer asset={selectedAsset} availableCash={portfolio.cash} portfolio={portfolio}
+      onTrade={handleTrade} guidance={guidedGuidance} confirmation={guidedConfirmation} keepOpenOnConfirmation={guidedPractice} />
+  ) : null;
+
   return (
     <>
       <Helmet>
@@ -273,10 +290,10 @@ export default function Trade() {
 
         <main className="flex-1 container mx-auto px-4 pt-20 pb-6 space-y-4 max-w-7xl">
           {guidedPractice && <div className="rounded-2xl border border-primary/40 bg-primary/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div><strong>Beginner journey · guided virtual trade</strong><p className="text-muted-foreground mt-1">{guidedOrderComplete ? "Your order has been recorded. Return to understand its effect on cash, holdings and fees." : "AAPL is preselected as an example, not a recommendation. Review the quote source, quantity and costs. You decide whether to submit a practice order."}</p></div>
+            <div><strong>Beginner journey · guided virtual trade</strong><p className="text-muted-foreground mt-1">{selectedAsset ? `${selectedAsset.name} (${selectedAsset.symbol}) is selected for practice.` : "Choose a practice asset."} Use the order panel to choose a quantity and review its price, fee and cash estimate. You decide whether to submit. After a successful order, choose Review cash and holding to return to this guide.</p></div>
             <Link to="/start" className="font-semibold text-primary whitespace-nowrap underline underline-offset-4">Back to my journey</Link>
           </div>}
-          {postTradeLesson && (
+          {postTradeLesson && !guidedPractice && portfolioOwnerIs(postTradeLesson.ownerId) && (
             <section aria-label="Learn from this simulated order" role="status"
               className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -289,10 +306,10 @@ export default function Trade() {
                 </p>
               </div>
               <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-                <Link to={guidedPractice ? "/start" : "/learn/trade-review"}
-                  state={guidedPractice ? undefined : { tradeId: postTradeLesson.tradeId }}
+                <Link to="/learn/trade-review"
+                  state={{ tradeId: postTradeLesson.tradeId }}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                  {guidedPractice ? "Review my journey" : "Understand this virtual trade"}
+                  Understand this virtual trade
                 </Link>
                 <button type="button" onClick={() => setPostTradeLesson(null)}
                   className="min-h-11 rounded-xl px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
@@ -313,6 +330,7 @@ export default function Trade() {
             </p>
           </header>
 
+          {guidedPractice && <div className="lg:hidden" data-testid="guided-mobile-order-panel">{mobileOrderPanel}</div>}
           <MinimalistPortfolioBar portfolio={portfolio} />
 
           <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
@@ -377,6 +395,8 @@ export default function Trade() {
                 availableCash={portfolio.cash}
                 portfolio={portfolio}
                 onTrade={handleTrade}
+                guidance={guidedGuidance}
+                confirmation={guidedConfirmation}
               />
             </div>
           </div>
@@ -385,14 +405,7 @@ export default function Trade() {
             <NeuralPulseChart asset={selectedAsset} height={360} />
           )}
 
-          <div className="lg:hidden">
-            <MobileOrderDrawer
-              asset={selectedAsset}
-              availableCash={portfolio.cash}
-              portfolio={portfolio}
-              onTrade={handleTrade}
-            />
-          </div>
+          {!guidedPractice && <div className="lg:hidden">{mobileOrderPanel}</div>}
 
           {assets.length > 1 && (
             <section className="mt-10">

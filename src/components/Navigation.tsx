@@ -10,6 +10,7 @@ import { StreakBadge } from "@/components/badges/StreakBadge";
 import { useAuth } from "@/hooks/useAuth";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
+import { setPendingPath } from "@/lib/pendingRedirect";
 
 export function Navigation() {
   const location = useLocation();
@@ -20,6 +21,13 @@ export function Navigation() {
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
   const [scrolled, setScrolled] = useState(false);
+
+  const rememberJourneyReturn = () => {
+    if (location.pathname === "/start") setPendingPath("/start#first-practice-lesson");
+    else if (location.pathname === "/trade" && new URLSearchParams(location.search).get("journey") === "1") {
+      setPendingPath("/trade?journey=1");
+    }
+  };
 
   const handleSignOut = async () => {
     if (signingOut) return;
@@ -189,7 +197,7 @@ export function Navigation() {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu> : <Button variant="outline" size="sm" className="h-9 rounded-xl text-sm" asChild>
-<Link to="/auth" className="ml-2 inline-block">
+<Link to="/auth" onClick={rememberJourneyReturn} className="ml-2 inline-block">
                   <UserRound className="w-4 h-4 mr-2" />
                   Sign in
                 </Link>
@@ -301,7 +309,10 @@ export function Navigation() {
             ))}
           </div>}
           <Button variant="ghost" className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/[0.05]" asChild>
-<Link to={user ? "/trader/me" : "/auth"} onClick={() => setMobileMenuOpen(false)}>
+<Link to={user ? "/trader/me" : "/auth"} onClick={() => {
+              if (!user) rememberJourneyReturn();
+              setMobileMenuOpen(false);
+            }}>
               <UserRound className="w-4 h-4 mr-3" />
               {user ? "My profile" : "Sign in (optional)"}
             </Link>

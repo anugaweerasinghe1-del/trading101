@@ -22,6 +22,15 @@ export function setPendingPath(path: string) {
   }
 }
 
+export function peekPendingPath(): string | null {
+  try {
+    const raw = sessionStorage.getItem(KEY);
+    return raw ? sanitize(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function takePendingPath(): string | null {
   try {
     const raw = sessionStorage.getItem(KEY);

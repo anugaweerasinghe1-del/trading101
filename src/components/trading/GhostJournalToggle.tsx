@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 
 interface GhostJournalToggleProps {
   journalEnabled: boolean;
+  plainLanguage?: boolean;
   onToggle: (enabled: boolean) => void;
   rationale: string;
   onRationaleChange: (value: string) => void;
@@ -12,6 +13,7 @@ interface GhostJournalToggleProps {
 
 export function GhostJournalToggle({
   journalEnabled,
+  plainLanguage = false,
   onToggle,
   rationale,
   onRationaleChange,
@@ -22,16 +24,17 @@ export function GhostJournalToggle({
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <BookOpen className="w-3.5 h-3.5" />
-          <span>Ghost Journal</span>
+          <span>{plainLanguage ? "Optional order note" : "Ghost Journal"}</span>
         </div>
         <Switch
-          aria-label="Enable Ghost Journal"
+          aria-label={plainLanguage ? "Add an optional order note" : "Enable Ghost Journal"}
           checked={journalEnabled}
           onCheckedChange={onToggle}
           className="scale-75"
         />
       </div>
 
+      {plainLanguage && <p className="text-xs text-muted-foreground">If enabled, write a reason before submitting your virtual order.</p>}
       {/* Slide-in Rationale Area */}
       <div
         className={cn(
@@ -40,7 +43,7 @@ export function GhostJournalToggle({
         )}
       >
         <textarea
-          aria-label="Trade rationale"
+          aria-label={plainLanguage ? "Reason for this virtual order" : "Trade rationale"}
           hidden={!journalEnabled}
           value={rationale}
           onChange={(e) => onRationaleChange(e.target.value)}
