@@ -14,6 +14,7 @@ import {
   recordArenaDecision, scenarioById, storeArena,
   type ArenaAction, type ArenaStored, type ArenaUnits,
 } from "@/lib/practiceArena";
+import { arenaLinkSession, arenaDecisionReconciliation } from "@/lib/arenaPresentation";
 import { ArenaSessionReview } from "@/components/arena/ArenaSessionReview";
 import { ArenaStudy } from "@/components/arena/ArenaStudy";
 import { recordConsentedArenaVisit, trackArenaMilestone, ARENA_READY_EVENT } from "@/lib/arenaTelemetry";
@@ -74,6 +75,8 @@ function Metric({ label, value, hint, icon: Icon }: { label: string; value: stri
 
 export default function PracticeArena() {
   const location = useLocation();
+  const requestedScenarioId = new URLSearchParams(location.search).get("scenario");
+  const requestedScenario = scenarioById(requestedScenarioId ?? "");
   const fromBeginnerJourney = new URLSearchParams(location.search).get("from") === "start";
   const [stored, setStored] = useState<ArenaStored>(loadArena);
   const [action, setAction] = useState<ArenaAction>("hold");
@@ -83,12 +86,16 @@ export default function PracticeArena() {
   const [showHelp, setShowHelp] = useState(false);
   // On return, show fresh choices rather than leaving learners at an old completed session.
   const [showCatalog, setShowCatalog] = useState(() => Boolean(loadArena().active?.finishedAt));
+  useEffect(() => {
+    setShowCatalog(Boolean(loadArena().active?.finishedAt));
+  }, [location.key]);
   const reducedMotion = useReducedMotion() ?? false;
   const contentRef = useRef<HTMLDivElement>(null);
   const visitTrackedRef = useRef(false);
-  const active = stored.active;
+  const active = useMemo(() => arenaLinkSession(stored, requestedScenarioId), [stored, requestedScenarioId]);
   const scenario = active ? scenarioById(active.scenarioId) : undefined;
   const last = active?.decisions[active.decisions.length - 1];
+  const reconciliation = last ? arenaDecisionReconciliation(last) : null;
   const finished = !!active?.finishedAt;
   const totalRounds = scenario ? scenario.scenes.length - 1 : 0;
   const currentScene = scenario && active ? scenario.scenes[Math.min(active.index, totalRounds)] : undefined;
@@ -268,6 +275,11 @@ export default function PracticeArena() {
                   behavior: reducedMotion ? "auto" : "smooth", block: "start",
                 });
               }}>
+                {requestedScenario && stored.active && !stored.active.finishedAt && stored.active.scenarioId !== requestedScenario.id && (
+                  <p role="status" className="mb-4 rounded-xl border border-border p-4 text-sm">
+                    Continue your saved “{scenario?.title}” exercise. Use Browse scenarios to choose another exercise.
+                  </p>
+                )}
                 <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs text-primary font-semibold uppercase tracking-[0.14em]">{scenario?.level}</span>
@@ -346,6 +358,13 @@ export default function PracticeArena() {
                         <div className="inline-flex items-center gap-2 text-primary font-semibold text-xs uppercase tracking-[.14em]"><Check className="h-4 w-4" /> Decision recorded</div>
                         <h2 id="arena-review" className="text-2xl font-semibold tracking-tight mt-3">See what changed.</h2>
                         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{scenario?.scenes[active.index].context}</p>
+                        {scenario?.id === "first-order" && active.index === 1 && reconciliation && (
+                          <p aria-label="First decision reconciliation" className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm leading-relaxed">
+                            Starting total {fmt(reconciliation.startingTotal)}, minus {fmt(reconciliation.fee)} model fee,
+                            {" "}{reconciliation.priceEffect < 0 ? "minus" : "plus"} {fmt(Math.abs(reconciliation.priceEffect))} from the price move,
+                            {" "}equals {fmt(reconciliation.resultingTotal)}.
+                          </p>
+                        )}
                         <div className="mt-5 rounded-2xl border border-border bg-muted/35 p-4 space-y-3 text-sm">
                           <div className="flex justify-between gap-4"><span className="text-muted-foreground">Your choice</span><strong className="capitalize">{last.action === "hold" ? "Observe / no order" : last.action + " " + last.units + " units"}</strong></div>
                           <div className="flex justify-between gap-4"><span className="text-muted-foreground">Previous fictional mark</span><strong className="tabular-nums">{fmt(last.price)}</strong></div>

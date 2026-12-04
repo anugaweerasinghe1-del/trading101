@@ -1,3 +1,4 @@
+import { arenaLinkSession, arenaDecisionReconciliation } from "../src/lib/arenaPresentation.ts";
 import assert from "node:assert/strict";
 import { arenaAnalyticsAllowed, utcDayGap, recordConsentedArenaVisit, trackArenaMilestone, ARENA_READY_EVENT, ARENA_VISIT_KEY } from "../src/lib/arenaTelemetry.ts";
 import { readFileSync } from "node:fs";
@@ -262,3 +263,36 @@ assert.match(page, /setShowCatalog\(true\)/, "Browsing scenarios must not clear 
 assert.match(page, /Not added to your real TradeHQ portfolio or public profile/);
 assert.doesNotMatch(page, /localStorage\.clear\(/, "Never erase the user's other browser data.");
 console.log("PASS Practice Arena: fictional data integrity, fees, no short sells, completed-state persistence, idempotence, privacy, route discovery, Newsletter rename, accessible UI, reduced motion.");
+
+
+// Share links are read-only until a learner records a decision.
+const emptyLinkStore = { version: 1 as const, active: null, completions: {} };
+const emptyLinkBefore = JSON.stringify(emptyLinkStore);
+assert.equal(arenaLinkSession(emptyLinkStore, "first-order")?.scenarioId, "first-order");
+assert.equal(arenaLinkSession(emptyLinkStore, "unknown"), null);
+assert.equal(arenaLinkSession(emptyLinkStore, null), null);
+assert.equal(JSON.stringify(emptyLinkStore), emptyLinkBefore);
+for (const scenario of ARENA_SCENARIOS) {
+  const saved = recordArenaDecision(beginArena(scenario.id), "hold", 1);
+  const store = { ...emptyLinkStore, active: saved };
+  assert.equal(arenaLinkSession(store, "first-order"), saved, "Saved work takes precedence over a different link.");
+  assert.equal(arenaLinkSession(store, "unknown"), saved);
+  const completed = { ...saved, finishedAt: "2026-12-04T00:00:00.000Z" };
+  assert.equal(arenaLinkSession({ ...store, active: completed }, "first-order"), completed);
+}
+for (const units of ARENA_SIZES) {
+  const decision = recordArenaDecision(beginArena("first-order"), "buy", units).decisions[0];
+  const before = JSON.stringify(decision);
+  const line = arenaDecisionReconciliation(decision);
+  assert.deepEqual(line, {
+    startingTotal: 10000, fee: units * 0.1, priceEffect: units * 2,
+    resultingTotal: roundMoney(10000 - units * 0.1 + units * 2),
+  });
+  assert.equal(JSON.stringify(decision), before);
+}
+const observed = recordArenaDecision(beginArena("first-order"), "hold", 1).decisions[0];
+assert.deepEqual(arenaDecisionReconciliation(observed), { startingTotal: 10000, fee: 0, priceEffect: 0, resultingTotal: 10000 });
+const firstBuy = recordArenaDecision(beginArena("first-order"), "buy", 1);
+const adverse = recordArenaDecision(continueArena(firstBuy), "hold", 1).decisions[1];
+assert.deepEqual(arenaDecisionReconciliation(adverse), { startingTotal: 10001.9, fee: 0, priceEffect: -3, resultingTotal: 9998.9 });
+console.log("PASS Arena share-link preservation and decision reconciliation for all sizes, observe and adverse marks");
