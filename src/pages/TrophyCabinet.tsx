@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { ArrowRight, Award, BookOpenCheck, CheckCircle2, Circle, GraduationCap, LockKeyhole, ShieldCheck, Trophy } from "lucide-react";
 import { Navigation } from "@/components/Navigation";
 import { MegaFooter } from "@/components/MegaFooter";
@@ -15,6 +15,17 @@ import { VerifiedTrophyChallenges } from "@/components/achievements/VerifiedTrop
 
 export default function TrophyCabinet() {
   const { user } = useAuth();
+  const { hash } = useLocation();
+  useEffect(() => {
+    const targets: Record<string, string> = {
+      "#course-certificates": "foundations-programme-title",
+      "#trophy-challenges": "trophy-challenges-title",
+      "#recorded-practice-heading": "recorded-practice-heading",
+      "#personal-progress": "personal-progress",
+      "#course-badges-heading": "course-badges-heading",
+    };
+    if (targets[hash]) document.getElementById(targets[hash])?.focus({ preventScroll: true });
+  }, [hash, user?.id]);
   const [progress, setProgress] = useState(loadProgress);
   const { tracks, isError: catalogError } = useCourseCatalog();
 
@@ -82,7 +93,7 @@ export default function TrophyCabinet() {
             <FoundationsProgrammePanel />
           </div>
 
-          <h2 id="personal-progress" className="mb-4 scroll-mt-28 text-2xl font-bold tracking-tight">Personal learning progress</h2>
+          <h2 tabIndex={-1} id="personal-progress" className="mb-4 scroll-mt-28 text-2xl font-bold tracking-tight">Personal learning progress</h2>
           <div className="mb-8 flex gap-3 rounded-2xl border border-border bg-card/70 p-4 sm:p-5" role="note">
             <LockKeyhole className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
             <div>
@@ -156,7 +167,7 @@ export default function TrophyCabinet() {
           </section>
 
           <section aria-labelledby="course-badges-heading" className="mb-10">
-            <h2 id="course-badges-heading" className="text-2xl font-bold tracking-tight flex items-center gap-2">
+            <h2 tabIndex={-1} id="course-badges-heading" className="text-2xl font-bold tracking-tight flex items-center gap-2">
               <GraduationCap className="h-6 w-6 text-primary" aria-hidden="true" /> Course badges
             </h2>
             <p className="mt-2 mb-5 text-sm text-muted-foreground">

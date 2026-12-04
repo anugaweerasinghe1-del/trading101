@@ -24,6 +24,7 @@ export function Navigation() {
 
   const rememberJourneyReturn = () => {
     if (location.pathname === "/start") setPendingPath("/start#first-practice-lesson");
+    else if (location.pathname === "/achievements") setPendingPath("/achievements" + location.search + location.hash);
     else if (location.pathname === "/trade" && new URLSearchParams(location.search).get("journey") === "1") {
       setPendingPath("/trade?journey=1");
     }

@@ -1,3 +1,4 @@
+import { setPendingPath } from "@/lib/pendingRedirect";
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -77,9 +78,9 @@ export function FoundationsProgrammePanel() {
   return (
     <section className="mb-10 space-y-4" aria-labelledby="foundations-programme-title">
       <div>
-        <h2 id="foundations-programme-title" className="text-2xl font-bold tracking-tight">The Trade HQ Foundations programme</h2>
+        <h2 tabIndex={-1} id="foundations-programme-title" className="text-2xl font-bold tracking-tight">The Trade HQ Foundations programme</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Four short courses and a final case. Your scored checkpoints are private to your account.
+          Four short Foundations courses and a final case. Certificate eligibility comes from the scored checkpoints listed here. Ordinary course badges record separate personal progress. Your scored checkpoints are private to your account.
         </p>
       </div>
       <Card className="space-y-2 p-4 text-sm">
@@ -96,7 +97,14 @@ export function FoundationsProgrammePanel() {
         user && session?.user.id === user.id ?
           <Programme key={user.id} userId={user.id} token={session.access_token} /> :
           <>
-            <Link to="/auth" className="text-sm font-medium text-primary underline underline-offset-4">Sign in to take a scored checkpoint</Link>
+            <div className="grid gap-3 sm:grid-cols-2" aria-label="Foundations courses and requirements">
+              {FOUNDATIONS_COURSES.map(course => <Card key={course.id} className="space-y-2 p-4">
+                <h3 className="font-semibold">{course.title}</h3>
+                <p className="text-sm text-muted-foreground">Required checkpoints: {course.checkpoints.map(id => checkpointLabels[id]).join(", ")}. Score at least 4/5 on each.</p>
+                <Link className="text-sm text-primary underline underline-offset-4" to={readingLinks[course.id][0]}>{readingLinks[course.id][1]}</Link>
+              </Card>)}
+            </div>
+            <Link to="/auth" onClick={() => setPendingPath("/achievements#course-certificates")} className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">Sign in to take a scored checkpoint</Link>
             <TrophyCollection />
           </>}
     </section>
@@ -165,6 +173,7 @@ function Checkpoint({ id, userId, token, refresh, close }: {
   id: string; userId: string; token: string; refresh: () => void; close: () => void;
 }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
+  const heading = useRef<HTMLHeadingElement>(null);
   const submitting = useRef(false);
   const query = useQuery({
     queryKey: ["foundations-assessment", userId, id],
@@ -180,6 +189,11 @@ function Checkpoint({ id, userId, token, refresh, close }: {
     retry: false,
     gcTime: 0,
   });
+  useEffect(() => {
+    if (!query.data) return;
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: "start" });
+  }, [query.data]);
   const grade = useMutation({
     mutationFn: async (selected: number[]) => {
       const result = await request<{ grade: GradedFoundationsAttempt; status: string }>(token,
@@ -194,9 +208,9 @@ function Checkpoint({ id, userId, token, refresh, close }: {
   });
   const questions = query.data?.questions ?? [];
   return (
-    <Card className="p-4 sm:p-6">
+    <Card role="region" aria-labelledby="foundations-checkpoint-heading" className="p-4 sm:p-6">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-lg font-semibold">{query.data?.title ?? checkpointLabels[id]}</h3>
+        <h3 ref={heading} id="foundations-checkpoint-heading" tabIndex={-1} className="scroll-mt-28 text-lg font-semibold">{query.data?.title ?? checkpointLabels[id]}</h3>
         <Button type="button" variant="ghost" onClick={close}>Close checkpoint</Button>
       </div>
       {query.isPending && <p role="status">Loading questions…</p>}
@@ -208,6 +222,7 @@ function Checkpoint({ id, userId, token, refresh, close }: {
         submitting.current = true;
         grade.mutate(questions.map((_, index) => answers[index]));
       }}>
+        <p className="text-sm text-muted-foreground">Only submitted scores are saved. Reloading or closing this checkpoint clears unfinished answers.</p>
         {query.data.caseDescription && <p className="text-sm">{query.data.caseDescription}</p>}
         {questions.map((question, index) => <fieldset key={index} disabled={grade.isPending} className="space-y-1 rounded-xl border p-3">
           <legend className="px-1 font-medium">{index + 1}. {question.prompt}</legend>

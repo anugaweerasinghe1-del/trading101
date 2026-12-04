@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +19,9 @@ export function Quiz({ lesson, onComplete, onResult }: QuizProps) {
   const [score, setScore] = useState(0);
   const [resultSaved, setResultSaved] = useState<boolean | null>(null);
   const [answers, setAnswers] = useState<boolean[]>([]);
+
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { stepHeading.current?.focus(); }, [currentQuestion, showSummary]);
 
   const question = lesson.quiz[currentQuestion];
   const isLastQuestion = currentQuestion === lesson.quiz.length - 1;
@@ -58,7 +61,7 @@ export function Quiz({ lesson, onComplete, onResult }: QuizProps) {
           <Trophy className="w-10 h-10 text-primary" />
         </div>
 
-        <h2 className="text-4xl font-bold mb-4">Quiz Complete!</h2>
+        <h2 ref={stepHeading} tabIndex={-1} className="text-4xl font-bold mb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Quiz Complete!</h2>
         <p className="text-xl text-muted-foreground mb-8">
           You scored {score} out of {lesson.quiz.length}
         </p>
@@ -91,10 +94,11 @@ export function Quiz({ lesson, onComplete, onResult }: QuizProps) {
         </Badge>
         <h2 className="text-3xl font-bold mb-2">Quiz Time!</h2>
         <p className="text-muted-foreground">Test your knowledge of {lesson.title}</p>
+        <p className="mt-2 text-sm text-muted-foreground">Your completed result is saved when you choose See Results. Reloading before that restarts this quiz.</p>
       </div>
 
       <Card className="p-8">
-        <h3 className="text-2xl font-bold mb-6">{question.question}</h3>
+        <h3 ref={stepHeading} tabIndex={-1} className="text-2xl font-bold mb-6 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">{question.question}</h3>
 
         <div className="space-y-3 mb-8">
           {question.options.map((option, index) => {
@@ -108,6 +112,7 @@ export function Quiz({ lesson, onComplete, onResult }: QuizProps) {
                 key={index}
                 onClick={() => !showResult && setSelectedAnswer(index)}
                 disabled={showResult}
+                aria-pressed={isSelected}
                 className={`w-full p-4 rounded-lg border-2 text-left transition-all ${
                   showCorrectAnswer
                     ? "border-green-500 bg-green-500/10"
@@ -129,7 +134,7 @@ export function Quiz({ lesson, onComplete, onResult }: QuizProps) {
         </div>
 
         {showResult && (
-          <Card className="p-4 mb-6 bg-muted">
+          <Card role="status" className="p-4 mb-6 bg-muted">
             <p className="font-medium mb-2">
               {selectedAnswer === question.correctAnswer ? "Correct! 🎉" : "Incorrect"}
             </p>
