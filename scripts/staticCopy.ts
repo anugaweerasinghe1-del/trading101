@@ -40,6 +40,7 @@ export const STATIC_COPY: Record<string, PageContent> = {
       },
       {
         h: "Ways to begin learning",
+        p: ["Choose Start Trading Free to begin a free quote-and-fee lesson. Then decide whether to place a virtual trade using the $100,000 practice portfolio. No signup is required."],
         list: [
           "Open the markets page and pick one instrument you already recognise.",
           "Read its available educational notes and distinguish identified facts from hypotheses about price changes.",
@@ -97,7 +98,7 @@ export const STATIC_COPY: Record<string, PageContent> = {
       {
         h: "Step 1 — Understand an order before placing one",
         p: [
-          "The optional Daily Practice scenario comes first. In the guided lesson that follows, compare a displayed quote with the execution price. Consider two fictional shares showing $50 each. Their quoted purchase value is $100, and a 0.1% simulated fee adds $0.10. The estimated debit is therefore $100.10, assuming a $50 fill. The U.S. Securities and Exchange Commission's Investor.gov guidance explains that a real market order's execution price is not guaranteed by the last quote. The simulator is simpler, and must not be mistaken for a live brokerage.",
+          "Begin with the required quote-and-fee lesson. Daily Practice and the Practice Arena are optional. In this guided lesson, compare a displayed quote with the execution price. Consider two fictional shares showing $50 each. Their quoted purchase value is $100, and a 0.1% simulated fee adds $0.10. The estimated debit is therefore $100.10, assuming a $50 fill. The U.S. Securities and Exchange Commission's Investor.gov guidance explains that a real market order's execution price is not guaranteed by the last quote. The simulator is simpler, and must not be mistaken for a live brokerage.",
           "The learner answers a short understanding check before entering the trading desk. The exercise presents an invented scenario for reading costs and uncertainty, not a stock recommendation or a return promise.",
         ],
       },

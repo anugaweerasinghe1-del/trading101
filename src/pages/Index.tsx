@@ -45,7 +45,7 @@ const homeFaqSchema = {
     {
       "@type": "Question",
       name: "How do I start trading on TradeHQ?",
-      acceptedAnswer: { "@type": "Answer", text: "Just visit TradeHQ and click 'Start Trading Free.' You'll instantly receive $100,000 in virtual cash to trade 170 assets — no account creation needed." },
+      acceptedAnswer: { "@type": "Answer", text: "Click 'Start Trading Free' to begin a free quote-and-fee lesson. Then choose whether to place a virtual trade using the $100,000 practice portfolio. No signup is required." },
     },
     {
       "@type": "Question",

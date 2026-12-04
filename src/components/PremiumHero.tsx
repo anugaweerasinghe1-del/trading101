@@ -119,7 +119,7 @@ export function PremiumHero() {
         </div>
 
         <p id="hero-journey-help" className="mb-8 text-sm text-muted-foreground">
-          Make your first practice trade step by step. No real money.
+          Begin with a free quote-and-fee lesson. No real money.
         </p>
 
         {/* Sub-CTA text */}

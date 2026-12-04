@@ -94,8 +94,18 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
       assert.ok(lead.button.length>0,'/ learning activation action has a visible label');
      }
     }
-    if(before.content!==null)assert.equal(normalize(a.text),before.content,path+' unchanged control content');
-    assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),before.editorialParagraphs,path+' unchanged editorial paragraphs');
+    // The approved beginner-path release adds only these homepage fallback words.
+    const beginnerCopy = "Choose Start Trading Free to begin a free quote-and-fee lesson. Then decide whether to place a virtual trade using the $100,000 practice portfolio. No signup is required.";
+    let expectedContent = before.content;
+    const expectedParagraphs = [...before.editorialParagraphs];
+    if (path === '/' && !js) {
+     expectedContent = expectedContent
+      .replace('TradeHQ — Free Paper Trading Simulator Learning notes:', 'TradeHQ — Free Paper Trading Simulator Start Trading Free Launch Simulator Explore lessons Begin with a free quote-and-fee lesson. No real money. Learning notes:')
+      .replace('Ways to begin learning Open the markets', 'Ways to begin learning '+beginnerCopy+' Open the markets');
+     expectedParagraphs.splice(6, 0, beginnerCopy);
+    }
+    if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved beginner copy');
+    assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),expectedParagraphs,path+' exact editorial paragraphs');
    }
    frames.push({path,js,width,status:response.status,title:a.title,h1:a.h1,canonical:a.canonical,meta:a.meta,answer:c?a.answer.next:null,answerTop:c?a.answer.top:null,answerBottom:c?a.answer.bottom:null,example:a.example??null,links:c?a.links:[],schemaTypes:a.schemaTypes,dynamicParagraphs:a.dynamicParagraphs??[],learningActivation:a.learningActivation??null,result:'PASS'});
   }
