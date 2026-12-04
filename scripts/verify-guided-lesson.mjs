@@ -108,7 +108,7 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
     await evaluate(`window.__guideRetryReload=true;true`);
     await send('Page.reload');
     await waitUntil(`!window.__guideRetryReload&&document.readyState==='complete'&&!document.querySelector('#prerender-seo')&&!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retried lesson survives a new document reload');
-    const beforeRecoveryPortfolio = await evaluate(`localStorage.getItem('tradehq_portfolio')`);
+    const beforeRecoveryStorage = await evaluate(`Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)]))`);
     try {
       await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
       await waitUntil(`!!document.querySelector('a[href="/trade?journey=1"]')`,'Reloaded required simulator action is mounted');
@@ -130,7 +130,10 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
       assert.equal(await evaluate(`localStorage.getItem('tradehq_portfolio')`),recordedPortfolio,'Recovery never adds or changes an order');
       assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),JSON.parse(recordedPortfolio).trades[0].id,'Recovery names the active guest exact recorded order');
     } finally {
-      await evaluate(beforeRecoveryPortfolio===null?`localStorage.removeItem('tradehq_portfolio');true`:`localStorage.setItem('tradehq_portfolio',${JSON.stringify(beforeRecoveryPortfolio)});true`);
+      // A real guest order also records local history and milestone state.
+      // Restore exactly this isolated test's prior storage, including absent keys.
+      await evaluate(`(()=>{const before=${JSON.stringify(beforeRecoveryStorage)};for(const key of Object.keys(localStorage))if(!(key in before))localStorage.removeItem(key);for(const [key,value] of Object.entries(before))localStorage.setItem(key,value);})()`);
+      assert.deepEqual(await evaluate(`Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)]))`),beforeRecoveryStorage,'Recorded-order fixture leaves every pre-existing local key intact and no new history');
     }
     await send('Page.navigate',{url:origin+'/ai-mentor'});
     await waitUntil(`!!document.querySelector('[role=log]')&&!document.querySelector('#prerender-seo')`,'Mentor conversation mounts');
