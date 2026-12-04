@@ -107,7 +107,9 @@ assert.match(reviewHtml, /<link rel="canonical" href="https:\/\/www\.thetradehq\
 assert.doesNotMatch(read("public/sitemap.xml"), /<loc>https:\/\/www\.thetradehq\.com\/learn\/trade-review<\/loc>/,
   "Personal practice reflections must not enter the published sitemap");
 assert.match(reviewPage, /getAccountPortfolio/, "Signed-in reviews must use the account's confirmed portfolio");
-assert.match(reviewPage, /user \? account\?\.portfolio\?\.trades : portfolio\.trades/, "Do not render another account's cached trade");
+assert.match(reviewPage, /ownerPortfolio = user \? account\?\.portfolio : portfolio/, "Do not render another account's cached trade");
+assert.match(reviewPage, /useExample \|\| accountPending \? undefined/, "Do not show any saved trade until owner resolution");
+assert.match(reviewPage, /ownerPortfolio\?\.trades\.find\(\(order\) => order\.id === requestedTradeId\)/, "Explicit review links resolve only against the active owner's orders");
 assert.match(reviewPage, /getPortfolio/, "Trade review must use the user's owner-safe existing cache");
 assert.match(reviewPage, /markLessonCompleted/, "Reviews must store private learning, not mutate a portfolio");
 assert.doesNotMatch(reviewPage, /executeTrade|record_practice_trade|sendEmail|sendNotification|localStorage\.setItem/, "Review does not place orders or force messaging");

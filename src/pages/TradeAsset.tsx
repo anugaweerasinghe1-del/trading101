@@ -68,7 +68,7 @@ export default function TradeAsset() {
 
   const navigate = useNavigate();
   const [portfolio, setPortfolio] = useState(getPortfolio());
-  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell" } | null>(null);
+  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string } | null>(null);
   useEffect(() => {
     const refresh = () => setPortfolio(getPortfolio());
     window.addEventListener("tradehq:portfolio-updated", refresh);
@@ -226,7 +226,7 @@ export default function TradeAsset() {
     if (result.success && result.portfolio) {
       if (!portfolioOwnerIs(result.ownerId ?? null)) return false;
       setPortfolio(getPortfolio());
-      setPostTradeLesson({ symbol: asset.symbol, side: type });
+      setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId });
       toast({
         title: `${type === 'buy' ? '🟢' : '🔴'} Order Executed`,
         description: result.message,
@@ -484,7 +484,7 @@ export default function TradeAsset() {
                 <p className="mt-1 text-sm text-muted-foreground">Want to understand what changed in your cash and fees? Review your saved trade and answer one short, optional question. This does not place another order.</p>
               </div>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Link to="/learn/trade-review" className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Understand my trade</Link>
+                <Link to="/learn/trade-review" state={{ tradeId: postTradeLesson.tradeId }} className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Understand my trade</Link>
                 <button type="button" onClick={() => setPostTradeLesson(null)} className="inline-flex min-h-11 items-center justify-center rounded-xl px-3 text-sm text-muted-foreground hover:bg-muted">Not now</button>
               </div>
             </section>

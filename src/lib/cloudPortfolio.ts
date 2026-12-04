@@ -57,6 +57,7 @@ export interface ServerSnapshot {
 export interface ServerTrade {
   id: string; asset_id: string; side: "buy" | "sell"; quantity: number;
   price: number; total: number; created_at: string; price_source: string;
+  fee?: number | null; realized_pnl?: number | null;
 }
 function ownerOfLocal(): string | null {
   try { return localStorage.getItem(OWNER_KEY); } catch { return null; }

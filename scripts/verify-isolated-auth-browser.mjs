@@ -670,10 +670,37 @@ async function main(){
     const guestSold=await devtools.evaluate("JSON.parse(localStorage.getItem('tradehq_portfolio'))");
     assert.equal(guestSold.positions.length,0);
     assert.ok(Math.abs(guestSold.cash-(guestBuy.cash+guestSold.trades[0].total))<1e-7);
-    await loadDocument();
+    const savedOrderState=await devtools.evaluate("localStorage.getItem('tradehq_portfolio')");
+    // Another tab's persisted order must not replace the sale named by this success card.
+    await devtools.evaluate(`(()=>{
+      const key='tradehq_portfolio', prior=localStorage.getItem(key), p=JSON.parse(prior), sale=p.trades[0];
+      p.trades.unshift({...sale,id:'newer-order',assetId:'eth',symbol:'ETH',type:'buy',total:sale.quantity*sale.price*1.001,timestamp:new Date(+new Date(sale.timestamp)+1000)});
+      const next=JSON.stringify(p);
+      localStorage.setItem(key,next);
+      window.dispatchEvent(new StorageEvent('storage',{key,oldValue:prior,newValue:next,storageArea:localStorage}));
+    })()`);
+    const stateWithNewerOrder=await devtools.evaluate("localStorage.getItem('tradehq_portfolio')");
+    await wait(()=>devtools.evaluate("(()=>{const a=[...document.querySelectorAll('a')].find(el=>el.textContent.trim()==='Understand my trade');if(!a)return false;a.click();return true})()"),"review link on the BTC success card");
+    await wait(()=>devtools.evaluate("location.pathname==='/learn/trade-review' && !!document.querySelector('[aria-labelledby=closed-trade-breakdown] dl')"),"selected guest sale breakdown");
+    assert.equal(await devtools.evaluate("document.querySelector('#review-transaction')?.textContent"),"Sold BTC");
+    const shown=await devtools.evaluate("[...document.querySelectorAll('[aria-labelledby=closed-trade-breakdown] dd')].map(el=>el.textContent)");
+    const buy=guestBuy.trades[0], sell=guestSold.trades[0], buyGross=buy.quantity*buy.price, sellGross=sell.quantity*sell.price;
+    const displayed=shown.map(value=>Number(value.replace(/[$,+]/g,"").replace("−","-")));
+    assert.equal(displayed.length,4);
+    [sellGross-buyGross,buyGross-buy.total,sell.total-sellGross,sell.total-buy.total].forEach((value,index) =>
+      assert.ok(Math.abs(displayed[index]-value)<0.005,"review shows the saved price effect, both fees, and net result"));
+    assert.ok(Math.abs(displayed[0]+displayed[1]+displayed[2]-displayed[3])<0.000001,"visible amounts reconcile");
+    assert.equal(await devtools.evaluate("localStorage.getItem('tradehq_portfolio')"),stateWithNewerOrder,"reviewing a sale does not change the trade record");
+    await devtools.evaluate("localStorage.setItem('tradehq_portfolio',"+JSON.stringify(savedOrderState)+")");
+    await loadDocument(origin+"/learn/trade-review");
+    await wait(()=>devtools.evaluate("!!document.getElementById('closed-trade-breakdown')"),"direct review can still show latest sale");
     assert.equal(await devtools.evaluate("JSON.parse(localStorage.getItem('tradehq_portfolio')).trades.length"),2);
+    await devtools.evaluate("(()=>{const p=JSON.parse(localStorage.getItem('tradehq_portfolio'));p.trades=p.trades.slice(0,1);localStorage.setItem('tradehq_portfolio',JSON.stringify(p))})()");
+    await loadDocument();
+    await wait(()=>devtools.evaluate("document.querySelector('#review-transaction')?.textContent==='Sold BTC'"),"saved sale without its purchase");
+    assert.equal(await devtools.evaluate("!!document.getElementById('closed-trade-breakdown')"),false,"do not guess the missing buy basis");
     await devtools.evaluate("localStorage.removeItem('tradehq_portfolio')");
-    console.log('ISOLATED_GUEST_ORDER_PASS: actual compiled asset-page buy/sell, holdings, fee arithmetic and reload persistence; loopback only.');
+    console.log('ISOLATED_GUEST_ORDER_PASS: compiled asset-page buy/sell, persisted review, price and fees breakdown, and safe missing-history fallback; loopback only.');
     await loadDocument(origin+"/achievements");
     await wait(()=>devtools.evaluate("document.querySelector('main h1')?.textContent==='My Trophy Cabinet'"),"guest private Trophy Cabinet");
     await wait(()=>devtools.evaluate("document.body.textContent.includes('Sign-in required')"),"guest trophy cannot read trade evidence");

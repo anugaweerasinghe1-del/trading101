@@ -39,7 +39,7 @@ export default function Trade() {
   const [query] = useSearchParams();
   const guidedPractice = query.get("journey") === "1";
   const [guidedOrderComplete, setGuidedOrderComplete] = useState(() => Boolean(readJourney().tradeId));
-  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell" } | null>(null);
+  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string } | null>(null);
   const [portfolio, setPortfolio] = useState(getPortfolio());
   useEffect(() => {
     const refresh = () => setPortfolio(getPortfolio());
@@ -195,7 +195,7 @@ export default function Trade() {
         }
 
         setPortfolio(getPortfolio());
-        setPostTradeLesson({ symbol: asset.symbol, side: type });
+        setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId });
         if (guidedPractice && result.portfolio.trades[0]) {
           markJourneyTrade(result.portfolio.trades[0]);
           setGuidedOrderComplete(true);
@@ -290,6 +290,7 @@ export default function Trade() {
               </div>
               <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
                 <Link to={guidedPractice ? "/start" : "/learn/trade-review"}
+                  state={guidedPractice ? undefined : { tradeId: postTradeLesson.tradeId }}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                   {guidedPractice ? "Review my journey" : "Understand this virtual trade"}
                 </Link>
