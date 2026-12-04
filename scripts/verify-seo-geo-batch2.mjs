@@ -136,7 +136,7 @@ export async function verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origi
  const qqq=await evaluate(`document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]').closest('[role="dialog"]').innerText`);
  assert.match(qqq,/QQQ/);assert.match(qqq,/Virtual execution input/);
  const price=Number(qqq.match(/\$([\d,.]+) USD\/unit/)[1].replaceAll(',',''));
- const total=Number(qqq.match(/Total \(USD\)\s*\$([\d,.]+)/)[1].replaceAll(',',''));
+ const total=Number(qqq.match(/Estimated cash used\s*\$([\d,.]+)/)[1].replaceAll(',',''));
  assert.ok(price>0&&Math.abs(total-price*1.001)<=0.03,'One-unit preview includes the 0.1% simulated fee, allowing displayed-price rounding');
  await evaluate(`document.querySelector('button[aria-label="Close order panel"]').click()`);
  await send('Page.navigate',{url:origin+'/daily'});
