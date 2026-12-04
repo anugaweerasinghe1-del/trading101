@@ -10,6 +10,7 @@ import {
 } from "./RevengeTradingBlocker";
 
 interface MinimalistOrderPanelProps {
+  confirmation?: React.ReactNode;
   asset: Asset | null;
   availableCash: number;
   portfolio?: Portfolio;
@@ -28,6 +29,7 @@ export function MinimalistOrderPanel({
   availableCash,
   portfolio,
   onTrade,
+  confirmation,
 }: MinimalistOrderPanelProps) {
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("");
@@ -262,6 +264,7 @@ export function MinimalistOrderPanel({
           </p>
         ) : null}
 
+        {confirmation ?? (
         <button
           type="button"
           disabled={!isValid}
@@ -286,6 +289,7 @@ export function MinimalistOrderPanel({
             </>
           )}
         </button>
+        )}
       </div>
 
       <RevengeTradingBlocker

@@ -16,6 +16,8 @@ import { trackLearningMilestone } from "@/lib/learningTelemetry";
 import { RevengeTradingBlocker, isRevengeTrade } from "./RevengeTradingBlocker";
 
 interface MobileOrderDrawerProps {
+  confirmation?: React.ReactNode;
+  keepOpenOnConfirmation?: boolean;
   asset: Asset | null;
   availableCash: number;
   portfolio?: Portfolio;
@@ -29,7 +31,7 @@ interface MobileOrderDrawerProps {
   ) => Promise<boolean | void> | boolean | void;
 }
 
-export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade }: MobileOrderDrawerProps) {
+export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, confirmation, keepOpenOnConfirmation = false }: MobileOrderDrawerProps) {
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState("");
   const [sliderValue, setSliderValue] = useState([0]);
@@ -90,14 +92,14 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade }: 
       setAmount("");
       setSliderValue([0]);
       setRationale("");
-      setIsOpen(false);
+      if (!keepOpenOnConfirmation) setIsOpen(false);
     } catch {
       setConfirmationFailed(true);
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
     }
-  }, [asset, side, quantity, onTrade, journalEnabled, rationale]);
+  }, [asset, side, quantity, onTrade, journalEnabled, rationale, keepOpenOnConfirmation]);
 
   const handleSubmit = useCallback(async () => {
     if (!asset || !quantity || quantity <= 0) return;
@@ -156,6 +158,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade }: 
             {asset.type === "forex" && " The numeric pair rate is used as a USD cost per virtual unit; no currency conversion, delivery or leveraged FX contract is modeled."}
           </DrawerDescription>
           <div className="px-4 pb-6 space-y-4 overflow-auto">
+            {confirmation ?? (<>
             <div className="grid grid-cols-2 gap-2">
               <Button
                 className={cn("h-14 text-lg font-semibold rounded-xl transition-all", side === 'buy' ? "bg-profit text-profit-foreground hover:bg-profit/90" : "bg-muted text-muted-foreground hover:bg-muted/80")}
@@ -223,6 +226,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade }: 
                 This virtual order was not confirmed in this view. Your inputs are preserved. Check your portfolio before trying again, especially after a connection error.
               </p>
             )}
+            </>)}
           </div>
         </DrawerContent>
       </Drawer>
