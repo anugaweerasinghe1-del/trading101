@@ -68,12 +68,13 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
     await waitUntil(`document.querySelector('main h1')?.textContent===${JSON.stringify(quick.title)}`,'Quick read opens');
     for (let index=0; index<quick.subtopics.length; index++) {
       const label=index===quick.subtopics.length-1?'Take Quiz':'Continue';
+      await waitUntil(`!document.querySelector('#prerender-seo') && !![...document.querySelectorAll('main h2')].find(h=>h.textContent===${JSON.stringify(quick.subtopics[index].title)}) && !![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}&&!b.disabled)`,'Current quick-read subtopic is interactive');
       await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)}).click();true`);
-      await delay(30);
     }
     for (const [index, question] of quick.quiz.entries()) {
       await waitUntil(`document.activeElement?.textContent===${JSON.stringify(question.question)}`,'Quick-read question receives keyboard focus');
       await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(question.options[question.correctAnswer])}).click();true`);
+      await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Submit Answer'&&!b.disabled)`,'Quiz choice is ready to submit');
       await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Submit Answer').click();true`);
       const label=index===quick.quiz.length-1?'See Results':'Next Question';
       await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()===${JSON.stringify(label)})`,'Quiz result gives a next action');
