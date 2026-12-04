@@ -105,11 +105,13 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
     } finally { await evaluate(`Storage.prototype.setItem=window.__originalJourneySet;true`); }
     await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent==='Retry saving this step').click();true`);
     await waitUntil(`!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retry advances only after durable save');
+    await evaluate(`window.__guideRetryReload=true;true`);
     await send('Page.reload');
-    await waitUntil(`!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retried lesson survives reload');
+    await waitUntil(`!window.__guideRetryReload&&document.readyState==='complete'&&!document.querySelector('#prerender-seo')&&!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retried lesson survives a new document reload');
     const beforeRecoveryPortfolio = await evaluate(`localStorage.getItem('tradehq_portfolio')`);
     try {
       await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+      await waitUntil(`!!document.querySelector('a[href="/trade?journey=1"]')`,'Reloaded required simulator action is mounted');
       await evaluate(`document.querySelector('a[href="/trade?journey=1"]').click();true`);
       await waitUntil(`!!document.querySelector('input[aria-label="Amount in AAPL"]')`,'Guided AAPL order panel');
       const priorOrderCount=await evaluate(`JSON.parse(localStorage.getItem('tradehq_portfolio')||'{"trades":[]}').trades.length`);
