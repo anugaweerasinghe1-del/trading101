@@ -17,6 +17,7 @@ import { RevengeTradingBlocker, isRevengeTrade } from "./RevengeTradingBlocker";
 
 interface MobileOrderDrawerProps {
   confirmation?: React.ReactNode;
+  guidance?: React.ReactNode;
   keepOpenOnConfirmation?: boolean;
   asset: Asset | null;
   availableCash: number;
@@ -31,7 +32,7 @@ interface MobileOrderDrawerProps {
   ) => Promise<boolean | void> | boolean | void;
 }
 
-export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, confirmation, keepOpenOnConfirmation = false }: MobileOrderDrawerProps) {
+export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, confirmation, guidance, keepOpenOnConfirmation = false }: MobileOrderDrawerProps) {
   const [side, setSide] = useState<'buy' | 'sell'>('buy');
   const [amount, setAmount] = useState("");
   const [sliderValue, setSliderValue] = useState([0]);
@@ -159,6 +160,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
           </DrawerDescription>
           <div className="px-4 pb-6 space-y-4 overflow-auto">
             {confirmation ?? (<>
+            {guidance}
             <div className="grid grid-cols-2 gap-2">
               <Button
                 className={cn("h-14 text-lg font-semibold rounded-xl transition-all", side === 'buy' ? "bg-profit text-profit-foreground hover:bg-profit/90" : "bg-muted text-muted-foreground hover:bg-muted/80")}
@@ -205,11 +207,14 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
               />
             </div>
 
-            <GhostJournalToggle journalEnabled={journalEnabled} onToggle={setJournalEnabled} rationale={rationale} onRationaleChange={setRationale} />
+            <GhostJournalToggle plainLanguage={Boolean(guidance)} journalEnabled={journalEnabled} onToggle={setJournalEnabled} rationale={rationale} onRationaleChange={setRationale} />
 
             <div className="space-y-2 py-3 border-t border-border/30">
+              {guidance && <div className="flex justify-between gap-4 text-sm">
+                <span>Estimated model fee (0.1%)</span><span className="tabular-nums">{fee.toLocaleString("en-US", { style: "currency", currency: "USD" })}</span>
+              </div>}
               <div className="flex justify-between text-base">
-                <span className="text-muted-foreground">Total (USD)</span>
+                <span className="text-muted-foreground">{guidance ? (side === "buy" ? "Estimated cash used" : "Estimated cash received") : "Total (USD)"}</span>
                 <span className="tabular-nums font-semibold">${totalWithFee.toFixed(2)}</span>
               </div>
             </div>

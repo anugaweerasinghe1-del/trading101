@@ -180,7 +180,7 @@ assert.match(nav, /to: "\/newsletter", label: "Newsletter"/, "Weekly label must 
 assert.match(nav, /to: "\/practice", label: "Practice Arena"/, "Discover Arena in navigation.");
 assert.match(daily, /to="\/practice"/);
 assert.match(journey, /to="\/practice"/);
-assert.match(journey, /to="\/practice\?from=start"/, "Beginner journey should offer a contextual Arena warm-up before the first terminal order.");
+assert.match(journey, /to="\/practice\?from=start&scenario=first-order"/, "Beginner journey should offer a contextual Arena warm-up before the first terminal order.");
 assert.match(journey, /Try fictional practice first/, "Beginner warm-up must explain the opt-in action.");
 assert.match(journey, /You may skip this warm-up entirely/, "Warm-up must be genuinely optional.");
 assert.match(staticCopy, /optional.*five-round fictional Practice Arena warm-up/, "Public static beginner-journey copy must disclose the optional fictional practice.");

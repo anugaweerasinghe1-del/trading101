@@ -14,7 +14,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { SITE_DOMAIN, STARTING_BALANCE_LABEL } from "@/lib/constants";
 import { authUrl } from "@/lib/authRedirect";
-import { takePendingPath } from "@/lib/pendingRedirect";
+import { peekPendingPath, takePendingPath } from "@/lib/pendingRedirect";
 
 const schema = z.object({
   email: z.string().trim().email("Enter a valid email").max(255),
@@ -38,6 +38,8 @@ export default function Auth() {
   const [sent, setSent] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const pendingPath = peekPendingPath();
+  const journeyReturn = pendingPath === "/start" || pendingPath === "/start#first-practice-lesson" || pendingPath === "/trade?journey=1" ? pendingPath : null;
 
   useEffect(() => {
     if (user) navigate(takePendingPath() ?? "/trader/me", { replace: true });
@@ -151,6 +153,10 @@ export default function Auth() {
             </p>
           </div>
 
+          {journeyReturn && <section aria-label="Return to your beginner guide" className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-sm space-y-2">
+            <p>Sign-in is optional. Your account restores its own recorded trades; guest trade history and your reflection stay in this browser.</p>
+            <Link to={journeyReturn} onClick={() => takePendingPath()} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">Continue the guide as a guest</Link>
+          </section>}
           <Card className="p-6 glass-tactile border-chrome">
             {sent ? (
               <div className="text-center py-6">

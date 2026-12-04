@@ -11,6 +11,7 @@ import {
 
 interface MinimalistOrderPanelProps {
   confirmation?: React.ReactNode;
+  guidance?: React.ReactNode;
   asset: Asset | null;
   availableCash: number;
   portfolio?: Portfolio;
@@ -21,7 +22,7 @@ interface MinimalistOrderPanelProps {
     orderType?: "market" | "limit",
     limitPrice?: number,
     rationale?: string,
-  ) => void;
+  ) => Promise<boolean | void> | boolean | void;
 }
 
 export function MinimalistOrderPanel({
@@ -30,10 +31,12 @@ export function MinimalistOrderPanel({
   portfolio,
   onTrade,
   confirmation,
+  guidance,
 }: MinimalistOrderPanelProps) {
   const [side, setSide] = useState<"buy" | "sell">("buy");
   const [amount, setAmount] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmationFailed, setConfirmationFailed] = useState(false);
   const [journalEnabled, setJournalEnabled] = useState(false);
   const [rationale, setRationale] = useState("");
   const [showRevengeBlocker, setShowRevengeBlocker] = useState(false);
@@ -70,8 +73,9 @@ export function MinimalistOrderPanel({
     if (!asset || !quantity || quantity <= 0) return;
 
     setIsSubmitting(true);
+    setConfirmationFailed(false);
     try {
-      await onTrade(
+      const confirmed = await onTrade(
         asset,
         side,
         quantity,
@@ -79,8 +83,14 @@ export function MinimalistOrderPanel({
         undefined,
         journalEnabled ? rationale : undefined,
       );
+      if (confirmed === false) {
+        setConfirmationFailed(true);
+        return;
+      }
       setAmount("");
       setRationale("");
+    } catch {
+      setConfirmationFailed(true);
     } finally {
       setTimeout(() => setIsSubmitting(false), 300);
     }
@@ -135,6 +145,7 @@ export function MinimalistOrderPanel({
   return (
     <>
       <div className="glass-tactile border-chrome rounded-2xl p-5 space-y-5">
+        {guidance}
         <div className="rounded-xl bg-white/[0.03] p-1.5 flex">
           <button
             type="button"
@@ -204,6 +215,7 @@ export function MinimalistOrderPanel({
         </div>
 
         <GhostJournalToggle
+          plainLanguage={Boolean(guidance)}
           journalEnabled={journalEnabled}
           onToggle={setJournalEnabled}
           rationale={rationale}
@@ -229,7 +241,7 @@ export function MinimalistOrderPanel({
           </div>
 
           <div className="flex items-center justify-between text-sm">
-            <span className="text-muted-foreground">Total (USD)</span>
+            <span className="text-muted-foreground">{guidance ? (side === "buy" ? "Estimated cash used" : "Estimated cash received") : "Total (USD)"}</span>
             <span className="font-semibold tabular-nums">
               ${totalWithFee.toFixed(2)}
             </span>
@@ -290,6 +302,9 @@ export function MinimalistOrderPanel({
           )}
         </button>
         )}
+        {confirmationFailed && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
+          This virtual order was not confirmed. Your quantity and note are still here. Check Portfolio before retrying after a connection error.
+        </p>}
       </div>
 
       <RevengeTradingBlocker

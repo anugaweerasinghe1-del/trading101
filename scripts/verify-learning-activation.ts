@@ -52,9 +52,9 @@ assert.match(card, /min-h-12 w-full.*sm:w-auto/, "Primary CTA is touch-friendly 
 assert.match(card, /COURSE_PROGRESS_EVENT/);
 assert.match(card, /JOURNEY_EVENT/);
 assert.doesNotMatch(card, /supabase|\.insert\(|sendEmail|navigator\.share/, "Activation is private/read-only, not a messaging campaign");
-assert.match(trade, /setPostTradeLesson\(\{ symbol: asset.symbol, side: type, tradeId: result\.tradeId \}\)/);
+assert.match(trade, /setPostTradeLesson\(\{ symbol: asset.symbol, side: type, tradeId: result\.tradeId, ownerId: result\.ownerId \?\? null \}\)/);
 assert.match(trade, /Understand this virtual trade/);
-assert.match(trade, /guidedPractice \? "\/start" : "\/learn\/trade-review"/);
+assert.match(trade, /<RecordedOrderReview[\s\S]*?journey/);
 assert.match(board, /profile\?\.is_public === false/, "Private member sees non-disclosing visibility guidance");
 assert.match(board, /Private accounts never appear/);
 console.log("PASS learning activation, journey resume, course continuity, post-order education and privacy-safe mobile placement");

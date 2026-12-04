@@ -1,3 +1,4 @@
+import { peekPendingPath, setPendingPath, takePendingPath } from "../src/lib/pendingRedirect.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BACKUP_FORMAT, exportPracticeBackup, parsePracticeBackup, parsePracticePortfolio, readRecoveryPortfolio, writeRecoveryPortfolio } from "../src/lib/portfolioRecovery.ts";
@@ -99,7 +100,7 @@ assert.doesNotMatch(appPage,/<PushNotificationPrompt\s*\/>/, "No unsolicited per
 assert.match(start,/to="\/trade\?journey=1"/);
 assert.match(start,/investor\.gov/);
 assert.doesNotMatch(start,/executeTrade\(/,"Journey must never execute an order directly");
-assert.match(trade,/if \(guidedPractice && result\.portfolio\.trades\[0\]\)/);
+assert.match(trade,/if \(guidedPractice && journeyTrade\)/);
 assert.match(trade,/markJourneyTrade/);
 assert.match(portfolioCode,/readRecoveryPortfolio\(/);
 assert.match(portfolioCode,/UNREADABLE_KEY/);
@@ -125,3 +126,37 @@ assert.match(startNotes, /Begin with the required quote-and-fee lesson/);
 assert.match(startNotes, /New reflection text stays in the browser even when signed in/);
 assert.doesNotMatch(startNotes, /signed-in journey reflections may sync/);
 console.log("PASS portable guest recovery, resilient journey progress, voluntary orders, daily habit and private-by-default public history");
+
+
+assert.match(start, /A quote is the price shown before an order/);
+assert.match(start, /Current holding value/);
+assert.match(start, /15 more|15 - reflection.trim\(\).length/);
+assert.match(start, /stepRef.current\?\.focus/);
+assert.ok(start.indexOf('to="/trade?journey=1"') < start.indexOf('aria-label="Optional fictional warm-up'));
+assert.match(trade, /result.portfolio.trades.find\(trade => trade.id === result.tradeId\)/);
+assert.match(trade, /guided-mobile-order-panel/);
+assert.match(trade, /keepOpenOnConfirmation=\{guidedPractice\}/);
+assert.match(read("src/components/Navigation.tsx"), /rememberJourneyReturn/);
+assert.match(read("src/pages/Auth.tsx"), /Continue the guide as a guest/);
+console.log("PASS beginner definitions, required-action order, reflection guidance, exact confirmed order and return path");
+
+const pendingMemory = new Map<string, string>();
+Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
+  getItem: (key: string) => pendingMemory.get(key) ?? null,
+  setItem: (key: string, value: string) => pendingMemory.set(key, value),
+  removeItem: (key: string) => pendingMemory.delete(key),
+} });
+for (const path of ["/start", "/start#first-practice-lesson", "/trade?journey=1"]) {
+  setPendingPath(path);
+  assert.equal(peekPendingPath(), path);
+  assert.equal(peekPendingPath(), path, "Reading the auth return hint must not consume it");
+  assert.equal(takePendingPath(), path);
+  assert.equal(peekPendingPath(), null);
+}
+for (const invalid of ["//outside.example", "https://outside.example", "/auth", "/reset-password"]) {
+  setPendingPath(invalid);
+  assert.equal(peekPendingPath(), null);
+}
+console.log("PASS safe optional sign-in return paths without progress mutation");
+
+assert.match(start, /role="region" aria-label=\{`Step/, "The focused step must have a named accessible region");
