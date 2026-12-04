@@ -202,7 +202,7 @@ export default function Trade() {
           markJourneyTrade(journeyTrade);
         }
 
-        toast({
+        if (!guidedPractice) toast({
           title: `${type === "buy" ? "🟢" : "🔴"} Order Executed`,
           description: result.message,
         });
