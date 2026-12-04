@@ -376,7 +376,6 @@ export default function Portfolio() {
           </div>
 
           <div className="container mx-auto px-6">
-            <PortfolioRecoveryPanel signedIn={!!user} authLoading={authLoading} userId={user?.id ?? null} />
             <header className="mb-8">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
@@ -384,7 +383,7 @@ export default function Portfolio() {
                     Portfolio Dashboard
                   </h1>
                   <p className="text-sm text-muted-foreground mt-1.5">
-                    Track your virtual investments, analyze performance, and manage simulated risk.
+                    Your portfolio combines virtual cash and the current value of assets you hold. P&L means profit or loss.
                   </p>
                   {!accountUnavailable && portfolio.positions.length > 0 && (
                     <p className="mt-2 text-xs text-muted-foreground" role="status" aria-live="polite">
@@ -473,6 +472,16 @@ export default function Portfolio() {
                </div>
               </div>
             </header>
+
+            {!user && !authLoading && portfolio.positions.length === 0 && portfolio.trades.length === 0 && <section aria-label="Begin your practice portfolio" className="mb-8 rounded-2xl border border-primary/30 bg-primary/5 p-4 sm:p-5 space-y-3">
+              <h2 className="text-lg font-semibold">Begin your practice portfolio</h2>
+              <p className="text-sm text-muted-foreground">Virtual cash is unspent practice money. A holding is an asset you keep in the simulator. Start with the quote-and-fee lesson, or explore an optional virtual order.</p>
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <Button asChild className="min-h-11"><Link to="/start">Begin the free quote-and-fee lesson</Link></Button>
+                <Button asChild variant="outline" className="min-h-11"><Link to="/trade">Open simulator (optional)</Link></Button>
+              </div>
+            </section>}
+            <PortfolioRecoveryPanel signedIn={!!user} authLoading={authLoading} userId={user?.id ?? null} />
 
             {!accountUnavailable && portfolio.trades.length > 0 && tradeReview !== "recent" && (
               <section aria-label="Understand a recorded virtual order" className="mb-8 flex flex-col gap-3 rounded-2xl border border-primary/25 bg-primary/[0.05] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">

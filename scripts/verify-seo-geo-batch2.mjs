@@ -104,6 +104,11 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
       .replace('Ways to begin learning Open the markets', 'Ways to begin learning '+beginnerCopy+' Open the markets');
      expectedParagraphs.splice(6, 0, beginnerCopy);
     }
+    // The sitewide practice release adds these order-panel instructions only.
+    // Preserve the independent exact comparison for every existing editorial paragraph.
+    if (path === '/trade/btc' && js) expectedParagraphs.splice(3, 0,
+      "Amount is the number of units, for example 1. Buy adds a holding; Sell removes units you already hold. Use this panel's price and 0.1% fee to check the cash estimate; chart inputs can differ. The final Buy or Sell button records your virtual order.",
+      "If enabled, write a reason before submitting your virtual order.");
     if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved beginner copy');
     assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),expectedParagraphs,path+' exact editorial paragraphs');
    }
@@ -131,7 +136,7 @@ export async function verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origi
  const qqq=await evaluate(`document.querySelector('[role="dialog"] input[aria-label="Amount in QQQ"]').closest('[role="dialog"]').innerText`);
  assert.match(qqq,/QQQ/);assert.match(qqq,/Virtual execution input/);
  const price=Number(qqq.match(/\$([\d,.]+) USD\/unit/)[1].replaceAll(',',''));
- const total=Number(qqq.match(/Total \(USD\)\s*\$([\d,.]+)/)[1].replaceAll(',',''));
+ const total=Number(qqq.match(/Estimated cash used\s*\$([\d,.]+)/)[1].replaceAll(',',''));
  assert.ok(price>0&&Math.abs(total-price*1.001)<=0.03,'One-unit preview includes the 0.1% simulated fee, allowing displayed-price rounding');
  await evaluate(`document.querySelector('button[aria-label="Close order panel"]').click()`);
  await send('Page.navigate',{url:origin+'/daily'});

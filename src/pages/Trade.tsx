@@ -1,3 +1,4 @@
+import { OrderGuidance } from "@/components/trading/OrderGuidance";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useParams, useSearchParams, Link } from "react-router-dom";
@@ -202,10 +203,6 @@ export default function Trade() {
           markJourneyTrade(journeyTrade);
         }
 
-        if (!guidedPractice) toast({
-          title: `${type === "buy" ? "🟢" : "🔴"} Order Executed`,
-          description: result.message,
-        });
         trackLearningMilestone("Virtual Practice Order Confirmed");
         return true;
       } else {
@@ -228,6 +225,7 @@ export default function Trade() {
 
   const handleAssetSelect = useCallback((asset: Asset) => {
     setSelectedAsset(asset);
+    setPostTradeLesson(null);
   }, []);
 
   const pageTitle = symbol
@@ -242,20 +240,15 @@ export default function Trade() {
     symbol ? `/${symbol.toLowerCase()}` : ""
   }`;
 
-  const guidedGuidance = guidedPractice ? (
-    <p className="rounded-xl bg-primary/5 p-3 text-sm leading-relaxed">
-      Amount is the number of units, for example 1. Buy adds a holding; Sell removes units you already hold.
-      {" "}Use this panel's price and 0.1% fee to check the cash estimate; chart inputs can differ. The final Buy or Sell button records your virtual order.
-    </p>
-  ) : null;
-  const guidedConfirmation = guidedPractice && postTradeLesson?.tradeId
+  const orderGuidance = <OrderGuidance />;
+  const orderConfirmation = postTradeLesson?.tradeId
     && portfolioOwnerIs(postTradeLesson.ownerId)
     && portfolio.trades.some(trade => trade.id === postTradeLesson.tradeId)
-    ? <RecordedOrderReview tradeId={postTradeLesson.tradeId} symbol={postTradeLesson.symbol} side={postTradeLesson.side} journey onDismiss={() => setPostTradeLesson(null)} />
+    ? <RecordedOrderReview tradeId={postTradeLesson.tradeId} symbol={postTradeLesson.symbol} side={postTradeLesson.side} journey={guidedPractice} onDismiss={() => setPostTradeLesson(null)} />
     : null;
   const mobileOrderPanel = selectedAsset && !isLoading ? (
     <MobileOrderDrawer asset={selectedAsset} availableCash={portfolio.cash} portfolio={portfolio}
-      onTrade={handleTrade} guidance={guidedGuidance} confirmation={guidedConfirmation} keepOpenOnConfirmation={guidedPractice} />
+      onTrade={handleTrade} guidance={orderGuidance} confirmation={orderConfirmation} keepOpenOnConfirmation />
   ) : null;
 
   return (
@@ -293,31 +286,6 @@ export default function Trade() {
             <div><strong>Beginner journey · guided virtual trade</strong><p className="text-muted-foreground mt-1">{selectedAsset ? `${selectedAsset.name} (${selectedAsset.symbol}) is selected for practice.` : "Choose a practice asset."} Use the order panel to choose a quantity and review its price, fee and cash estimate. You decide whether to submit. After a successful order, choose Review cash and holding to return to this guide.</p></div>
             <Link to="/start" className="font-semibold text-primary whitespace-nowrap underline underline-offset-4">Back to my journey</Link>
           </div>}
-          {postTradeLesson && !guidedPractice && portfolioOwnerIs(postTradeLesson.ownerId) && (
-            <section aria-label="Learn from this simulated order" role="status"
-              className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-              <div className="min-w-0">
-                <p className="font-semibold text-foreground">Your virtual {postTradeLesson.side} order was recorded.</p>
-                <p className="mt-1 text-muted-foreground">
-                  {postTradeLesson.side === "buy"
-                    ? "A purchase uses virtual cash for the position and the simulated fee. The displayed quote may not be the execution price."
-                    : "A sale reduces your virtual holdings and changes cash after the simulated fee. Review the recorded price rather than assume the earlier quote."}
-                  {" "}Want to understand how this works?
-                </p>
-              </div>
-              <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-                <Link to="/learn/trade-review"
-                  state={{ tradeId: postTradeLesson.tradeId }}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                  Understand this virtual trade
-                </Link>
-                <button type="button" onClick={() => setPostTradeLesson(null)}
-                  className="min-h-11 rounded-xl px-3 py-2 text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                  Dismiss
-                </button>
-              </div>
-            </section>
-          )}
           <header className="pt-2">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight">
               Practice Trading Terminal{selectedAsset ? ` — ${selectedAsset.name} (${selectedAsset.symbol})` : ""}
@@ -330,7 +298,7 @@ export default function Trade() {
             </p>
           </header>
 
-          {guidedPractice && <div className="lg:hidden" data-testid="guided-mobile-order-panel">{mobileOrderPanel}</div>}
+          <div className="lg:hidden" data-testid="guided-mobile-order-panel">{mobileOrderPanel}</div>
           <MinimalistPortfolioBar portfolio={portfolio} />
 
           <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
@@ -395,8 +363,8 @@ export default function Trade() {
                 availableCash={portfolio.cash}
                 portfolio={portfolio}
                 onTrade={handleTrade}
-                guidance={guidedGuidance}
-                confirmation={guidedConfirmation}
+                guidance={orderGuidance}
+                confirmation={orderConfirmation}
               />
             </div>
           </div>
@@ -405,7 +373,6 @@ export default function Trade() {
             <NeuralPulseChart asset={selectedAsset} height={360} />
           )}
 
-          {!guidedPractice && <div className="lg:hidden">{mobileOrderPanel}</div>}
 
           {assets.length > 1 && (
             <section className="mt-10">

@@ -115,7 +115,8 @@ assert.match(reviewPage, /markLessonCompleted/, "Reviews must store private lear
 assert.doesNotMatch(reviewPage, /executeTrade|record_practice_trade|sendEmail|sendNotification|localStorage\.setItem/, "Review does not place orders or force messaging");
 assert.match(trade, /<RecordedOrderReview[\s\S]*?journey/);
 assert.match(assetTrade, /setPostTradeLesson/, "Successful asset-specific orders must offer contextual learning");
-assert.match(assetTrade, /to="\/learn\/trade-review"/, "Asset-specific terminal must link to optional review");
+assert.match(assetTrade, /<RecordedOrderReview/, "Asset-specific terminal uses the shared exact-order review");
+assert.match(read("src/components/trading/RecordedOrderReview.tsx"), /"\/learn\/trade-review"/, "Shared review retains the learning destination");
 assert.match(portfolio, /portfolio\.trades\.length > 0/, "Existing traders can find the lesson from their portfolio");
 assert.match(portfolio, /tradeReview !== "recent"/, "Do not repeatedly push a completed review on portfolio visits");
 assert.match(read("src/components/LearningJourneyDashboard.tsx"), /suggested\.state === "trade"/);

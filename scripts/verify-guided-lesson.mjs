@@ -91,6 +91,60 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
     await send('Page.reload');
     await waitUntil(`!![...document.querySelectorAll('main button[aria-pressed=true]')].find(b=>b.textContent.includes(${JSON.stringify(daily.options[0].label)})&&b.disabled)`,'Reload restores the selected Daily choice');
     assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(dailyKey)})`),recordedDaily,'Displaying the saved Daily choice never records another completion');
+    // A blocked local write must never look like a durable completed step.
+    await evaluate(`localStorage.removeItem(${JSON.stringify(journeyKey)});true`);
+    await send('Page.navigate',{url:origin+'/start'});
+    await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='The execution price can differ; fees also change the cash used.')&&!document.querySelector('#prerender-seo')`,'Fresh required quote lesson');
+    await evaluate(`window.__originalJourneySet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(journeyKey)})throw new DOMException('Isolated denied write','QuotaExceededError');return window.__originalJourneySet.call(this,k,v)};[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='The execution price can differ; fees also change the cash used.').click();true`);
+    try {
+      await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.includes('Continue to practice')&&!b.disabled)`,'Correct quote answer enables next action');
+      await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.includes('Continue to practice')).click();true`);
+      await waitUntil(`document.activeElement?.getAttribute('role')==='alert'&&document.activeElement.textContent.includes('could not be saved')`,'Denied save announces and focuses recovery');
+      assert.equal(await evaluate(`localStorage.getItem(${JSON.stringify(journeyKey)})`),null,'Denied writes do not manufacture saved progress');
+      assert.equal(await evaluate(`!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Understand the displayed price and the fee.')`),true,'Required step stays available');
+    } finally { await evaluate(`Storage.prototype.setItem=window.__originalJourneySet;true`); }
+    await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent==='Retry saving this step').click();true`);
+    await waitUntil(`!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retry advances only after durable save');
+    await evaluate(`window.__guideRetryReload=true;true`);
+    await send('Page.reload');
+    await waitUntil(`!window.__guideRetryReload&&document.readyState==='complete'&&!document.querySelector('#prerender-seo')&&!![...document.querySelectorAll('main h2')].find(h=>h.textContent==='Place one virtual order yourself.')`,'Retried lesson survives a new document reload');
+    const beforeRecoveryStorage = await evaluate(`Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)]))`);
+    try {
+      await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false});
+      await waitUntil(`!!document.querySelector('a[href="/trade?journey=1"]')`,'Reloaded required simulator action is mounted');
+      await evaluate(`document.querySelector('a[href="/trade?journey=1"]').click();true`);
+      await waitUntil(`!!document.querySelector('input[aria-label="Amount in AAPL"]')`,'Guided AAPL order panel');
+      const priorOrderCount=await evaluate(`JSON.parse(localStorage.getItem('tradehq_portfolio')||'{"trades":[]}').trades.length`);
+      await evaluate(`window.__originalJourneySet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(journeyKey)})throw new DOMException('Isolated reference write denied','QuotaExceededError');return window.__originalJourneySet.call(this,k,v)};(()=>{const input=document.querySelector('input[aria-label="Amount in AAPL"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'1');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+      try {
+        await waitUntil(`!![...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Buy AAPL'&&!b.disabled)`,'Voluntary one-unit order is enabled');
+        await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent.trim()==='Buy AAPL').click();true`);
+        await waitUntil(`JSON.parse(localStorage.getItem('tradehq_portfolio')||'{"trades":[]}').trades.length===${priorOrderCount+1}&&!!document.querySelector('a[aria-label="Review cash and holding"]')`,'Order saves although guide reference is denied');
+        await evaluate(`document.querySelector('a[aria-label="Review cash and holding"]').click();true`);
+        await waitUntil(`!!document.querySelector('section[aria-label="Recover your recorded practice order"] button')`,'Missing reference offers existing-order recovery');
+        assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),null,'Failed reference is not invented');
+      } finally { await evaluate(`Storage.prototype.setItem=window.__originalJourneySet;true`); }
+      const recordedPortfolio=await evaluate(`localStorage.getItem('tradehq_portfolio')`);
+      await evaluate(`document.querySelector('section[aria-label="Recover your recorded practice order"] button').click();true`);
+      await waitUntil(`document.querySelector('main').textContent.includes('Where did your virtual money go?')`,'Explicit recovery reaches the existing order review');
+      assert.equal(await evaluate(`localStorage.getItem('tradehq_portfolio')`),recordedPortfolio,'Recovery never adds or changes an order');
+      assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),JSON.parse(recordedPortfolio).trades[0].id,'Recovery names the active guest exact recorded order');
+    } finally {
+      // A real guest order also records local history and milestone state.
+      // Restore exactly this isolated test's prior storage, including absent keys.
+      await evaluate(`(()=>{const before=${JSON.stringify(beforeRecoveryStorage)};for(const key of Object.keys(localStorage))if(!(key in before))localStorage.removeItem(key);for(const [key,value] of Object.entries(before))localStorage.setItem(key,value);})()`);
+      assert.deepEqual(await evaluate(`Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)]))`),beforeRecoveryStorage,'Recorded-order fixture leaves every pre-existing local key intact and no new history');
+    }
+    await send('Page.navigate',{url:origin+'/ai-mentor'});
+    await waitUntil(`!!document.querySelector('[role=log]')&&!document.querySelector('#prerender-seo')`,'Mentor conversation mounts');
+    for(let i=0;i<7;i++) {
+      await evaluate(`(()=>{const input=document.querySelector('input[aria-label="Trading concept question"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'What is drawdown?');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
+      await waitUntil(`!document.querySelector('button[aria-label="Send concept question"]').disabled`,'Mentor question ready');
+      await evaluate(`document.querySelector('button[aria-label="Send concept question"]').click();true`);
+      await waitUntil(`document.querySelectorAll('[role=log] p').length===${1+(i+1)*2}`,'Authored reply appears');
+    }
+    assert.equal(await evaluate(`(()=>{const v=document.querySelector('[data-radix-scroll-area-viewport]');return v.clientHeight<650&&v.scrollTop>0&&v.scrollHeight-v.scrollTop-v.clientHeight<3})()`),true,'Mentor scrolls the bounded conversation viewport to the latest answer');
+    assert.equal(await evaluate(`document.querySelector('main').textContent.includes('Messages clear when you leave or reload this page.')`),true,'Message lifetime is explicit');
   } finally {
     await evaluate(previousDaily===null?`localStorage.removeItem(${JSON.stringify(dailyKey)});true`:`localStorage.setItem(${JSON.stringify(dailyKey)},${JSON.stringify(previousDaily)});true`);
     await evaluate(previous===null?`localStorage.removeItem(${JSON.stringify(key)});true`:`localStorage.setItem(${JSON.stringify(key)},${JSON.stringify(previous)});true`);
