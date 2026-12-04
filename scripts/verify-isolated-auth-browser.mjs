@@ -664,6 +664,7 @@ async function main(){
     assert.ok(Math.abs(guestBuy.cash-(100000-guestBuy.trades[0].total))<1e-7);
     assert.ok(Math.abs(guestBuy.trades[0].total-guestBuy.trades[0].price*0.001*1.001)<1e-7);
     await wait(()=>devtools.evaluate("document.querySelector('input[aria-label=\"Amount in BTC\"]').value===''"),'guest form cleared');
+    await wait(()=>guestClick('Continue practice'),'dismiss the local BTC buy confirmation');
     await sleep(1100);await guestClick('Sell');await guestAmount();
     await wait(()=>guestClick('Sell BTC'),'enabled guest sell with current holdings');
     await wait(()=>devtools.evaluate("JSON.parse(localStorage.getItem('tradehq_portfolio')||'{}').trades?.length===2"),'guest sell saved');
@@ -671,6 +672,9 @@ async function main(){
     assert.equal(guestSold.positions.length,0);
     assert.ok(Math.abs(guestSold.cash-(guestBuy.cash+guestSold.trades[0].total))<1e-7);
     const savedOrderState=await devtools.evaluate("localStorage.getItem('tradehq_portfolio')");
+    assert.equal(await devtools.evaluate("document.activeElement?.textContent.trim()"), "Understand my trade", "confirmed BTC sale focuses its review action");
+    assert.equal(await devtools.evaluate("[...document.querySelectorAll('a')].filter(a=>a.textContent.trim()==='Understand my trade'&&a.getClientRects().length).length"), 1, "one visible BTC review action");
+
     // Another tab's persisted order must not replace the sale named by this success card.
     await devtools.evaluate(`(()=>{
       const key='tradehq_portfolio', prior=localStorage.getItem(key), p=JSON.parse(prior), sale=p.trades[0];

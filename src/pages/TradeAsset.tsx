@@ -1,6 +1,7 @@
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { DailyFxReference } from "@/components/trading/DailyFxReference";
+import { RecordedOrderReview } from "@/components/trading/RecordedOrderReview";
 import NotFound from "./NotFound";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Navigate, useNavigate, Link } from "react-router-dom";
@@ -68,7 +69,7 @@ export default function TradeAsset() {
 
   const navigate = useNavigate();
   const [portfolio, setPortfolio] = useState(getPortfolio());
-  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string } | null>(null);
+  const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string; ownerId: string | null } | null>(null);
   useEffect(() => {
     const refresh = () => setPortfolio(getPortfolio());
     window.addEventListener("tradehq:portfolio-updated", refresh);
@@ -226,7 +227,7 @@ export default function TradeAsset() {
     if (result.success && result.portfolio) {
       if (!portfolioOwnerIs(result.ownerId ?? null)) return false;
       setPortfolio(getPortfolio());
-      setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId });
+      setPostTradeLesson({ symbol: asset.symbol, side: type, tradeId: result.tradeId, ownerId: result.ownerId ?? null });
       toast({
         title: `${type === 'buy' ? '🟢' : '🔴'} Order Executed`,
         description: result.message,
@@ -243,6 +244,12 @@ export default function TradeAsset() {
       return false;
     }
   }, [portfolio, toast]);
+
+  const btcConfirmation = selectedAsset?.id === "btc" && postTradeLesson?.tradeId
+    && portfolioOwnerIs(postTradeLesson.ownerId)
+    && portfolio.trades.some(trade => trade.id === postTradeLesson.tradeId)
+    ? <RecordedOrderReview tradeId={postTradeLesson.tradeId} side={postTradeLesson.side} onDismiss={() => setPostTradeLesson(null)} />
+    : null;
 
   const handleToggleFavorite = useCallback((assetId: string) => {
     toggleFavorite(assetId);
@@ -477,7 +484,7 @@ export default function TradeAsset() {
 
         <main className="flex-1 container mx-auto px-4 py-6 space-y-6 max-w-7xl pt-20">
           {selectedAsset && <Breadcrumb items={breadcrumbItems} />}
-          {postTradeLesson && (
+          {postTradeLesson && selectedAsset?.id !== "btc" && (
             <section aria-label="Understand your recorded simulated order" role="status" className="flex flex-col gap-3 rounded-2xl border border-primary/30 bg-primary/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
               <div className="max-w-2xl">
                 <p className="text-sm font-semibold">Your virtual {postTradeLesson.side} order for {postTradeLesson.symbol} was recorded.</p>
@@ -574,6 +581,8 @@ export default function TradeAsset() {
               availableCash={portfolio.cash}
               portfolio={portfolio}
               onTrade={handleTrade}
+              confirmation={btcConfirmation}
+              keepOpenOnConfirmation={selectedAsset?.id === "btc"}
             />
           </div>
 
@@ -632,6 +641,7 @@ export default function TradeAsset() {
                 availableCash={portfolio.cash}
                 portfolio={portfolio}
                 onTrade={handleTrade}
+                confirmation={btcConfirmation}
               />
               
               {selectedAsset && showSeoBlocks && (
