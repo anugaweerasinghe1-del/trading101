@@ -130,7 +130,7 @@ export default function BeginnerJourney() {
           <p className="mt-3 text-xs text-muted-foreground">Your place is saved in this browser. Optional sign-in syncs completed learning steps when online. Your reflection stays in this browser.</p>
         </Card>
 
-        <Card id="first-practice-lesson" ref={stepRef} tabIndex={-1} aria-label={`Step ${stage + 1} of 5: ${steps[stage].title}`} className="p-5 sm:p-8 space-y-5 scroll-mt-24 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <Card id="first-practice-lesson" ref={stepRef} tabIndex={-1} role="region" aria-label={`Step ${stage + 1} of 5: ${steps[stage].title}`} className="p-5 sm:p-8 space-y-5 scroll-mt-24 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <div className="flex items-center gap-2 text-primary text-sm font-semibold"><Compass className="h-4 w-4" /> Step {stage + 1} of 5 · {steps[stage].title}</div>
           {stage === 0 && <>
             <h2 className="text-2xl font-bold">Understand the displayed price and the fee.</h2>

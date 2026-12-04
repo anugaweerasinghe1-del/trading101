@@ -158,3 +158,5 @@ for (const invalid of ["//outside.example", "https://outside.example", "/auth", 
   assert.equal(peekPendingPath(), null);
 }
 console.log("PASS safe optional sign-in return paths without progress mutation");
+
+assert.match(start, /role="region" aria-label=\{`Step/, "The focused step must have a named accessible region");
