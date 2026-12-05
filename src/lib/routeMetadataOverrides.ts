@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/fair-value-gap": {
+    title: "What Is a Fair Value Gap? Three-Candle Example | TradeHQ",
+    description: "Identify a fair value gap with invented three-candle ranges: a $100 high and $102 low leave a $2 interval. Compare overlapping wicks and the limits of the label.",
+    h1: "What Is a Fair Value Gap? Three-Candle Example",
+    answer: "A fair value gap (FVG) labels a three-candle sequence whose first and third full price ranges do not overlap. In an invented upward example, the first candle's high is $100 and the third candle's low is $102. The marked interval is $100–$102, with a width of $102 − $100 = $2.",
+    example: "Compare the full high-to-low ranges, including wicks, rather than just the candle bodies. The middle candle can span the marked interval. This chart label does not establish that no trades occurred there, that orders remain unfilled, or that price will return.",
+  },
   "/wiki/fibonacci-retracement": {
     title: "Fibonacci Retracement Levels: Worked Example | TradeHQ",
     description: "Calculate 38.2%, 50% and 61.8% retracement levels from an invented $80–$120 move. See why a marked level does not predict a reversal.",
