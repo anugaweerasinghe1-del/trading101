@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/strategy/scalping": {
+    "title": "Scalping Strategy: Worked Example After Fees | TradeHQ",
+    "description": "Study a fictional one-BTC plan: a $90 gross gain becomes a $100.33 net loss under the worksheet’s 0.1% per-side fee model. Compare costs and manual exits.",
+    "h1": "Scalping Strategy: Worked Example After Fees",
+    "answer": "Scalping describes attempts to capture small price changes over short intervals; no fixed interval defines the concept. This educational plan compares fictional entry, exit and cost assumptions, not automated signals or a proven profitable system. In the one-BTC worksheet below, buying at $95,120 and selling at $95,210 gives a $90 gross gain before costs.",
+    "example": "Under the worksheet’s stated 0.1% fee on each transaction, the entry fee is $95.12 and the exit fee is $95.21. Total fees are $190.33, so $90 − $190.33 = −$100.33 net. The fee-only break-even exit is about $95,310.43 before additional costs. These prices and fills are assumptions; TradeHQ supports manual spot market orders and does not reproduce exchange queues or resting stop orders."
+},
   "/wiki/ichimoku-cloud": {
     "title": "Ichimoku Cloud Calculation: Worked Example | TradeHQ",
     "description": "Calculate fictional 9/26/52-period ranges: Conversion $106, Base $105, Span A $105.50 and Span B $105. See why plotting ahead does not supply future prices.",
