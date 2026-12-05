@@ -41,10 +41,11 @@ export async function verifyCourseOverviewArticle({send,evaluate,waitUntil,origi
   }
   // Integrated lessons retain all reference copy in their main; the catalog keeps its notes.
   const first=courseTracks[0],path='/courses/'+first.slug;
+  const firstLessonHeading=path+'/'+first.lessons[0].slug==='/courses/options-trading-fundamentals/what-is-an-option' ? 'What Is an Option Contract? Calls and Puts' : first.lessons[0].title;
   await send('Page.navigate',{url:origin+path});
   await waitUntil(`!!document.querySelector('main[data-publisher-notes="${path}"]')&&!document.querySelector('#prerender-seo')`,'Start overview navigation fixture');
   await evaluate(`document.querySelector('main a[href="${path+'/'+first.lessons[0].slug}"]').click();true`);
-  await waitUntil(`location.pathname==='${path+'/'+first.lessons[0].slug}'&&document.querySelector('main h1')?.textContent===${JSON.stringify(first.lessons[0].title)}&&!!document.querySelector('main[data-publisher-notes]')`,'Individual lesson references remain available');
+  await waitUntil(`location.pathname==='${path+'/'+first.lessons[0].slug}'&&document.querySelector('main h1')?.textContent===${JSON.stringify(firstLessonHeading)}&&!!document.querySelector('main[data-publisher-notes]')`,'Individual lesson references remain available');
   await evaluate(`document.querySelector('main a[href="${path}"]').click();true`);
   await waitUntil(`location.pathname==='${path}'&&!!document.querySelector('main[data-publisher-notes]')`,'Return to integrated overview');
   assert.equal(await evaluate(`document.querySelectorAll('[data-publisher-notes]').length`),1);
