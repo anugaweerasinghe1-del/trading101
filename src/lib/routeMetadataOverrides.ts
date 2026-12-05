@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/short-squeeze": {
+    title: "What Is a Short Squeeze? Worked Example | TradeHQ",
+    description: "See how buying to close short positions can add demand. Calculate an invented $80 loss and learn why short interest and days to cover cannot time a squeeze.",
+    h1: "What Is a Short Squeeze? Worked Example",
+    answer: "A short squeeze can develop when rising prices or borrowing pressure lead short sellers to buy shares to close positions, adding demand that can intensify the rise. In an invented example, 10 borrowed shares sold at $20 and bought back at $28 lose 10 × ($28 − $20) = $80 before costs.",
+    example: "That arithmetic illustrates a short sale, not proof that a squeeze occurred. Short interest is a periodic snapshot of outstanding short positions; days to cover compares it with average daily share volume. Neither sets a universal trigger or a deadline for a squeeze.",
+  },
   "/wiki/day-trading": {
     title: "What Is Day Trading? Costs and a Worked Example | TradeHQ",
     description: "Learn what day trading means and calculate a fictional $10 gross gain that becomes a $2 net loss after costs. See why an intended same-day exit can fail.",
