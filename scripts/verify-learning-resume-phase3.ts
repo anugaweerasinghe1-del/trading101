@@ -110,3 +110,7 @@ assert.match(lesson, /currentQuizAnswers\(quizForDraft.current, readLessonDraft/
 assert.doesNotMatch(lesson, /\[track.slug, lesson.slug, lesson.quiz\]/, "a bootstrap/query reference refresh must not reset submitted feedback");
 assert.match(quickRead, /pt-24 pb-28 md:pb-12/);
 console.log("PASS active published quiz feedback survives document identity refresh; mobile quiz clears navigation");
+
+assert.match(guide, /const target = storageStatus === "write-failed" \? storageFeedbackRef.current/);
+assert.match(guide, /nextModuleButton.current \?\? storageFeedbackRef.current/);
+console.log("PASS explicit guide completion keeps focus on the next control or visible save failure");

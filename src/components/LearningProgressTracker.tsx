@@ -51,12 +51,21 @@ export function LearningProgressTracker() {
   const [storageFeedback, setStorageFeedback] = useState("");
   const storageFeedbackRef = useRef<HTMLParagraphElement>(null);
   const retryFocus = useRef(false);
+  const completionFocus = useRef(false);
+  const nextModuleButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    if (completionFocus.current) {
+      const target = storageStatus === "write-failed" ? storageFeedbackRef.current
+        : nextModuleButton.current ?? storageFeedbackRef.current;
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+      completionFocus.current = false;
+    }
     if (retryFocus.current) {
       storageFeedbackRef.current?.focus({ preventScroll: true });
       retryFocus.current = false;
     }
-  }, [storageStatus, storageFeedback]);
+  }, [modules, storageStatus, storageFeedback]);
 
   const retryProgress = () => {
     if (storageStatus === "read-failed") {
@@ -95,6 +104,7 @@ export function LearningProgressTracker() {
       if (modules[index - 1]?.id === id && row.locked) return { ...row, locked: false };
       return row;
     });
+    completionFocus.current = true;
     setModules(updated);
     const saved = saveLearningPathProgress(updated);
     setStorageStatus(saved ? "ready" : "write-failed");
@@ -141,7 +151,7 @@ export function LearningProgressTracker() {
       </div>
 
       <div className="mb-4 text-sm text-muted-foreground">
-        <p ref={storageFeedbackRef} tabIndex={-1} role="status">
+        <p id="learning-path-storage-status" ref={storageFeedbackRef} tabIndex={-1} role="status">
           {storageStatus === "read-failed"
             ? "Saved progress could not be read in this browser. You can still read the guide. Your stored progress has not been changed."
             : storageStatus === "write-failed"
@@ -224,6 +234,8 @@ export function LearningProgressTracker() {
                 <Button
                   size="sm"
                   variant="outline"
+                  ref={nextModuleButton}
+                  aria-describedby={storageStatus === "read-failed" ? "learning-path-storage-status" : undefined}
                   onClick={() => handleComplete(module.id)}
                   disabled={storageStatus === "read-failed"}
                 >
