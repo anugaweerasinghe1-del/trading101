@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/elliott-wave-theory": {
+    "title": "Elliott Wave Theory: Five Waves and a Worked Example | TradeHQ",
+    "description": "Read a fictional five-wave advance and A–B–C correction. Check wave lengths and a failed count without treating labels as a forecast or measured success rate.",
+    "h1": "Elliott Wave Theory: Five Waves and a Worked Example",
+    "answer": "Elliott wave theory is a chart-reading framework that labels selected price movements as motive and corrective waves. Its introductory outline combines a five-wave move in the larger trend with a correction often drawn as A–B–C. Within a rising five-wave outline, moves 1, 3 and 5 rise while 2 and 4 pull back. Counts depend on chosen turning points and scale; not every correction has only three simple moves.",
+    "example": "Fictional outline: $100 → $110 → $104 → $120 → $114 → $126. Label the five moves 1–5; upward legs 1, 3 and 5 span $10, $16 and $12. An invented continuation $118 → $123 → $112 can be labelled A–B–C for this exercise. Those labels describe supplied points, not a prediction that another rally will follow."
+  },
   "/wiki/vwap": {
     "title": "VWAP Formula: Volume-Weighted Average Price Example | TradeHQ",
     "description": "Calculate VWAP from fictional trades: 10 units at $100 and 30 at $104 give $103. See how another trade and a different starting point change the average.",
