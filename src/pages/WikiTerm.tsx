@@ -14,6 +14,7 @@ import { motion } from "framer-motion";
 import NotFound from "./NotFound";
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import { DrawdownCalculator } from "@/components/DrawdownCalculator";
+import { DcaWorkedExample } from "@/components/DcaWorkedExample";
 
 const DOMAIN = "https://www.thetradehq.com";
 
@@ -202,6 +203,7 @@ const WikiTerm = () => {
               <a className="text-primary underline" href={reference.href}>{reference.label}</a>
             </li>)}</ul>
           </section>}
+          {term.slug === "dollar-cost-averaging" && <DcaWorkedExample />}
           {term.slug === "drawdown" && <DrawdownCalculator />}
           {/* Simulator CTA */}
           <Card className="mt-6 p-6 bg-card border-border rounded-2xl">
