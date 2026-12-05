@@ -199,13 +199,13 @@ export function MegaFooter() {
                 +94 71 489 7346
               </a>
             </div>
-            <div aria-label="Founder Instagram" className="mt-5 border-t border-border/50 pt-4">
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Founder · personal Instagram</p>
-              <a href="https://www.instagram.com/anw_008/" target="_blank" rel="noopener noreferrer"
-                aria-label="Founder's personal Instagram, @anw_008"
+            <div aria-label="TradeHQ Instagram" className="mt-5 border-t border-border/50 pt-4">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">TradeHQ Instagram</p>
+              <a href="https://www.instagram.com/thetradehq.1/" target="_blank" rel="noopener noreferrer"
+                aria-label="TradeHQ Instagram, @thetradehq.1"
                 className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-foreground/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Instagram className="h-4 w-4" aria-hidden="true" />
-                @anw_008
+                @thetradehq.1
               </a>
             </div>
           </div>

@@ -33,16 +33,16 @@ assert.match(footer, /mailto:anugaweerasinghe1@gmail\.com/);
 assert.match(footer, /<NewsletterSignup\s*\/>/);
 assert.match(footer, /to="\/privacy"/);
 assert.match(footer, /to="\/terms"/);
-const personalInstagram = "https://www.instagram.com/anw_008/";
+const tradehqInstagram = "https://www.instagram.com/thetradehq.1/";
 for (const [label, page] of [["footer", footer], ["homepage", home]]) {
-  assert.ok(page.includes(`href="${personalInstagram}"`), `${label} personal Instagram link is missing`);
-  assert.ok(page.includes("@anw_008"), `${label} must identify the personal handle`);
-  assert.equal((page.match(/href="https:\/\/www\.instagram\.com\/anw_008\/"/g) || []).length, 1, `${label} should link the personal account only once`);
-  assert.doesNotMatch(page, /thetradehq_1|instagram\.com\/(?!anw_008\/)|bsky\.app\/profile/i,
-    `${label} must not promote the retired TradeHQ social or any other social account`);
+  assert.ok(page.includes(`href="${tradehqInstagram}"`), `${label} TradeHQ Instagram link is missing`);
+  assert.ok(page.includes("@thetradehq.1"), `${label} must identify the owner-supplied handle`);
+  assert.equal((page.match(/href="https:\/\/www\.instagram\.com\/thetradehq\.1\/"/g) || []).length, 1, `${label} should link the account only once`);
+  assert.doesNotMatch(page, /anw_0081?|thetradehq_1|instagram\.com\/(?!thetradehq\.1\/)|bsky\.app\/profile/i,
+    `${label} must not promote retired handles or any other social account`);
 }
-assert.match(footer, /Founder · personal Instagram/);
-assert.match(home, /Connect with the founder/);
+assert.match(footer, /TradeHQ Instagram/);
+assert.match(home, /TradeHQ Instagram/);
 assert.match(footer, /tel:\+94714897346/);
 assert.match(home, /aria-labelledby="follow-tradehq-heading"/);
 assert.equal((home.match(/id="follow-tradehq-heading"/g) || []).length, 1, "Only one homepage follow section");

@@ -206,18 +206,18 @@ const Index = () => {
         <HowItWorks />
         <PremiumFeatures />
 
-        {/* Only the founder's personal Instagram is linked publicly. */}
+        {/* TradeHQ's Instagram destination supplied by the owner. */}
         <section aria-labelledby="follow-tradehq-heading" className="container mx-auto max-w-7xl px-6 py-6 md:py-8">
           <div className="flex flex-col gap-5 rounded-2xl border border-border/60 bg-card/40 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-8">
             <div className="max-w-lg">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">Behind the project</p>
-              <h2 id="follow-tradehq-heading" className="mt-2 text-lg font-semibold text-foreground">Connect with the founder</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Follow the founder on his personal Instagram account.</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">Connect with TradeHQ</p>
+              <h2 id="follow-tradehq-heading" className="mt-2 text-lg font-semibold text-foreground">TradeHQ Instagram</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Follow TradeHQ on Instagram.</p>
             </div>
-            <a href="https://www.instagram.com/anw_008/" target="_blank" rel="noopener noreferrer" aria-label="Follow @anw_008 on the founder's personal Instagram"
+            <a href="https://www.instagram.com/thetradehq.1/" target="_blank" rel="noopener noreferrer" aria-label="Follow TradeHQ on Instagram, @thetradehq.1"
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 self-start rounded-xl border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto">
               <Instagram className="h-4 w-4" aria-hidden="true" />
-              Follow @anw_008
+              Follow @thetradehq.1
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>
