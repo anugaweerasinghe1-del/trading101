@@ -4,6 +4,14 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/dollar-cost-averaging": {
+    title: "Dollar-Cost Averaging: Chart and Worked Example | TradeHQ",
+    description: "See a fictional DCA chart for two $100 purchases at $10 and $5. Calculate 30 units, about $6.67 average cost and a $50 loss before fees.",
+    h1: "Dollar-Cost Averaging: Chart and Worked Example",
+    links: [{ href: "#dca-example", label: "Jump to the fictional chart and table" }],
+    answer: "Dollar-cost averaging means investing equal amounts at regular intervals regardless of price. In this fictional fee-free example, $100 at $10 buys 10 units and $100 at $5 buys 20. The 30 units cost $200 in total: $200 ÷ 30 ≈ $6.67 per unit.",
+    example: "At the second price of $5, the 30 units are worth $150, a $50 loss against $200 contributed. The chart and table below compare unit price with cumulative average unit cost. A lower average cost does not mean a gain or guarantee a future profit.",
+  },
   "/wiki/fomo": {
     title: "FOMO in Trading: Meaning and Worked Example | TradeHQ",
     description: "Learn what FOMO means in trading. Use a fictional message and a $20–$25–$20 price path to separate observed prices from claims about profits and future gains.",

@@ -1,5 +1,6 @@
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import React from "react";
+import { DcaWorkedExample } from "./DcaWorkedExample";
 export interface PublisherPage {
   path: string;
   author?: string;
@@ -23,6 +24,7 @@ export function PublisherNotes({ page, showSummary = !getRouteMetadataOverride(p
           <h3 style={{ fontSize: "1.2rem", margin: "28px 0 12px", color: "hsl(var(--foreground, 220 10% 96%))" }}>{section.h}</h3>
           {section.p?.filter(Boolean).map((p, j) => <p key={j}>{p}</p>)}
           {!!section.list?.length && <ul style={{ paddingLeft: 24 }}>{section.list.map((item, j) => <li key={j}>{item}</li>)}</ul>}
+          {page.path === "/wiki/dollar-cost-averaging" && section.h === "Worked exercise and its limits" && <DcaWorkedExample />}
         </section>
       ))}
       {!!page.links.length && <nav aria-label="Learning notes references">
