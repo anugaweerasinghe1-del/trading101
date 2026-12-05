@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/market-maker": {
+    "title": "What Is a Market Maker? Bid and Ask Example | TradeHQ",
+    "description": "Read fictional $10 bid and $10.02 ask quotes. Compare a conditional $2 gross spread on 100 shares with a separate $20 unrealized inventory loss before costs.",
+    "h1": "What Is a Market Maker? Bid and Ask Example",
+    "answer": "A market maker quotes a bid price at which it is prepared to buy and an ask at which it is prepared to sell, under the relevant market’s rules. In this fictional dealer quote, bid = $10 and ask = $10.02, so the quoted spread is $0.02 per share. A quote alone is not an executed trade or guaranteed profit.",
+    "example": "If both fictional 100-share fills occur at those prices, cash paid is $1,000 and cash received is $1,002: a $2 gross difference before costs. In a separate case with only the purchase completed, a supplied $9.80 mark values the 100-share inventory at $980, a $20 unrealized loss. The two cases are alternatives, not a forecast or a promise of liquidity."
+  },
   "/wiki/elliott-wave-theory": {
     "title": "Elliott Wave Theory: Five Waves and a Worked Example | TradeHQ",
     "description": "Read a fictional five-wave advance and A–B–C correction. Check wave lengths and a failed count without treating labels as a forecast or measured success rate.",
