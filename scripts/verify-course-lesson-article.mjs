@@ -10,11 +10,12 @@ export async function verifyCourseLessonArticle({send,evaluate,waitUntil,origin,
   let count=0;
   for(const track of courseTracks)for(const lesson of track.lessons)for(const [width,height] of [[360,800],[390,844],[768,1024],[1280,800],[1920,1080]]) {
     const path='/courses/'+track.slug+'/'+lesson.slug,page=JSON.parse(readFileSync(join(dist,'publisher-notes',path,'index.json'),'utf8'));
+    const lessonHeading=path==='/courses/options-trading-fundamentals/what-is-an-option' ? 'What Is an Option Contract? Calls and Puts' : lesson.title;
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
     await send('Page.navigate',{url:'about:blank'});
     await waitUntil(`location.href==='about:blank'&&document.readyState==='complete'`,'Fresh lesson document');
     await send('Page.navigate',{url:origin+path});
-    await waitUntil(`document.querySelector('main h1')?.textContent===${JSON.stringify(lesson.title)}&&!document.querySelector('#prerender-seo')`,'Lesson hydrates');
+    await waitUntil(`document.querySelector('main h1')?.textContent===${JSON.stringify(lessonHeading)}&&!document.querySelector('#prerender-seo')`,'Lesson hydrates');
     await delay(100);
     const row=await evaluate(`(()=>{const main=document.querySelector('main');return {path:location.pathname,text:main.textContent.replace(/\\s+/g,' ').trim().toLowerCase(),mainPath:main.getAttribute('data-publisher-notes'),articles:[...document.querySelectorAll('[data-publisher-notes]')].map(e=>e.tagName),links:[...main.querySelectorAll('a')].map(a=>a.href),quizButtons:main.querySelectorAll('[data-lesson-quiz] button').length,submitDisabled:[...main.querySelectorAll('button')].find(b=>b.textContent.trim()==='Submit & complete lesson')?.disabled,overflow:document.documentElement.scrollWidth>innerWidth+1};})()`);
     assert.deepEqual(row.articles,['MAIN'],'One complete lesson before footer '+path+' at '+width);

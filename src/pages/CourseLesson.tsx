@@ -1,3 +1,4 @@
+import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import NotFound from "./NotFound";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { Link, useParams, Navigate } from "react-router-dom";
@@ -88,8 +89,11 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
   const mentorPath = `/ai-mentor?track=${encodeURIComponent(track.slug)}&lesson=${encodeURIComponent(lesson.slug)}`;
   const integratedLesson = hasIntegratedCourseLesson(path);
   const url = `${DOMAIN}${path}`;
-  const title = `${lesson.title} — ${track.title} | TradeHQ`;
-  const description = lesson.summary;
+  const metadata = getRouteMetadataOverride(path);
+  const title = metadata?.title ?? `${lesson.title} — ${track.title} | TradeHQ`;
+  const description = metadata?.description ?? lesson.summary;
+  const lessonHeading = metadata?.h1 ?? lesson.title;
+  const lessonIntroduction = metadata?.answer ?? lesson.summary;
 
   const prev = index > 0 ? track.lessons[index - 1] : null;
   const next = index < track.lessons.length - 1 ? track.lessons[index + 1] : null;
@@ -97,8 +101,8 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
   const articleSchema = {
     "@context": "https://schema.org",
     "@type": "LearningResource",
-    name: lesson.title,
-    description: lesson.summary,
+    name: lessonHeading,
+    description,
     learningResourceType: "Lesson",
     educationalLevel: track.level,
     inLanguage: "en",
@@ -213,8 +217,8 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
             <span>{lesson.readingMinutes} min read</span>
           </div>
 
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">{lesson.title}</h1>
-          <p className="text-base text-muted-foreground mb-4">{lesson.summary}</p>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">{lessonHeading}</h1>
+          <p className="text-base text-muted-foreground mb-4">{lessonIntroduction}</p>
           {resumePct >= 10 && resumePct < 98 && getTrackProgress(track.slug).lessons[lesson.slug]?.status !== "completed" && (
             <button type="button" className="mb-5 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm text-primary underline underline-offset-4"
               onClick={() => window.scrollTo({ top: Math.round((document.documentElement.scrollHeight - window.innerHeight) * resumePct / 100), behavior: "smooth" })}>
