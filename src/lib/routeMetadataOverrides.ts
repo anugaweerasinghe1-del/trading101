@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/pump-and-dump": {
+    "title": "Pump and Dump Meaning: Fictional Stock Example | TradeHQ",
+    "description": "Understand pump-and-dump stock promotion with a fictional $2 purchase and $0.50 mark. Calculate a 75% loss and separate price movement from evidence of fraud.",
+    "h1": "Pump and Dump Meaning: Fictional Stock Example",
+    "answer": "A pump-and-dump scheme uses false or misleading promotion to inflate a price while promoters seek to sell holdings they own. The SEC explanation focuses on stocks. In the fictional case below, misleading promotion and the promoter’s sale are supplied story assumptions; a rising and falling price alone would not establish them.",
+    "example": "Fictional stock marks: $1 → $2 → $0.50. A buyer who pays $2 for each of 100 shares spends $200. At the supplied $0.50 mark, those shares are worth $50: $50 − $200 = −$150, a 75% unrealized loss before costs. These are invented teaching inputs, not a real stock, a forecast, evidence against anyone or a guaranteed available exit price."
+},
   "/wiki/leverage-trading": {
     "title": "How Leverage Trading Works: 10× Loss Example | TradeHQ",
     "description": "A fictional $1,000 equity account with $10,000 linear exposure loses $200 on a 2% price fall. Compare that 20% equity loss with an unleveraged case.",
