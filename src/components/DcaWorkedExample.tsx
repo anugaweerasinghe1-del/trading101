@@ -63,11 +63,11 @@ export function DcaWorkedExample() {
       </div>
       <table aria-describedby="dca-rounding-note" style={{ width: "100%", tableLayout: "fixed", borderCollapse: "collapse", fontSize: 14 }}>
         <caption style={{ textAlign: "left", fontWeight: 600, marginBottom: 8 }}>After each fictional purchase, before fees</caption>
-        <colgroup><col style={{ width: "52%" }} /><col style={{ width: "24%" }} /><col style={{ width: "24%" }} /></colgroup>
+        <colgroup><col style={{ width: "48%" }} /><col style={{ width: "26%" }} /><col style={{ width: "26%" }} /></colgroup>
         <thead><tr>{["Metric", "Buy 1", "Buy 2"].map(label => <th key={label} scope="col" style={{ textAlign: "left", padding: "8px 4px", borderBottom: "1px solid #64748b", overflowWrap: "anywhere" }}>{label}</th>)}</tr></thead>
         <tbody>{rows.map(([label, ...values]) => <tr key={label}>
           <th scope="row" style={{ textAlign: "left", fontWeight: 500, padding: "8px 4px", borderBottom: "1px solid #64748b", overflowWrap: "anywhere" }}>{label}</th>
-          {values.map((value, i) => <td key={i} style={{ padding: "8px 4px", borderBottom: "1px solid #64748b", overflowWrap: "anywhere" }}>{value}</td>)}
+          {values.map((value, i) => <td key={i} style={{ padding: "8px 4px", borderBottom: "1px solid #64748b", whiteSpace: "nowrap", fontSize: 13 }}>{value}</td>)}
         </tr>)}</tbody>
       </table>
       <p id="dca-rounding-note" style={{ fontSize: 14 }}>Average cost is rounded to two decimal places: $200 ÷ 30 ≈ $6.67. At the supplied final $5 price, 30 units are worth $150: a $50 loss against $200 contributed. A lower average cost is not a gain.</p>
