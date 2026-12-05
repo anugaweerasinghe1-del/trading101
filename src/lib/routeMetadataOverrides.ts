@@ -4,6 +4,12 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/courses/options-trading-fundamentals/what-is-an-option": {
+    "title": "What Is an Option Contract? Calls and Puts | TradeHQ",
+    "description": "Learn call and put contract rights. A fictional $3 premium costs $300 for one standard 100-share U.S. equity option, before fees; compare expiration payoffs.",
+    "h1": "What Is an Option Contract? Calls and Puts",
+    "answer": "A call gives its buyer a right to buy; a put gives a right to sell at the strike under the contract terms. For one standard unadjusted 100-share U.S. equity option, a fictional $3 per-share premium costs $300 before fees. Contract size, exercise style and settlement terms can differ; the writer takes the corresponding obligation."
+},
   "/wiki/dark-pool": {
     "title": "Dark Pool Meaning: Quotes and Trade Reporting | TradeHQ",
     "description": "See how a fictional $20 bid and $20.04 ask give a $20.02 midpoint. Separate undisplayed orders from reported U.S. stock trades and avoid inferring intent.",
