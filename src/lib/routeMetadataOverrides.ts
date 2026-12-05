@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/candlestick-patterns": {
+    title: "Candlestick Patterns: Body and Wick Examples | TradeHQ",
+    description: "Read candlestick bodies and wicks with an invented OHLC example. Calculate their sizes, compare two candle bodies and separate a shape from a forecast.",
+    h1: "Candlestick Patterns: Body and Wick Examples",
+    answer: "Candlestick patterns describe shapes formed from opening, high, low and closing prices over a stated interval. For an invented candle with open $100, high $106, low $98 and close $104, the body runs from $100 to $104. Its size is $104 − $100 = $4.",
+    example: "The upper wick is $106 − $104 = $2; the lower wick is $100 − $98 = $2. The full high-to-low range is $8. A close above the open describes this candle, not the next price move. Chart colours vary, so read the prices and legend.",
+  },
   "/wiki/fair-value-gap": {
     title: "What Is a Fair Value Gap? Three-Candle Example | TradeHQ",
     description: "Identify a fair value gap with invented three-candle ranges: a $100 high and $102 low leave a $2 interval. Compare overlapping wicks and the limits of the label.",
