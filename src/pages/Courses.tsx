@@ -2,6 +2,7 @@ import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import { CourseBrand } from "@/components/brand/CourseBrand";
 import { Link } from "react-router-dom";
+import { useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
 import { MegaFooter } from "@/components/MegaFooter";
@@ -103,7 +104,12 @@ const FAQ = [
 ];
 
 export default function Courses() {
-  const { tracks: courseTracks } = useCourseCatalog();
+  const { tracks: courseTracks, isError: catalogError, isFetching: catalogFetching, refetch: retryCatalog } = useCourseCatalog();
+  const courseHeading = useRef<HTMLHeadingElement>(null);
+  const handleCatalogRetry = async () => {
+    const result = await retryCatalog();
+    if (!result.isError) courseHeading.current?.focus({ preventScroll: true });
+  };
   const lessonCount = courseTracks.reduce((total, track) => total + track.lessons.length, 0);
   const progress = useCourseProgress();
   const resume = chooseCourseContinuation(courseTracks, progress, readJourney());
@@ -260,13 +266,21 @@ export default function Courses() {
           {/* Tracks */}
           <section id="tracks" className="mb-16">
             <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-              <h2 className="text-2xl md:text-3xl font-bold flex items-center gap-3">
+              <h2 ref={courseHeading} tabIndex={-1} className="text-2xl md:text-3xl font-bold flex items-center gap-3">
                 <BookOpen className="w-6 h-6 text-emerald-400" /> Course tracks
               </h2>
               <span className="text-xs text-muted-foreground">
                 {lessonCount} lessons · Free access
               </span>
             </div>
+
+            {catalogError && <div role="status" className="mb-6 rounded-xl border border-border bg-card/70 p-4 text-sm">
+              <p>The full course list could not be loaded. You can use the courses shown below or retry.</p>
+              <button type="button" disabled={catalogFetching} onClick={() => void handleCatalogRetry()}
+                className="mt-2 min-h-11 font-medium text-primary underline underline-offset-4 disabled:opacity-60">
+                {catalogFetching ? "Loading courses…" : "Retry loading courses"}
+              </button>
+            </div>}
 
             <div className="grid md:grid-cols-2 gap-6">
               {courseTracks.map((track) => {

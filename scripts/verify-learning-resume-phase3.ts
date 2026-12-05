@@ -60,3 +60,9 @@ assert.match(lesson, /currentQuizAnswers\(lesson.quiz, readLessonDraft/);
 assert.match(lesson, /if \(!isQuizAnswered\(lesson.quiz, answers\) \|\| progressSaved\) return/);
 assert.match(lesson, /disabled=\{!isQuizAnswered\(lesson.quiz, answers\)\}/);
 console.log("PASS current quiz draft recovery: removed questions, removed options, complete visible answers and preserved history");
+
+const catalog = readFileSync("src/pages/Courses.tsx", "utf8");
+assert.match(catalog, /catalogError && <div role="status"/);
+assert.match(catalog, /onClick=\{\(\) => void handleCatalogRetry\(\)\}/);
+assert.match(catalog, /Retry loading courses/);
+console.log("PASS partial course catalog explicitly reports failure and offers a retry");
