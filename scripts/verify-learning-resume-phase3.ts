@@ -36,3 +36,27 @@ assert.match(lesson,/saveLessonDraft\(track.slug, lesson.slug, updated\)/);
 assert.match(lesson,/saveLessonPosition\(track.slug, lesson.slug/);
 assert.match(lesson,/Resume reading near/);
 console.log("PASS legacy migration, partial quizzes, reading position, completion safety and resumable browser learning");
+
+// A published lesson can lose a question or option while a browser retains a draft.
+// Rendering must not count invisible answers or leave a fully answered quiz blocked.
+const { currentQuizAnswers, isQuizAnswered } = await import("../src/lib/courseQuizDraft.ts");
+const quiz = [
+  { question: "First", options: ["A", "B"], correctAnswer: 0, explanation: "First explanation" },
+  { question: "Second", options: ["A", "B", "C"], correctAnswer: 1, explanation: "Second explanation" },
+];
+const staleDraft = { 0: 1, 1: 2, 2: 0 };
+assert.deepEqual(currentQuizAnswers(quiz, staleDraft), { 0: 1, 1: 2 });
+assert.deepEqual(staleDraft, { 0: 1, 1: 2, 2: 0 }, "restoring a draft must not mutate stored history");
+assert.ok(isQuizAnswered(quiz, currentQuizAnswers(quiz, staleDraft)));
+for (const invalid of [-1, 2, 1.5, NaN, Infinity]) {
+  const filtered = currentQuizAnswers(quiz, { 0: invalid, 1: 1 });
+  assert.deepEqual(filtered, { 1: 1 });
+  assert.equal(isQuizAnswered(quiz, filtered), false);
+  assert.equal(isQuizAnswered(quiz, { 0: invalid, 1: 1 }), false);
+}
+assert.equal(isQuizAnswered(quiz, { 0: 0, 2: 1 }), false);
+assert.equal(isQuizAnswered([], {}), false);
+assert.match(lesson, /currentQuizAnswers\(lesson.quiz, readLessonDraft/);
+assert.match(lesson, /if \(!isQuizAnswered\(lesson.quiz, answers\) \|\| progressSaved\) return/);
+assert.match(lesson, /disabled=\{!isQuizAnswered\(lesson.quiz, answers\)\}/);
+console.log("PASS current quiz draft recovery: removed questions, removed options, complete visible answers and preserved history");
