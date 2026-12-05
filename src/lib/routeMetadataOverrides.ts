@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/ichimoku-cloud": {
+    "title": "Ichimoku Cloud Calculation: Worked Example | TradeHQ",
+    "description": "Calculate fictional 9/26/52-period ranges: Conversion $106, Base $105, Span A $105.50 and Span B $105. See why plotting ahead does not supply future prices.",
+    "h1": "Ichimoku Cloud Calculation: Worked Example",
+    "answer": "Ichimoku combines historical-price components with different lookbacks and plotting offsets. Under the common 9/26/52-period convention, Conversion = (9-period high + low) ÷ 2 and Base = (26-period high + low) ÷ 2. Supplied fictional ranges of $102–$110 and $90–$120 give a $106 Conversion Line and a $105 Base Line. These are range midpoints, not averages of closing prices.",
+    "example": "Leading Span A = ($106 + $105) ÷ 2 = $105.50. With a supplied 52-period range of $80–$130, Leading Span B = ($130 + $80) ÷ 2 = $105. The convention plots both spans 26 periods ahead and the current close 26 periods back. These offsets move historical inputs on the chart; they do not supply future prices or establish signal performance."
+},
   "/wiki/flash-crash": {
     "title": "Flash Crash Meaning: Drop and Rebound Example | TradeHQ",
     "description": "Use a fictional $100 → $80 → $95 path: a 20% drop, 18.75% rebound and a 5% remaining decline. Separate a plotted recovery from actual order fills.",
