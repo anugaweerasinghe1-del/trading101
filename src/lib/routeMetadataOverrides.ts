@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/day-trading": {
+    title: "What Is Day Trading? Costs and a Worked Example | TradeHQ",
+    description: "Learn what day trading means and calculate a fictional $10 gross gain that becomes a $2 net loss after costs. See why an intended same-day exit can fail.",
+    h1: "What Is Day Trading? Costs and a Worked Example",
+    answer: "Day trading means opening and closing a position within the same trading day. In a fictional example, buying 100 shares at $20 and selling them that day at $20.10 produces a $10 gross gain: 100 × ($20.10 − $20). With $12 of modeled round-trip costs, the net result is a $2 loss.",
+    example: "Under those fixed assumptions, covering $12 of costs requires a $0.12 gain per share: a $20.12 sale price breaks even before taxes. Actual costs and fills vary. A plan to close by day-end does not guarantee an exit during a halt, outage or liquidity shortage.",
+  },
   "/wiki/candlestick-patterns": {
     title: "Candlestick Patterns: Body and Wick Examples | TradeHQ",
     description: "Read candlestick bodies and wicks with an invented OHLC example. Calculate their sizes, compare two candle bodies and separate a shape from a forecast.",
