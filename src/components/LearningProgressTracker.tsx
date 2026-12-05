@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { readLearningPathProgress, saveLearningPathProgress, type LearningPathProgress } from "@/lib/learningPathProgress";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
@@ -26,14 +27,6 @@ interface LearningModule {
   locked: boolean;
 }
 
-type PersistedLearningModuleState = {
-  id: string;
-  completed: boolean;
-  locked: boolean;
-};
-
-const STORAGE_KEY = "tradinghq_learning_progress_v2";
-
 const defaultModules: LearningModule[] = [
   { id: "basics", title: "Trading Basics", description: "Learn what trading is", icon: <BookOpen className="w-5 h-5" />, xp: 100, completed: false, locked: false },
   { id: "markets", title: "Market Types", description: "Stocks, Forex & Crypto", icon: <Target className="w-5 h-5" />, xp: 150, completed: false, locked: true },
@@ -43,49 +36,42 @@ const defaultModules: LearningModule[] = [
   { id: "practice", title: "Simulator Practice", description: "Trade with $100K demo", icon: <Trophy className="w-5 h-5" />, xp: 500, completed: false, locked: true },
 ];
 
-function safeParseState(raw: string | null): PersistedLearningModuleState[] | null {
-  if (!raw) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return null;
-
-    return parsed
-      .filter((x) => x && typeof x === "object" && typeof x.id === "string")
-      .map((x) => ({
-        id: String(x.id),
-        completed: Boolean(x.completed),
-        locked: Boolean(x.locked),
-      }));
-  } catch {
-    return null;
-  }
+function mergeLearningModules(saved: LearningPathProgress[] | null): LearningModule[] {
+  return defaultModules.map(module => {
+    const previous = saved?.find(row => row.id === module.id);
+    return previous ? { ...module, completed: previous.completed, locked: previous.locked } : module;
+  });
 }
 
 export function LearningProgressTracker() {
   const { toast } = useToast();
-  
-  const [modules, setModules] = useState<LearningModule[]>(() => {
-    const saved = safeParseState(localStorage.getItem(STORAGE_KEY));
-    if (!saved) return defaultModules;
-    
-    // Merge saved state with default modules to restore icons
-    return defaultModules.map(mod => {
-      const savedMod = saved.find(s => s.id === mod.id);
-      return savedMod 
-        ? { ...mod, completed: savedMod.completed, locked: savedMod.locked }
-        : mod;
-    });
-  });
-
+  const [initial] = useState(readLearningPathProgress);
+  const [modules, setModules] = useState(() => mergeLearningModules(initial.available ? initial.progress : null));
+  const [storageStatus, setStorageStatus] = useState<"ready" | "read-failed" | "write-failed">(initial.available ? "ready" : "read-failed");
+  const [storageFeedback, setStorageFeedback] = useState("");
+  const storageFeedbackRef = useRef<HTMLParagraphElement>(null);
+  const retryFocus = useRef(false);
   useEffect(() => {
-    // Only persist serializable data
-    const toSave: PersistedLearningModuleState[] = modules.map(m => ({
-      id: m.id,
-      completed: m.completed,
-      locked: m.locked,
-    }));
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-  }, [modules]);
+    if (retryFocus.current) {
+      storageFeedbackRef.current?.focus({ preventScroll: true });
+      retryFocus.current = false;
+    }
+  }, [storageStatus, storageFeedback]);
+
+  const retryProgress = () => {
+    if (storageStatus === "read-failed") {
+      const result = readLearningPathProgress();
+      if (!result.available) return;
+      setModules(mergeLearningModules(result.progress));
+      setStorageStatus("ready");
+      setStorageFeedback("Saved progress loaded from this browser.");
+    } else {
+      if (!saveLearningPathProgress(modules)) return;
+      setStorageStatus("ready");
+      setStorageFeedback("Progress saved to this browser.");
+    }
+    retryFocus.current = true;
+  };
 
   const completedCount = modules.filter(m => m.completed).length;
   const totalXP = modules.filter(m => m.completed).reduce((sum, m) => sum + m.xp, 0);
@@ -102,27 +88,18 @@ export function LearningProgressTracker() {
   const levelInfo = getLevel(totalXP);
 
   const handleComplete = (id: string) => {
-    setModules(prev => {
-      const updated = prev.map((m, index) => {
-        if (m.id === id) {
-          return { ...m, completed: true };
-        }
-        // Unlock next module
-        if (prev[index - 1]?.id === id && m.locked) {
-          return { ...m, locked: false };
-        }
-        return m;
-      });
-      return updated;
+    const module = modules.find(row => row.id === id);
+    if (!module || module.completed || module.locked || storageStatus === "read-failed") return;
+    const updated = modules.map((row, index) => {
+      if (row.id === id) return { ...row, completed: true };
+      if (modules[index - 1]?.id === id && row.locked) return { ...row, locked: false };
+      return row;
     });
-
-    const module = modules.find(m => m.id === id);
-    if (module) {
-      toast({
-        title: `🎉 +${module.xp} XP Earned!`,
-        description: `Completed: ${module.title}`,
-      });
-    }
+    setModules(updated);
+    const saved = saveLearningPathProgress(updated);
+    setStorageStatus(saved ? "ready" : "write-failed");
+    setStorageFeedback(saved ? "Progress saved to this browser." : "");
+    toast({ title: `🎉 +${module.xp} XP Earned!`, description: `Completed: ${module.title}` });
   };
 
   const handleShareProgress = () => {
@@ -155,11 +132,25 @@ export function LearningProgressTracker() {
           variant="outline"
           size="sm"
           onClick={handleShareProgress}
+          disabled={storageStatus === "read-failed"}
           className="gap-2"
         >
           <Twitter className="w-4 h-4" />
           Share Progress
         </Button>
+      </div>
+
+      <div className="mb-4 text-sm text-muted-foreground">
+        <p ref={storageFeedbackRef} tabIndex={-1} role="status">
+          {storageStatus === "read-failed"
+            ? "Saved progress could not be read in this browser. You can still read the guide. Your stored progress has not been changed."
+            : storageStatus === "write-failed"
+            ? "Your progress could not be saved to this browser. You can keep reading; these changes stay on this page until you retry."
+            : storageFeedback}
+        </p>
+        {storageStatus !== "ready" && <Button type="button" variant="outline" size="sm" className="mt-2" onClick={retryProgress}>
+          {storageStatus === "read-failed" ? "Retry loading progress" : "Retry saving progress"}
+        </Button>}
       </div>
 
       {/* XP Progress */}
@@ -234,6 +225,7 @@ export function LearningProgressTracker() {
                   size="sm"
                   variant="outline"
                   onClick={() => handleComplete(module.id)}
+                  disabled={storageStatus === "read-failed"}
                 >
                   Complete
                 </Button>

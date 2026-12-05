@@ -35,6 +35,8 @@ export default function CourseLesson() {
 
 function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: Lesson; index: number }) {
 
+  // The route keys this content; a bootstrap/query refresh must not restart an attempt.
+  const quizForDraft = useRef(lesson.quiz);
   const [answers, setAnswers] = useState<Record<number, number>>(() => currentQuizAnswers(lesson.quiz, readLessonDraft(track.slug, lesson.slug).answers));
   const [resumePct] = useState(() => readLessonDraft(track.slug, lesson.slug).scrolledPct);
   const [submitted, setSubmitted] = useState(false);
@@ -66,7 +68,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
 
   useEffect(() => {
     markLessonStarted(track.slug, lesson.slug);
-    setAnswers(currentQuizAnswers(lesson.quiz, readLessonDraft(track.slug, lesson.slug).answers));
+    setAnswers(currentQuizAnswers(quizForDraft.current, readLessonDraft(track.slug, lesson.slug).answers));
     setSubmitted(false);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const storePosition = () => {
@@ -80,7 +82,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
       if (timer) clearTimeout(timer);
       storePosition();
     };
-  }, [track.slug, lesson.slug, lesson.quiz]);
+  }, [track.slug, lesson.slug]);
 
   const path = `/courses/${track.slug}/${lesson.slug}`;
   const mentorPath = `/ai-mentor?track=${encodeURIComponent(track.slug)}&lesson=${encodeURIComponent(lesson.slug)}`;
