@@ -66,3 +66,51 @@ assert.match(catalog, /catalogError && <div role="status"/);
 assert.match(catalog, /onClick=\{\(\) => void handleCatalogRetry\(\)\}/);
 assert.match(catalog, /Retry loading courses/);
 console.log("PASS partial course catalog explicitly reports failure and offers a retry");
+
+const { LEARNING_PATH_KEY, readLearningPathProgress, saveLearningPathProgress } = await import("../src/lib/learningPathProgress.ts");
+const originalStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+let failGuideRead = false, failGuideWrite = false, guideWrites = 0;
+const earlierGuide = JSON.stringify([{ id: "basics", completed: true, locked: false }, { id: "markets", completed: false, locked: false }]);
+values.set(LEARNING_PATH_KEY, earlierGuide);
+Object.defineProperty(globalThis, "localStorage", { configurable: true, value: {
+  getItem: (key: string) => { if (key === LEARNING_PATH_KEY && failGuideRead) throw Error("isolated read failure"); return values.get(key) ?? null; },
+  setItem: (key: string, value: string) => { if (key === LEARNING_PATH_KEY) { guideWrites++; if (failGuideWrite) throw Error("isolated write failure"); } values.set(key, value); },
+}});
+try {
+  assert.deepEqual(readLearningPathProgress(), { available: true, progress: JSON.parse(earlierGuide) });
+  assert.equal(guideWrites, 0, "reading must not rewrite existing module progress");
+  failGuideRead = true;
+  assert.deepEqual(readLearningPathProgress(), { available: false });
+  assert.equal(values.get(LEARNING_PATH_KEY), earlierGuide);
+  failGuideRead = false;
+  const updated = [{ id: "basics", completed: true, locked: false }, { id: "markets", completed: true, locked: false }];
+  failGuideWrite = true;
+  assert.equal(saveLearningPathProgress(updated), false);
+  assert.equal(values.get(LEARNING_PATH_KEY), earlierGuide, "a failed save must preserve the prior record");
+  failGuideWrite = false;
+  assert.equal(saveLearningPathProgress(updated), true);
+  assert.deepEqual(readLearningPathProgress(), { available: true, progress: updated });
+  values.set(LEARNING_PATH_KEY, "{unfinished");
+  assert.deepEqual(readLearningPathProgress(), { available: false });
+  assert.equal(values.get(LEARNING_PATH_KEY), "{unfinished", "unreadable content must not be cleared");
+  values.delete(LEARNING_PATH_KEY);
+  assert.deepEqual(readLearningPathProgress(), { available: true, progress: null });
+} finally { if (originalStorage) Object.defineProperty(globalThis, "localStorage", originalStorage); }
+const quickRead = readFileSync("src/pages/LessonDetail.tsx", "utf8");
+assert.match(quickRead, /ref=\{topicHeading\} tabIndex=\{-1\}/);
+assert.match(quickRead, /topicHeading.current\?\.scrollIntoView\(\{ block: "start" \}\)/);
+const guide = readFileSync("src/components/LearningProgressTracker.tsx", "utf8");
+assert.match(guide, /Retry loading progress/);
+assert.match(guide, /Retry saving progress/);
+assert.doesNotMatch(guide, /localStorage\.setItem/);
+console.log("PASS linked-guide read/write failure recovery, preserved old records, explicit saves and keyboard topic handoffs");
+
+assert.match(lesson, /const quizForDraft = useRef\(lesson.quiz\)/);
+assert.match(lesson, /currentQuizAnswers\(quizForDraft.current, readLessonDraft/);
+assert.doesNotMatch(lesson, /\[track.slug, lesson.slug, lesson.quiz\]/, "a bootstrap/query reference refresh must not reset submitted feedback");
+assert.match(quickRead, /pt-24 pb-28 md:pb-12/);
+console.log("PASS active published quiz feedback survives document identity refresh; mobile quiz clears navigation");
+
+assert.match(guide, /const target = storageStatus === "write-failed" \? storageFeedbackRef.current/);
+assert.match(guide, /nextModuleButton.current \?\? storageFeedbackRef.current/);
+console.log("PASS explicit guide completion keeps focus on the next control or visible save failure");

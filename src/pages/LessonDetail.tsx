@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Quote, TrendingUp, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { lessonData } from "@/lib/lessonData";
 import { Quiz } from "@/components/Quiz";
 import { getTrackProgress, markLessonStarted, markLessonCompleted, saveLessonPosition } from "@/lib/courseProgress";
@@ -34,6 +34,8 @@ export default function LessonDetail() {
   const [currentSubtopic, setCurrentSubtopic] = useState(0);
   const [completedSubtopics, setCompletedSubtopics] = useState<Set<number>>(new Set());
   const [showQuiz, setShowQuiz] = useState(false);
+  const topicHeading = useRef<HTMLHeadingElement>(null);
+  const pendingTopicFocus = useRef(false);
 
   const lesson = lessonData.find((l) => l.id === Number(lessonId));
   const lessonKey = quickReadKey(Number(lessonId));
@@ -52,6 +54,19 @@ export default function LessonDetail() {
     if (row?.status !== "completed") markLessonStarted(QUICK_READ_TRACK, lessonKey);
   }, [lessonId, lessonKey, lesson]);
 
+  useEffect(() => {
+    if (!pendingTopicFocus.current || showQuiz) return;
+    topicHeading.current?.focus({ preventScroll: true });
+    topicHeading.current?.scrollIntoView({ block: "start" });
+    pendingTopicFocus.current = false;
+  }, [currentSubtopic, showQuiz]);
+
+  const selectSubtopic = (index: number) => {
+    if (index === currentSubtopic) return;
+    pendingTopicFocus.current = true;
+    setCurrentSubtopic(index);
+  };
+
   if (!lesson) return <NotFound />;
 
   const progress = (completedSubtopics.size / lesson.subtopics.length) * 100;
@@ -64,7 +79,7 @@ export default function LessonDetail() {
     saveLessonPosition(QUICK_READ_TRACK, lessonKey, newCompleted.size / lesson.subtopics.length * 100);
 
     if (currentSubtopic < lesson.subtopics.length - 1) {
-      setCurrentSubtopic(currentSubtopic + 1);
+      selectSubtopic(currentSubtopic + 1);
     } else {
       setShowQuiz(true);
     }
@@ -81,7 +96,7 @@ export default function LessonDetail() {
     return (
       <div className="min-h-screen bg-background">
         <Navigation />
-        <main className="pt-24 pb-12">
+        <main className="pt-24 pb-28 md:pb-12">
           <div className="container mx-auto px-6 max-w-4xl">
             <Quiz lesson={lesson} onComplete={handleQuizComplete} onResult={handleQuizResult} />
           </div>
@@ -147,7 +162,7 @@ export default function LessonDetail() {
                 key={index}
                 variant={currentSubtopic === index ? "default" : "outline"}
                 size="lg"
-                onClick={() => setCurrentSubtopic(index)}
+                onClick={() => selectSubtopic(index)}
                 className="flex-shrink-0 font-medium px-6"
               >
                 {completedSubtopics.has(index) && (
@@ -167,7 +182,7 @@ export default function LessonDetail() {
                 <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center shadow-lg">
                   <BookOpen className="w-8 h-8 text-primary" />
                 </div>
-                <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{currentTopic.title}</h2>
+                <h2 ref={topicHeading} tabIndex={-1} className="scroll-mt-28 text-2xl sm:text-4xl md:text-5xl font-bold bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">{currentTopic.title}</h2>
               </div>
 
               <div className="space-y-10 max-w-4xl">
@@ -279,7 +294,7 @@ export default function LessonDetail() {
           <div className="flex flex-wrap items-center justify-between gap-4 mb-12">
             <Button
               variant="outline"
-              onClick={() => setCurrentSubtopic(Math.max(0, currentSubtopic - 1))}
+              onClick={() => selectSubtopic(Math.max(0, currentSubtopic - 1))}
               disabled={currentSubtopic === 0}
               size="lg"
               className="flex-1 px-4 sm:flex-none sm:px-8"
