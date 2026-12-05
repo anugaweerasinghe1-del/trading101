@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/flash-crash": {
+    "title": "Flash Crash Meaning: Drop and Rebound Example | TradeHQ",
+    "description": "Use a fictional $100 → $80 → $95 path: a 20% drop, 18.75% rebound and a 5% remaining decline. Separate a plotted recovery from actual order fills.",
+    "h1": "Flash Crash Meaning: Drop and Rebound Example",
+    "answer": "A flash crash describes a very rapid price decline, sometimes followed by a partial or full rebound. In this fictional three-minute sketch, supplied observations are $100 at minute 0, $80 at minute 1 and $95 at minute 3. The initial fall is ($100 − $80) ÷ $100 = 20%. These observations are not a complete record of trades, quotes or liquidity.",
+    "example": "The rebound from $80 to $95 is $15 ÷ $80 = 18.75%, yet $95 remains 5% below the $100 starting point. The percentages use different bases, so they do not cancel. A plotted rebound does not establish an available fill, identify the cause or guarantee that a later decline will recover. All prices and times here are invented teaching inputs."
+},
   "/wiki/risk-reward-ratio": {
     "title": "Risk-Reward Ratio: What 3R Means in Trading | TradeHQ",
     "description": "Define 1R from a fictional $100 entry and $98 planned exit. A $106 target is 3R; a supplied $97 exit is −1.5R. Planned ratios do not guarantee fills.",
