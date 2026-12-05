@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/dark-pool": {
+    "title": "Dark Pool Meaning: Quotes and Trade Reporting | TradeHQ",
+    "description": "See how a fictional $20 bid and $20.04 ask give a $20.02 midpoint. Separate undisplayed orders from reported U.S. stock trades and avoid inferring intent.",
+    "h1": "Dark Pool Meaning: Quotes and Trade Reporting",
+    "answer": "A dark pool is a venue that generally does not display its resting orders in public pre-trade quotes. Undisplayed orders and unreported trades are different concepts. For U.S. listed stocks, FINRA explains that ATS trades, including dark-pool executions, are reported through a Trade Reporting Facility and published on the consolidated tape. Other markets and instruments can follow different rules.",
+    "example": "In an original fictional U.S.-stock example, the public bid is $20 and ask $20.04: their midpoint is ($20 + $20.04) ÷ 2 = $20.02. Separately stipulate a completed 1,000-share dark-pool trade at $20.02: notional value is $20,020 before costs. Choosing that price as an input does not establish an available fill or identify either participant’s motive."
+},
   "/strategy/scalping": {
     "title": "Scalping Strategy: Worked Example After Fees | TradeHQ",
     "description": "Study a fictional one-BTC plan: a $90 gross gain becomes a $100.33 net loss under the worksheet’s 0.1% per-side fee model. Compare costs and manual exits.",
