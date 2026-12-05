@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/risk-reward-ratio": {
+    "title": "Risk-Reward Ratio: What 3R Means in Trading | TradeHQ",
+    "description": "Define 1R from a fictional $100 entry and $98 planned exit. A $106 target is 3R; a supplied $97 exit is −1.5R. Planned ratios do not guarantee fills.",
+    "h1": "Risk-Reward Ratio: What 3R Means in Trading",
+    "answer": "The risk-reward ratio compares a planned loss with a planned gain. In this fictional worksheet, entry is $100, planned loss exit is $98 and target is $106. Define 1R as the initial planned risk per unit: $100 − $98 = $2. The target gain is $6 per unit, or 3R, so risk:reward is $2:$6 = 1:3.",
+    "example": "For a separate supplied outcome, suppose the actual exit is $97 rather than the planned $98. The loss is $3 per unit: ($97 − $100) ÷ $2 = −1.5R. A planned 1R exit does not cap the realized loss. Here 3R means three times the defined initial risk, not a 3% account return or a guaranteed profit."
+},
   "/wiki/pump-and-dump": {
     "title": "Pump and Dump Meaning: Fictional Stock Example | TradeHQ",
     "description": "Understand pump-and-dump stock promotion with a fictional $2 purchase and $0.50 mark. Calculate a 75% loss and separate price movement from evidence of fraud.",
