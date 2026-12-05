@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/fibonacci-retracement": {
+    title: "Fibonacci Retracement Levels: Worked Example | TradeHQ",
+    description: "Calculate 38.2%, 50% and 61.8% retracement levels from an invented $80–$120 move. See why a marked level does not predict a reversal.",
+    h1: "Fibonacci Retracement Levels: A Worked Example",
+    answer: "Fibonacci retracement marks conventional percentages of a chosen price swing. For a rise from $80 to $120, the swing is $40: a 61.8% retracement is $120 − (0.618 × $40) = $95.28. This is a fictional arithmetic example, not market data or a reversal forecast.",
+    example: "Using the same anchors, 38.2% gives $104.72 and 50% gives $100. The 50% line is a midpoint convention, not a Fibonacci ratio. Changing the anchors changes the levels; price can cross every line.",
+  },
   "/wiki/rsi-divergence": {
     title: "RSI Divergence: Bullish and Bearish Examples | TradeHQ",
     description: "Learn to spot bullish and bearish RSI divergence with a worked example, and see why it does not reliably predict a reversal.",
