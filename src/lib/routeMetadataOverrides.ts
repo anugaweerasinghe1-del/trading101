@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/leverage-trading": {
+    "title": "How Leverage Trading Works: 10× Loss Example | TradeHQ",
+    "description": "A fictional $1,000 equity account with $10,000 linear exposure loses $200 on a 2% price fall. Compare that 20% equity loss with an unleveraged case.",
+    "h1": "How Leverage Trading Works: 10× Loss Example",
+    "answer": "Leverage compares exposure with the equity or collateral supporting it. In this fictional linear example, $10,000 of long exposure divided by $1,000 of total account equity gives 10× initial leverage. A 2% adverse price move loses $200 before costs: $200 ÷ $1,000 = 20% of initial equity, leaving $800 in the simplified model.",
+    "example": "With the same $1,000 starting equity but only $1,000 of unleveraged exposure, a 2% fall instead loses $20, or 2% of initial equity. In the 10× case, holding quantity fixed makes the marked exposure $9,800; $9,800 ÷ $800 = 12.25× remaining equity. This accounting comparison assumes no intervention and does not say a real venue would allow the position to remain open."
+},
   "/wiki/market-maker": {
     "title": "What Is a Market Maker? Bid and Ask Example | TradeHQ",
     "description": "Read fictional $10 bid and $10.02 ask quotes. Compare a conditional $2 gross spread on 100 shares with a separate $20 unrealized inventory loss before costs.",
