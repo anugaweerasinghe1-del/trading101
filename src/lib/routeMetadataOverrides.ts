@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/vwap": {
+    "title": "VWAP Formula: Volume-Weighted Average Price Example | TradeHQ",
+    "description": "Calculate VWAP from fictional trades: 10 units at $100 and 30 at $104 give $103. See how another trade and a different starting point change the average.",
+    "h1": "VWAP Formula: Volume-Weighted Average Price Example",
+    "answer": "VWAP stands for volume-weighted average price. For a stated sample, add each trade’s price × quantity, then divide by the total quantity. With fictional trades of 10 units at $100 and 30 at $104, VWAP = ($100 × 10 + $104 × 30) ÷ (10 + 30) = $4,120 ÷ 40 = $103.",
+    "example": "The unweighted average of the two prices is $102, so it answers a different question. Add a third fictional trade of 60 units at $102 in the same window: cumulative VWAP becomes ($4,120 + $6,120) ÷ 100 = $102.40. Starting a new sample at that third trade instead gives $102. A chosen window changes the calculation, not the future price."
+  },
   "/wiki/head-and-shoulders": {
     "title": "Head and Shoulders Pattern: Neckline and Example | TradeHQ",
     "description": "Identify the three peaks and neckline in a fictional head and shoulders pattern. Calculate a $37 projection and see why a neckline break can fail.",
