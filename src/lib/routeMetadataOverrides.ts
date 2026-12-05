@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/fomo": {
+    title: "FOMO in Trading: Meaning and Worked Example | TradeHQ",
+    description: "Learn what FOMO means in trading. Use a fictional message and a $20–$25–$20 price path to separate observed prices from claims about profits and future gains.",
+    h1: "FOMO in Trading: Meaning and Worked Example",
+    answer: "FOMO means fear of missing out. In trading discussions it can describe concern about missing apparent gains or pressure to copy a publicly shared trade. In this fictional example, a message claims everyone is profiting and urges a purchase before the price doubles. That claim is not verified by a supplied price rise from $20 to $25.",
+    example: "The rise from $20 to $25 is 25%. An assumed purchase at $25 and sale at $20 instead loses 20% before costs. These invented observations do not establish other people's returns, anyone's emotional state or the next price move.",
+  },
   "/wiki/short-squeeze": {
     title: "What Is a Short Squeeze? Worked Example | TradeHQ",
     description: "See how buying to close short positions can add demand. Calculate an invented $80 loss and learn why short interest and days to cover cannot time a squeeze.",
