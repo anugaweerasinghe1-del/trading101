@@ -18,6 +18,7 @@ import { AIAnswerBlock } from "@/components/seo/AIAnswerBlock";
 import { COURSE_SOCIAL_IMAGE } from "@/lib/courseOverviewPresentation";
 import { hasIntegratedCourseLesson } from "@/lib/courseLessonPresentation";
 import { toast } from "sonner";
+import { currentQuizAnswers, isQuizAnswered } from "@/lib/courseQuizDraft";
 
 const DOMAIN = "https://www.thetradehq.com";
 const AUTHOR = "Anuga Weerasinghe";
@@ -34,7 +35,7 @@ export default function CourseLesson() {
 
 function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: Lesson; index: number }) {
 
-  const [answers, setAnswers] = useState<Record<number, number>>(() => readLessonDraft(track.slug, lesson.slug).answers);
+  const [answers, setAnswers] = useState<Record<number, number>>(() => currentQuizAnswers(lesson.quiz, readLessonDraft(track.slug, lesson.slug).answers));
   const [resumePct] = useState(() => readLessonDraft(track.slug, lesson.slug).scrolledPct);
   const [submitted, setSubmitted] = useState(false);
   const [progressSaved, setProgressSaved] = useState(false);
@@ -65,7 +66,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
 
   useEffect(() => {
     markLessonStarted(track.slug, lesson.slug);
-    setAnswers(readLessonDraft(track.slug, lesson.slug).answers);
+    setAnswers(currentQuizAnswers(lesson.quiz, readLessonDraft(track.slug, lesson.slug).answers));
     setSubmitted(false);
     let timer: ReturnType<typeof setTimeout> | undefined;
     const storePosition = () => {
@@ -79,7 +80,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
       if (timer) clearTimeout(timer);
       storePosition();
     };
-  }, [track.slug, lesson.slug]);
+  }, [track.slug, lesson.slug, lesson.quiz]);
 
   const path = `/courses/${track.slug}/${lesson.slug}`;
   const mentorPath = `/ai-mentor?track=${encodeURIComponent(track.slug)}&lesson=${encodeURIComponent(lesson.slug)}`;
@@ -130,7 +131,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
   };
 
   const handleSubmit = () => {
-    if (Object.keys(answers).length !== lesson.quiz.length || progressSaved) return;
+    if (!isQuizAnswered(lesson.quiz, answers) || progressSaved) return;
     const saved = markLessonCompleted(track.slug, lesson.slug, score);
     if (!submitted || saved) pendingFocus.current = "quiz";
     setSubmitted(true);
@@ -342,7 +343,7 @@ function CourseLessonContent({ track, lesson, index }: { track: Track; lesson: L
             {!submitted ? (
               <Button
                 onClick={handleSubmit}
-                disabled={Object.keys(answers).length !== lesson.quiz.length}
+                disabled={!isQuizAnswered(lesson.quiz, answers)}
                 className="mt-6 w-full sm:w-auto"
                 size="lg"
               >
