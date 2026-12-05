@@ -4,6 +4,13 @@ export interface RouteMetadataOverride {
   links?: { href: string; label: string }[];
 }
 const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
+  "/wiki/head-and-shoulders": {
+    "title": "Head and Shoulders Pattern: Neckline and Example | TradeHQ",
+    "description": "Identify the three peaks and neckline in a fictional head and shoulders pattern. Calculate a $37 projection and see why a neckline break can fail.",
+    "h1": "Head and Shoulders Pattern: Neckline and Example",
+    "answer": "A head and shoulders pattern describes three peaks after an upward price trend: a higher middle peak between two lower shoulders. Its neckline joins the intervening lows. A move below that line completes the conventional top-pattern description; it does not confirm a future decline.",
+    "example": "Fictional observations: $40 → $45 → $50 → $46 → $55 → $46 → $51 → $45. The peaks are $50, $55 and $51, and the two $46 lows give a flat neckline. Head-to-neckline height = $55 − $46 = $9; the conventional projection is $46 − $9 = $37. A later move to $52 would instead recover above the neckline and right shoulder. These are invented possibilities, not market data, a forecast or instructions to trade."
+  },
   "/wiki/dollar-cost-averaging": {
     title: "Dollar-Cost Averaging: Chart and Worked Example | TradeHQ",
     description: "See a fictional DCA chart for two $100 purchases at $10 and $5. Calculate 30 units, about $6.67 average cost and a $50 loss before fees.",
