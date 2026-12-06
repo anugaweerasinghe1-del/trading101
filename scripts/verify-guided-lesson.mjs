@@ -132,12 +132,32 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
       await evaluate(`document.querySelector('section[aria-label="Recover your recorded practice order"] button').click();true`);
       await waitUntil(`document.querySelector('main').textContent.includes('Where did your virtual money go?')`,'Explicit recovery reaches the existing order review');
       await waitUntil(`!!document.querySelector('input[name="recorded-fee-check"][value="price"]')`,'Recovered order has its own fee check');
-      await evaluate(`document.querySelector('input[name="recorded-fee-check"][value="price"]').click();[...document.querySelectorAll('main button')].find(b=>b.textContent==='Check my answer').click();true`);
+      const checkFeeAnswer=async(value) => {
+        const selector=`input[name="recorded-fee-check"][value="${value}"]`;
+        await evaluate(`document.querySelector(${JSON.stringify(selector)}).click();true`);
+        await waitUntil(`document.querySelector(${JSON.stringify(selector)})?.checked&&[...document.querySelectorAll('main button')].some(b=>b.textContent==='Check my answer'&&!b.disabled)`,'Selected fee answer enables submit');
+        await evaluate(`[...document.querySelectorAll('main button')].find(b=>b.textContent==='Check my answer').click();true`);
+      };
+      await checkFeeAnswer('price');
       await waitUntil(`[...document.querySelectorAll('[role="status"]')].some(node=>node.textContent.includes('Compare the amount before fees'))`,'Incorrect fee answer invites a retry');
-      await evaluate(`document.querySelector('input[name="recorded-fee-check"][value="fee"]').click();[...document.querySelectorAll('main button')].find(b=>b.textContent==='Check my answer').click();true`);
+      await checkFeeAnswer('fee');
       await waitUntil(`[...document.querySelectorAll('[role="status"]')].some(node=>node.textContent.includes('increased what you paid'))`,'Recorded fee answer gives the buy explanation');
       assert.equal(await evaluate(`localStorage.getItem('tradehq_portfolio')`),recordedPortfolio,'Recovery never adds or changes an order');
       assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),JSON.parse(recordedPortfolio).trades[0].id,'Recovery names the active guest exact recorded order');
+      for(const side of ['buy','sell']) {
+        const fixture=JSON.parse(recordedPortfolio);
+        const order=fixture.trades[0];
+        Object.assign(order,{type:side,price:255.25,quantity:.004,total:side==='buy'?1.022021:1.019979});
+        const savedFixture=JSON.stringify(fixture);
+        await evaluate(`localStorage.setItem('tradehq_portfolio',${JSON.stringify(savedFixture)});true`);
+        await send('Page.reload');
+        await waitUntil(`document.querySelector('legend')?.textContent.includes('Both amounts round to $1.02')`,'Rounded fractional '+side+' explains why cash figures match');
+        assert.equal(await evaluate(`document.querySelector('main').textContent.includes('Calculated fee: less than one cent (rounds to $0.00)')`),true);
+        await checkFeeAnswer('fee');
+        const explanation=side==='buy'?'increased what you paid before rounding':'reduced what you received before rounding';
+        await waitUntil(`[...document.querySelectorAll('[role="status"]')].some(node=>node.textContent.includes(${JSON.stringify(explanation)}))`,'Rounded fractional '+side+' explains fee direction');
+        assert.equal(await evaluate(`localStorage.getItem('tradehq_portfolio')`),savedFixture,'Fractional-order questions leave the simulated record unchanged');
+      }
     } finally {
       // A real guest order also records local history and milestone state.
       // Restore exactly this isolated test's prior storage, including absent keys.

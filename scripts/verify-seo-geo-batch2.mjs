@@ -69,7 +69,12 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
     assert.ok(a.answer.top>=0&&a.answer.bottom<=900,path+' complete answer is on first screen');
     assert.equal(normalize(a.bodyText).split(c.answer).length-1,1,path+' no duplicated intro anywhere visible');
     if(c.example){assert.equal(a.example,c.example);assert.equal(normalize(a.bodyText).split(c.example).length-1,1,path+' example moved once');}
-    for(const link of c.links) {
+    // Keep the historical audit snapshot intact. The approved beginner entry
+    // replaces only the catalogue lead action; all SEO and listing checks remain.
+    const nextLinks=path==='/courses'
+      ? [{href:'/start',label:'Start Here: Your First Practice Trade'}]
+      : c.links;
+    for(const link of nextLinks) {
      assert.ok(a.links.some(l=>l.href===link.href&&l.label===link.label&&l.visible),path+' next action '+link.label);
      const dest=new URL(link.href,origin);if(dest.hash){assert.equal(dest.pathname,path,'Same-page anchor');assert.ok(a.ids.includes(decodeURIComponent(dest.hash.slice(1))),path+' resolved anchor '+dest.hash);}
      dest.hash='';
