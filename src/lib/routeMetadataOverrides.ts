@@ -165,11 +165,11 @@ const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
     "title": "Free Trading Courses With Practice Quizzes | TradeHQ",
     "description": "Explore options, futures, macro and trading behaviour through free lessons, cited sources and practice quizzes. Choose a course and check its prerequisites.",
     "h1": "Free Trading Courses With Practice Quizzes",
-    "answer": "Explore Options Trading Fundamentals, Futures & Derivatives, Macro Reading for Traders, and Trading Decisions and Behaviour. Start by checking a track’s prerequisites, then work through its lessons and practice quizzes. Completion badges record participation, not accreditation or evidence of trading skill.",
+    "answer": "New to trading? Start with a short lesson on prices and fees using virtual money. Then choose a course for your level and work through its lessons and practice quizzes. Completion badges record participation, not accreditation or evidence of trading skill.",
     "links": [
       {
-        "href": "/courses/options-trading-fundamentals",
-        "label": "Explore Options Trading Fundamentals"
+        "href": "/start",
+        "label": "Start Here: Your First Practice Trade"
       }
     ]
   },

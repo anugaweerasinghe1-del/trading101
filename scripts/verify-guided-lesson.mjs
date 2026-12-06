@@ -114,6 +114,10 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
       await waitUntil(`!!document.querySelector('a[href="/trade?journey=1"]')`,'Reloaded required simulator action is mounted');
       await evaluate(`document.querySelector('a[href="/trade?journey=1"]').click();true`);
       await waitUntil(`!!document.querySelector('input[aria-label="Amount in AAPL"]')`,'Guided AAPL order panel');
+      await waitUntil(`document.querySelector('main h1')?.textContent.includes('Your first virtual order')&&document.getElementById('trade-terminal-details')?.hidden`,'Guided order is first and terminal details start collapsed');
+      await evaluate(`document.querySelector('button[aria-controls="trade-terminal-details"]').click();true`);
+      await waitUntil(`document.querySelector('button[aria-controls="trade-terminal-details"]')?.getAttribute('aria-expanded')==='true'&&!document.getElementById('trade-terminal-details')?.hidden`,'Full terminal remains available');
+      await evaluate(`document.querySelector('button[aria-controls="trade-terminal-details"]').click();true`);
       const priorOrderCount=await evaluate(`JSON.parse(localStorage.getItem('tradehq_portfolio')||'{"trades":[]}').trades.length`);
       await evaluate(`window.__originalJourneySet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===${JSON.stringify(journeyKey)})throw new DOMException('Isolated reference write denied','QuotaExceededError');return window.__originalJourneySet.call(this,k,v)};(()=>{const input=document.querySelector('input[aria-label="Amount in AAPL"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'1');input.dispatchEvent(new Event('input',{bubbles:true}));})()`);
       try {
@@ -127,6 +131,11 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
       const recordedPortfolio=await evaluate(`localStorage.getItem('tradehq_portfolio')`);
       await evaluate(`document.querySelector('section[aria-label="Recover your recorded practice order"] button').click();true`);
       await waitUntil(`document.querySelector('main').textContent.includes('Where did your virtual money go?')`,'Explicit recovery reaches the existing order review');
+      await waitUntil(`!!document.querySelector('input[name="recorded-fee-check"][value="price"]')`,'Recovered order has its own fee check');
+      await evaluate(`document.querySelector('input[name="recorded-fee-check"][value="price"]').click();[...document.querySelectorAll('main button')].find(b=>b.textContent==='Check my answer').click();true`);
+      await waitUntil(`[...document.querySelectorAll('[role="status"]')].some(node=>node.textContent.includes('Compare the amount before fees'))`,'Incorrect fee answer invites a retry');
+      await evaluate(`document.querySelector('input[name="recorded-fee-check"][value="fee"]').click();[...document.querySelectorAll('main button')].find(b=>b.textContent==='Check my answer').click();true`);
+      await waitUntil(`[...document.querySelectorAll('[role="status"]')].some(node=>node.textContent.includes('increased what you paid'))`,'Recorded fee answer gives the buy explanation');
       assert.equal(await evaluate(`localStorage.getItem('tradehq_portfolio')`),recordedPortfolio,'Recovery never adds or changes an order');
       assert.equal(await evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(journeyKey)})).tradeId`),JSON.parse(recordedPortfolio).trades[0].id,'Recovery names the active guest exact recorded order');
     } finally {

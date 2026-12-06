@@ -1,5 +1,5 @@
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
-import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
+import { RouteAnswer } from "@/components/RouteLead";
 import { CourseBrand } from "@/components/brand/CourseBrand";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
@@ -25,8 +25,9 @@ import {
 import { useCourseCatalog } from "@/hooks/useCourseCatalog";
 import { useCourseProgress } from "@/hooks/useCourseProgress";
 import { trackCompletionPct } from "@/lib/courseProgress";
-import { readJourney } from "@/lib/beginnerJourney";
+import { journeyStage, readJourney } from "@/lib/beginnerJourney";
 import { chooseCourseContinuation } from "@/lib/learnerResume";
+import { buildLearningOverview } from "@/lib/learningOverview";
 import { EducationalDisclaimer } from "@/components/EducationalDisclaimer";
 import { AIAnswerBlock } from "@/components/seo/AIAnswerBlock";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -112,11 +113,17 @@ export default function Courses() {
   };
   const lessonCount = courseTracks.reduce((total, track) => total + track.lessons.length, 0);
   const progress = useCourseProgress();
-  const resume = chooseCourseContinuation(courseTracks, progress, readJourney());
+  const journey = readJourney();
+  const stage = journeyStage(journey);
+  const resume = chooseCourseContinuation(courseTracks, progress, journey)
+    ?? (stage === 4 ? buildLearningOverview(courseTracks, progress, journey).next : null);
 
   const metadata = getRouteMetadataOverride("/courses")!;
   const title = metadata.title;
   const description = metadata.description;
+  const firstPractice = !resume && stage !== 4 ? metadata.links?.[0] : undefined;
+  const primaryAction = "inline-flex min-h-11 items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition";
+  const secondaryAction = "inline-flex min-h-11 items-center gap-2 px-6 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-foreground hover:border-emerald-500/40 transition";
 
   const itemListSchema = {
     "@context": "https://schema.org",
@@ -199,32 +206,26 @@ export default function Courses() {
               {metadata.h1}
             </h1>
             <RouteAnswer metadata={metadata} centered />
-            <RouteNextActions metadata={metadata} centered />
             <p className="mt-4 text-sm text-muted-foreground max-w-2xl mx-auto italic">
               Educational simulation only — not financial, investment, legal or tax advice.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <a
-                href="#tracks"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-500 text-black font-semibold hover:bg-emerald-400 transition"
-              >
-                Browse the courses <ArrowRight className="w-4 h-4" />
+              {firstPractice && (
+                <nav data-route-next-actions aria-label="Next learning steps">
+                  <Link to={firstPractice.href} className={primaryAction}>
+                    {stage > 0 ? "Continue your Beginner Journey" : firstPractice.label} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </nav>
+              )}
+              <a href="#tracks" className={firstPractice || resume ? secondaryAction : primaryAction}>
+                Browse the courses <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
-              <Link
-                to="/learn"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white/[0.04] border border-white/10 text-foreground hover:border-emerald-500/40 transition"
-              >
+              <Link to="/learn" className={secondaryAction}>
                 Or explore the full Learn hub
               </Link>
             </div>
           </header>
-
-          <AIAnswerBlock
-            className="mb-12"
-            question="Are TradeHQ's free trading courses any good?"
-            answer={"TradeHQ offers " + courseTracks.length + " structured course tracks with " + lessonCount + " lessons, quizzes, cited sources and completion badges. AI-assisted additions receive an editorial review before publication. The free $100,000 virtual account supports spot instruments; derivatives exercises are conceptual."}
-          />
 
           {resume && (
             <Card className="p-5 mb-10 border-emerald-500/30 bg-emerald-500/5 flex items-center justify-between gap-4 flex-wrap">
@@ -236,14 +237,17 @@ export default function Courses() {
                   {resume.trackTitle} · {resume.title}
                 </div>
               </div>
-              <Link
-                to={resume.href}
-                className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-400 hover:text-emerald-300"
-              >
-                {resume.inProgress ? "Resume lesson" : "Take next lesson"} <ArrowRight className="w-4 h-4" />
+              <Link to={resume.href} className={primaryAction}>
+                {resume.inProgress ? "Resume lesson" : "Take next lesson"} <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </Card>
           )}
+
+          <AIAnswerBlock
+            className="mb-12"
+            question="Are TradeHQ's free trading courses any good?"
+            answer={"TradeHQ offers " + courseTracks.length + " structured course tracks with " + lessonCount + " lessons, quizzes, cited sources and completion badges. AI-assisted additions receive an editorial review before publication. The free $100,000 virtual account supports spot instruments; derivatives exercises are conceptual."}
+          />
 
           {/* What you'll learn */}
           <section className="mb-14" aria-labelledby="outcomes">

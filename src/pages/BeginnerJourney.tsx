@@ -28,6 +28,34 @@ const steps = [
 ];
 const money = (value: number) => value.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
 
+function RecordedFeeCheck({ side, gross, total }: { side: "buy" | "sell"; gross: number; total: number }) {
+  const [answer, setAnswer] = useState<"fee" | "price" | null>(null);
+  const [checked, setChecked] = useState(false);
+  const buying = side === "buy";
+  return (
+    <div className="rounded-xl bg-muted/40 p-4 text-sm space-y-3">
+      <p className="font-semibold">Quick check (optional)</p>
+      <fieldset className="space-y-2">
+        <legend className="mb-2">Why did you {buying ? "pay" : "receive"} {money(total)} in virtual cash instead of {money(gross)}?</legend>
+        {([
+          ["price", "The asset price changed after the order was recorded."],
+          ["fee", buying ? "The simulator added a fee to the purchase." : "The simulator took a fee out of the sale proceeds."],
+        ] as const).map(([value, label]) => (
+          <label key={value} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2">
+            <input type="radio" name="recorded-fee-check" value={value} checked={answer === value}
+              onChange={() => { setAnswer(value); setChecked(false); }} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <Button type="button" variant="outline" className="min-h-11" disabled={answer === null} onClick={() => setChecked(true)}>Check my answer</Button>
+      {checked && <p role="status">{answer === "fee"
+        ? `Correct. The ${money(Math.abs(total - gross))} fee ${buying ? "increased what you paid" : "reduced what you received"}.`
+        : "Try again. Compare the amount before fees with the cash recorded for this order, not a later market price."}</p>}
+    </div>
+  );
+}
+
 export default function BeginnerJourney() {
   const metadata = getRouteMetadataOverride("/start")!;
   const [progress, setProgress] = useState(readJourney);
@@ -273,6 +301,10 @@ export default function BeginnerJourney() {
               </Button>}
               {user && <p>If you started as a guest, you can use the account menu to sign out and return here to your browser-held guest order. Your account restores its own recorded trades.</p>}
             </div> : null}
+            {trade && Number.isFinite(trade.total) && Number.isFinite(gross) && money(trade.total) !== money(gross)
+              && ((trade.type === "buy" && trade.total > gross) || (trade.type === "sell" && trade.total < gross)) && (
+              <RecordedFeeCheck key={trade.id} side={trade.type} gross={gross} total={trade.total} />
+            )}
             <div className="flex gap-2 flex-wrap">
               <Button variant="outline" asChild><Link to="/portfolio">Open full portfolio</Link></Button>
               <Button className="h-auto min-h-11 whitespace-normal" disabled={!trade} onClick={() => update({ portfolioExplained: true })}>I have reviewed cash, holding and fee <ArrowRight className="ml-2 h-4 w-4" /></Button>
