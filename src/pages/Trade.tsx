@@ -41,6 +41,8 @@ export default function Trade() {
   const { symbol } = useParams();
   const [query] = useSearchParams();
   const guidedPractice = query.get("journey") === "1";
+  const [expandedGuidedTerminal, setExpandedGuidedTerminal] = useState(false);
+  const showTerminalDetails = !guidedPractice || expandedGuidedTerminal;
   const [postTradeLesson, setPostTradeLesson] = useState<{ symbol: string; side: "buy" | "sell"; tradeId?: string; ownerId: string | null } | null>(null);
   const [portfolio, setPortfolio] = useState(getPortfolio());
   useEffect(() => {
@@ -251,6 +253,11 @@ export default function Trade() {
       onTrade={handleTrade} guidance={orderGuidance} confirmation={orderConfirmation} keepOpenOnConfirmation />
   ) : null;
 
+  const desktopOrderPanel = (
+    <MinimalistOrderPanel asset={selectedAsset} availableCash={portfolio.cash} portfolio={portfolio}
+      onTrade={handleTrade} guidance={orderGuidance} confirmation={orderConfirmation} />
+  );
+
   return (
     <>
       <Helmet>
@@ -283,22 +290,33 @@ export default function Trade() {
 
         <main className="flex-1 container mx-auto px-4 pt-20 pb-6 space-y-4 max-w-7xl">
           {guidedPractice && <div className="rounded-2xl border border-primary/40 bg-primary/5 p-4 text-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div><strong>Beginner journey · guided virtual trade</strong><p className="text-muted-foreground mt-1">{selectedAsset ? `${selectedAsset.name} (${selectedAsset.symbol}) is selected for practice.` : "Choose a practice asset."} Use the order panel to choose a quantity and review its price, fee and cash estimate. You decide whether to submit. After a successful order, choose Review cash and holding to return to this guide.</p></div>
+            <div><strong>Beginner journey · guided virtual trade</strong><p className="text-muted-foreground mt-1">{selectedAsset ? `${selectedAsset.name} (${selectedAsset.symbol}) is selected for practice.` : "Choose a practice asset."} Choose how many units to practise with. Use the order panel’s price, fee and cash estimate. You decide whether to submit. After an order is recorded, choose Review cash and holding to return to the guide.</p></div>
             <Link to="/start" className="font-semibold text-primary whitespace-nowrap underline underline-offset-4">Back to my journey</Link>
           </div>}
           <header className="pt-2">
             <h1 className="text-xl md:text-2xl font-bold tracking-tight">
-              Practice Trading Terminal{selectedAsset ? ` — ${selectedAsset.name} (${selectedAsset.symbol})` : ""}
+              {guidedPractice ? "Your first virtual order" : "Practice Trading Terminal"}{selectedAsset ? ` — ${selectedAsset.name} (${selectedAsset.symbol})` : ""}
             </h1>
             <p className="text-xs md:text-sm text-muted-foreground mt-1 max-w-3xl">
-              Place simulated buy and sell orders across crypto, stocks, ETFs, forex and
-              commodities with $100,000 in virtual cash. Quotes and charts may use provider data, delayed prices or simulated values.
-              Check the source and freshness labels for each input where available. (Educational simulation only — not
-              financial advice.)
+              {guidedPractice
+                ? "No real money is used. Start with the order controls below. You can open the full terminal for charts and other markets."
+                : "Place simulated buy and sell orders across crypto, stocks, ETFs, forex and commodities with $100,000 in virtual cash. Quotes and charts may use provider data, delayed prices or simulated values. Check the source and freshness labels for each input where available. (Educational simulation only — not financial advice.)"}
             </p>
           </header>
 
           <div className="lg:hidden" data-testid="guided-mobile-order-panel">{mobileOrderPanel}</div>
+          {guidedPractice && <div className="hidden max-w-xl lg:block">
+              {desktopOrderPanel}
+          </div>}
+          {guidedPractice && (
+            <button type="button" className="min-h-11 text-sm font-semibold text-primary underline underline-offset-4 focus-visible:outline focus-visible:outline-2"
+              aria-expanded={expandedGuidedTerminal} aria-controls="trade-terminal-details"
+              onClick={() => setExpandedGuidedTerminal(shown => !shown)}>
+              {expandedGuidedTerminal ? "Hide full terminal" : "Show full terminal (charts and other markets)"}
+            </button>
+          )}
+          <div id="trade-terminal-details" className="space-y-4" hidden={!showTerminalDetails}>
+          {showTerminalDetails && <>
           <MinimalistPortfolioBar portfolio={portfolio} />
 
           <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
@@ -342,7 +360,7 @@ export default function Trade() {
             <AssetContextCard asset={selectedAsset} />
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className={guidedPractice ? "space-y-4" : "grid grid-cols-1 lg:grid-cols-3 gap-6"}>
             <div className="lg:col-span-2 space-y-4">
               <div className="glass-tactile border-chrome rounded-2xl h-[500px] overflow-hidden">
                 {isLoading ? (
@@ -356,17 +374,9 @@ export default function Trade() {
                 <MarketInsightPanel asset={selectedAsset} />
               )}
             </div>
-
-            <div className="hidden lg:block">
-              <MinimalistOrderPanel
-                asset={selectedAsset}
-                availableCash={portfolio.cash}
-                portfolio={portfolio}
-                onTrade={handleTrade}
-                guidance={orderGuidance}
-                confirmation={orderConfirmation}
-              />
-            </div>
+            {!guidedPractice && <div className="hidden lg:block">
+              {desktopOrderPanel}
+            </div>}
           </div>
 
           {selectedAsset && !isLoading && (
@@ -440,6 +450,8 @@ export default function Trade() {
               </div>
             </section>
           )}
+          </>}
+          </div>
         </main>
 
         <AIMentor

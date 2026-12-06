@@ -42,6 +42,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
   const [rationale, setRationale] = useState("");
   const [showRevengeBlocker, setShowRevengeBlocker] = useState(false);
   const [confirmationFailed, setConfirmationFailed] = useState(false);
+  const [retrySoon, setRetrySoon] = useState(false);
   const submittingRef = useRef(false);
   useEffect(() => {
     // Never carry a quantity or pending confirmation into a different asset.
@@ -51,6 +52,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
     setRationale("");
     setIsOpen(false);
     setConfirmationFailed(false);
+    setRetrySoon(false);
   }, [asset?.id]);
 
   const lastSubmitTime = useRef<number>(0);
@@ -67,6 +69,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
 
   const handleSliderChange = useCallback((value: number[]) => {
     setSliderValue(value);
+    setRetrySoon(false);
     const percentage = value[0] / 100;
     setAmount(side === 'sell'
       ? String(maxSellAmount * percentage)
@@ -106,8 +109,12 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
     if (!asset || !quantity || quantity <= 0) return;
 
     const now = Date.now();
-    if (now - lastSubmitTime.current < DEBOUNCE_MS) return;
+    if (now - lastSubmitTime.current < DEBOUNCE_MS) {
+      setRetrySoon(true);
+      return;
+    }
     lastSubmitTime.current = now;
+    setRetrySoon(false);
 
     if (journalEnabled && !rationale.trim()) return;
 
@@ -131,6 +138,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
     <>
       <Drawer autoFocus open={isOpen} onOpenChange={(nextOpen) => {
         setIsOpen(nextOpen);
+        setRetrySoon(false);
         if (nextOpen) {
           setConfirmationFailed(false);
           trackLearningMilestone("Mobile Order Panel Opened");
@@ -164,12 +172,12 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
             <div className="grid grid-cols-2 gap-2">
               <Button
                 className={cn("h-14 text-lg font-semibold rounded-xl transition-all", side === 'buy' ? "bg-profit text-profit-foreground hover:bg-profit/90" : "bg-muted text-muted-foreground hover:bg-muted/80")}
-                onClick={() => setSide('buy')}
+                onClick={() => { setSide('buy'); setRetrySoon(false); }}
                 aria-pressed={side === 'buy'}
               >Buy</Button>
               <Button
                 className={cn("h-14 text-lg font-semibold rounded-xl transition-all", side === 'sell' ? "bg-loss text-loss-foreground hover:bg-loss/90" : "bg-muted text-muted-foreground hover:bg-muted/80")}
-                onClick={() => setSide('sell')}
+                onClick={() => { setSide('sell'); setRetrySoon(false); }}
                 aria-pressed={side === 'sell'}
               >Sell</Button>
             </div>
@@ -187,7 +195,7 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
                     : `Available: $${availableCash.toLocaleString('en-US', { maximumFractionDigits: 2 })}`}
                 </span>
               </div>
-              <Input aria-label={`Amount in ${asset.symbol}`} type="number" placeholder="0.00" value={amount} onChange={(e) => setAmount(e.target.value)} className="h-14 text-lg bg-muted/50 border-0 tabular-nums rounded-xl" />
+              <Input aria-label={`Amount in ${asset.symbol}`} type="number" placeholder="0.00" value={amount} onChange={(e) => { setAmount(e.target.value); setRetrySoon(false); }} className="h-14 text-lg bg-muted/50 border-0 tabular-nums rounded-xl" />
             </div>
 
             <div className="grid grid-cols-4 gap-2">
@@ -219,13 +227,18 @@ export function MobileOrderDrawer({ asset, availableCash, portfolio, onTrade, co
               </div>
             </div>
 
-            <Button
-              className={cn("w-full h-14 text-lg font-semibold rounded-xl transition-all", side === 'buy' ? "bg-profit text-profit-foreground hover:bg-profit/90" : "bg-loss text-loss-foreground hover:bg-loss/90")}
-              disabled={!isValid}
-              onClick={handleSubmit}
-            >
-              {isSubmitting ? (<><Loader2 className="w-5 h-5 mr-2 animate-spin" />Processing...</>) : (<>{side === 'buy' ? 'Buy' : 'Sell'} {asset.symbol}</>)}
-            </Button>
+            <div>
+              <Button
+                className={cn("w-full h-14 text-lg font-semibold rounded-xl transition-all", side === 'buy' ? "bg-profit text-profit-foreground hover:bg-profit/90" : "bg-loss text-loss-foreground hover:bg-loss/90")}
+                disabled={!isValid}
+                onClick={handleSubmit}
+              >
+                {isSubmitting ? (<><Loader2 className="w-5 h-5 mr-2 animate-spin" />Processing...</>) : (<>{side === 'buy' ? 'Buy' : 'Sell'} {asset.symbol}</>)}
+              </Button>
+              <div role="status">
+                {retrySoon && <p className="mt-2 text-sm text-muted-foreground">No new order was sent. Wait a moment, then try again.</p>}
+              </div>
+            </div>
             {confirmationFailed && (
               <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm text-foreground">
                 This virtual order was not confirmed in this view. Your inputs are preserved. Check your portfolio before trying again, especially after a connection error.

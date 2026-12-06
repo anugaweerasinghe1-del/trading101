@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Asset, Portfolio } from "@/lib/types";
 import { formatPrice } from "@/lib/assets";
@@ -37,12 +37,15 @@ export function MinimalistOrderPanel({
   const [amount, setAmount] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmationFailed, setConfirmationFailed] = useState(false);
+  const [retrySoon, setRetrySoon] = useState(false);
   const [journalEnabled, setJournalEnabled] = useState(false);
   const [rationale, setRationale] = useState("");
   const [showRevengeBlocker, setShowRevengeBlocker] = useState(false);
 
   const lastSubmitTime = useRef(0);
   const DEBOUNCE_MS = 1000;
+
+  useEffect(() => { setRetrySoon(false); }, [asset?.id]);
 
   const price = asset?.price ?? 0;
   const quantity = amount ? parseFloat(amount) : 0;
@@ -63,6 +66,7 @@ export function MinimalistOrderPanel({
   const handleQuickAmount = useCallback(
     (percentage: number) => {
       if (maxActionQuantity <= 0) return;
+      setRetrySoon(false);
       const presetQuantity = maxActionQuantity * percentage;
       setAmount(side === "sell" ? String(presetQuantity) : presetQuantity.toFixed(4));
     },
@@ -100,8 +104,12 @@ export function MinimalistOrderPanel({
     if (!asset || !quantity || quantity <= 0) return;
 
     const now = Date.now();
-    if (now - lastSubmitTime.current < DEBOUNCE_MS) return;
+    if (now - lastSubmitTime.current < DEBOUNCE_MS) {
+      setRetrySoon(true);
+      return;
+    }
     lastSubmitTime.current = now;
+    setRetrySoon(false);
 
     if (journalEnabled && !rationale.trim()) return;
 
@@ -149,7 +157,7 @@ export function MinimalistOrderPanel({
         <div className="rounded-xl bg-white/[0.03] p-1.5 flex">
           <button
             type="button"
-            onClick={() => setSide("buy")}
+            onClick={() => { setSide("buy"); setRetrySoon(false); }}
             aria-pressed={side === "buy"}
             className={cn(
               "flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all",
@@ -162,7 +170,7 @@ export function MinimalistOrderPanel({
           </button>
           <button
             type="button"
-            onClick={() => setSide("sell")}
+            onClick={() => { setSide("sell"); setRetrySoon(false); }}
             aria-pressed={side === "sell"}
             className={cn(
               "flex-1 rounded-lg py-2.5 text-sm font-semibold transition-all",
@@ -191,7 +199,7 @@ export function MinimalistOrderPanel({
               min="0"
               step="any"
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onChange={(e) => { setAmount(e.target.value); setRetrySoon(false); }}
               placeholder="0.0000"
               className="w-full bg-transparent text-lg font-medium tabular-nums outline-none placeholder:text-muted-foreground"
             />
@@ -277,30 +285,35 @@ export function MinimalistOrderPanel({
         ) : null}
 
         {confirmation ?? (
-        <button
-          type="button"
-          disabled={!isValid}
-          onClick={handleSubmit}
-          className={cn(
-            "w-full rounded-xl py-3 text-sm font-semibold transition-all",
-            isValid
-              ? side === "buy"
-                ? "bg-profit text-profit-foreground shadow-lg hover:opacity-90"
-                : "bg-loss text-loss-foreground shadow-lg hover:opacity-90"
-              : "cursor-not-allowed bg-white/5 text-muted-foreground/50",
-          )}
-        >
-          {isSubmitting ? (
-            <span className="inline-flex items-center gap-2">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Processing...
-            </span>
-          ) : (
-            <>
-              {side === "buy" ? "Buy" : "Sell"} {asset.symbol}
-            </>
-          )}
-        </button>
+          <div>
+            <button
+              type="button"
+              disabled={!isValid}
+              onClick={handleSubmit}
+              className={cn(
+                "w-full rounded-xl py-3 text-sm font-semibold transition-all",
+                isValid
+                  ? side === "buy"
+                    ? "bg-profit text-profit-foreground shadow-lg hover:opacity-90"
+                    : "bg-loss text-loss-foreground shadow-lg hover:opacity-90"
+                  : "cursor-not-allowed bg-white/5 text-muted-foreground/50",
+              )}
+            >
+              {isSubmitting ? (
+                <span className="inline-flex items-center gap-2">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Processing...
+                </span>
+              ) : (
+                <>
+                  {side === "buy" ? "Buy" : "Sell"} {asset.symbol}
+                </>
+              )}
+            </button>
+            <div role="status">
+              {retrySoon && <p className="mt-2 text-sm text-muted-foreground">No new order was sent. Wait a moment, then try again.</p>}
+            </div>
+          </div>
         )}
         {confirmationFailed && <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 p-3 text-sm">
           This virtual order was not confirmed. Your quantity and note are still here. Check Portfolio before retrying after a connection error.

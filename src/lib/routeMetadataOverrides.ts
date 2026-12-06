@@ -168,8 +168,8 @@ const overrides: Readonly<Partial<Record<string, RouteMetadataOverride>>> = {
     "answer": "Explore Options Trading Fundamentals, Futures & Derivatives, Macro Reading for Traders, and Trading Decisions and Behaviour. Start by checking a track’s prerequisites, then work through its lessons and practice quizzes. Completion badges record participation, not accreditation or evidence of trading skill.",
     "links": [
       {
-        "href": "/courses/options-trading-fundamentals",
-        "label": "Explore Options Trading Fundamentals"
+        "href": "/start",
+        "label": "Start Here: Your First Practice Trade"
       }
     ]
   },
