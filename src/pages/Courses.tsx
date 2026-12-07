@@ -218,6 +218,11 @@ export default function Courses() {
                   </Link>
                 </nav>
               )}
+              {resume && stage !== 4 && (
+                <Link to="/start" className={secondaryAction}>
+                  Start Here <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+              )}
               <a href="#tracks" className={firstPractice || resume ? secondaryAction : primaryAction}>
                 Browse the courses <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
