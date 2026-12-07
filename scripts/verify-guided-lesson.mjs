@@ -75,6 +75,7 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
       await waitUntil(ready,'Courses return visit hydrates');
       await check();
     }
+    await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
     const draft='I checked the simulated fill and fees before reviewing my practice order.';
     const unfinished={version:1,lessonCompleted:true,tradeId:'fixture-order',portfolioExplained:true,reflection:'',completedAt:null,updatedAt:at};
     await evaluate(`localStorage.setItem(${JSON.stringify(journeyKey)},${JSON.stringify(JSON.stringify(unfinished))});true`);
