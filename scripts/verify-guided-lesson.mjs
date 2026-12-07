@@ -44,6 +44,43 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
       assert.equal(row.clipped,false,'Complete guided title visible for '+c.name+' at '+width);
       assert.ok(row.contained&&!row.overlap&&!row.overflow,'Readable contained guided card at '+width);
     }
+    // A saved course stays primary without hiding an unfinished Beginner Journey.
+    const beforeCourses=await evaluate(`Object.fromEntries(Object.keys(localStorage).map(key=>[key,localStorage.getItem(key)]))`);
+    try {
+      const savedCourse={v:1,tracks:{[track.slug]:{lessons:{[track.lessons[0].slug]:{status:'in-progress',scrolledPct:42,quizAnswers:{'0':0}}}}},lastLesson:{track:track.slug,lesson:track.lessons[0].slug,at},updatedAt:at};
+      const journeyBase={version:1,lessonCompleted:false,tradeId:null,portfolioExplained:false,reflection:'',completedAt:null,updatedAt:at};
+      for(const scenario of [
+        {name:'fresh',course:{v:1,tracks:{},updatedAt:at},journey:journeyBase,start:'primary',resume:false},
+        {name:'saved course, unfinished journey',course:savedCourse,journey:journeyBase,start:'secondary',resume:true},
+        {name:'saved course, completed journey',course:savedCourse,journey:{...journeyBase,lessonCompleted:true,tradeId:'fixture-order',portfolioExplained:true,completedAt:at},start:null,resume:true},
+      ]) for(const [width,height] of [[1440,900],[390,844]]) {
+        await evaluate(`localStorage.setItem(${JSON.stringify(key)},${JSON.stringify(JSON.stringify(scenario.course))});localStorage.setItem(${JSON.stringify(journeyKey)},${JSON.stringify(JSON.stringify(scenario.journey))});true`);
+        const before=await evaluate(`JSON.stringify([localStorage.getItem(${JSON.stringify(key)}),localStorage.getItem(${JSON.stringify(journeyKey)})])`);
+        await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+        await send('Page.navigate',{url:'about:blank'});
+        await waitUntil(`location.href==='about:blank'`,'Fresh Courses fixture context');
+        await send('Page.navigate',{url:origin+'/courses'});
+        const ready=`!document.querySelector('#prerender-seo')&&!!document.querySelector('main header a[href="#tracks"]')`;
+        await waitUntil(ready,'Courses state hydrates: '+scenario.name);
+        const check=async()=>{
+          const state=await evaluate(`(()=>{const links=[...document.querySelectorAll('main header a[href="/start"]')],resume=[...document.querySelectorAll('main a')].find(a=>a.textContent.trim()==='Resume lesson');return {starts:links.map(a=>({text:a.textContent.trim(),secondary:a.className.includes('bg-white/[0.04]'),primary:a.className.includes('bg-emerald-500'),visible:!!a.getClientRects().length})),resume:resume?.getAttribute('href')??null};})()`);
+          assert.equal(state.starts.length,scenario.start?1:0,'Journey link visibility: '+scenario.name);
+          if(scenario.start) assert.ok(state.starts[0].visible&&state.starts[0][scenario.start],'Correct Start Here emphasis: '+scenario.name);
+          if(scenario.start==='secondary') assert.equal(state.starts[0].text,'Start Here');
+          assert.equal(state.resume,scenario.resume?`/courses/${track.slug}/${track.lessons[0].slug}`:null,'Resume destination stays intact');
+          assert.equal(await evaluate(`JSON.stringify([localStorage.getItem(${JSON.stringify(key)}),localStorage.getItem(${JSON.stringify(journeyKey)})])`),before,'Courses only reads saved progress');
+        };
+        await check();
+        await send('Page.navigate',{url:'about:blank'});
+        await waitUntil(`location.href==='about:blank'`,'Unload Courses before reload-equivalent revisit');
+        await send('Page.navigate',{url:origin+'/courses'});
+        await waitUntil(ready,'Courses return visit hydrates');
+        await check();
+      }
+    } finally {
+      await evaluate(`(()=>{const before=${JSON.stringify(beforeCourses)};for(const key of Object.keys(localStorage))if(!(key in before))localStorage.removeItem(key);for(const [key,value] of Object.entries(before))localStorage.setItem(key,value);})()`);
+      await send('Emulation.setDeviceMetricsOverride',{width:1920,height:1080,deviceScaleFactor:1,mobile:false});
+    }
     const draft='I checked the simulated fill and fees before reviewing my practice order.';
     const unfinished={version:1,lessonCompleted:true,tradeId:'fixture-order',portfolioExplained:true,reflection:'',completedAt:null,updatedAt:at};
     await evaluate(`localStorage.setItem(${JSON.stringify(journeyKey)},${JSON.stringify(JSON.stringify(unfinished))});true`);
@@ -150,8 +187,9 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
         Object.assign(order,{type:side,price:255.25,quantity:.004,total:side==='buy'?1.022021:1.019979});
         const savedFixture=JSON.stringify(fixture);
         await evaluate(`localStorage.setItem('tradehq_portfolio',${JSON.stringify(savedFixture)});true`);
+        await evaluate(`window.__fractionalFixtureReload=true;true`);
         await send('Page.reload');
-        await waitUntil(`document.querySelector('legend')?.textContent.includes('Both amounts round to $1.02')`,'Rounded fractional '+side+' explains why cash figures match');
+        await waitUntil(`!window.__fractionalFixtureReload&&!document.querySelector('#prerender-seo')&&document.querySelector('legend')?.textContent.includes('Both amounts round to $1.02')`,'Rounded fractional '+side+' explains why cash figures match');
         assert.equal(await evaluate(`document.querySelector('main').textContent.includes('Calculated fee: less than one cent (rounds to $0.00)')`),true);
         await checkFeeAnswer('fee');
         const explanation=side==='buy'?'increased what you paid before rounding':'reduced what you received before rounding';
