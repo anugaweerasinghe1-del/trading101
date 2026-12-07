@@ -187,8 +187,9 @@ export async function verifyGuidedLesson({send,evaluate,waitUntil,origin,delay,p
         Object.assign(order,{type:side,price:255.25,quantity:.004,total:side==='buy'?1.022021:1.019979});
         const savedFixture=JSON.stringify(fixture);
         await evaluate(`localStorage.setItem('tradehq_portfolio',${JSON.stringify(savedFixture)});true`);
+        await evaluate(`window.__fractionalFixtureReload=true;true`);
         await send('Page.reload');
-        await waitUntil(`document.querySelector('legend')?.textContent.includes('Both amounts round to $1.02')`,'Rounded fractional '+side+' explains why cash figures match');
+        await waitUntil(`!window.__fractionalFixtureReload&&!document.querySelector('#prerender-seo')&&document.querySelector('legend')?.textContent.includes('Both amounts round to $1.02')`,'Rounded fractional '+side+' explains why cash figures match');
         assert.equal(await evaluate(`document.querySelector('main').textContent.includes('Calculated fee: less than one cent (rounds to $0.00)')`),true);
         await checkFeeAnswer('fee');
         const explanation=side==='buy'?'increased what you paid before rounding':'reduced what you received before rounding';
