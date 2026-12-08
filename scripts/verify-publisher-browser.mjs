@@ -697,6 +697,9 @@ try {
   if (process.env.TRADEHQ_SEO_GEO_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_RECEIPT, JSON.stringify(seoGeoReceipt, null, 2) + "\n");
   await import("./verify-settled-course-snapshot.mjs");
   await import("./verify-seo-geo-batch2-data.ts");
+  // Earlier interaction checks intentionally seed guest lesson/journey progress.
+  // The following authored-copy audit expects a fresh visitor, not that fixture.
+  await evaluate("localStorage.removeItem('tradehq_course_progress_v1'); localStorage.removeItem('tradehq:beginner-journey:v1'); true");
   const batch2 = await verifySeoGeoBatch2({send,evaluate,waitUntil,origin});
   batch2.guestFlows = await verifySeoGeoBatch2GuestFlow({send,evaluate,waitUntil,origin});
   if (process.env.TRADEHQ_SEO_GEO_BATCH2_RECEIPT) writeFileSync(process.env.TRADEHQ_SEO_GEO_BATCH2_RECEIPT, JSON.stringify(batch2, null, 2) + "\n");

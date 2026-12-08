@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useCallback, useId, useState } from "react";
 import { Play } from "lucide-react";
 
 const videos = {
@@ -23,13 +23,18 @@ export function TradeHQVideo({ variant }: { variant: keyof typeof videos }) {
   const titleId = useId();
   const descriptionId = useId();
   const video = videos[variant];
+  const startVideo = useCallback((element: HTMLVideoElement | null) => {
+    if (!element) return;
+    element.focus({ preventScroll: true });
+    void element.play().catch(() => { /* Native controls allow another explicit play attempt. */ });
+  }, []);
   return (
-    <section aria-labelledby={titleId} className="mx-auto my-8 w-full max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-6">
+    <section data-tradehq-video={variant} aria-labelledby={titleId} className="mx-auto my-8 w-full max-w-3xl rounded-2xl border border-border bg-card p-4 sm:p-6">
       <h2 id={titleId} className="text-xl font-semibold text-foreground sm:text-2xl">{video.title}</h2>
       <p id={descriptionId} className="my-3 text-sm leading-relaxed text-muted-foreground">{video.description}</p>
       <div className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
         {playing ? (
-          <video aria-labelledby={titleId} aria-describedby={descriptionId} className="block h-full w-full object-contain" width={video.width} height={video.height} controls playsInline preload="none" tabIndex={0} ref={(element) => { if (element) { element.focus({ preventScroll: true }); void element.play().catch(() => { /* Native controls allow another explicit play attempt. */ }); } }} poster={video.poster}>
+          <video aria-labelledby={titleId} aria-describedby={descriptionId} className="block h-full w-full object-contain" width={video.width} height={video.height} controls playsInline preload="none" tabIndex={0} ref={startVideo} poster={video.poster}>
             <source src={video.src} type="video/mp4" />
             Your browser does not support MP4 playback. <a href={video.src}>Open the original video</a>.
           </video>
