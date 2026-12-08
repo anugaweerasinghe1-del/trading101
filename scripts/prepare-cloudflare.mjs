@@ -54,6 +54,7 @@ writeFileSync(resolve(dir, "_headers"), "/*\n"
   + (productionApproved ? "" : "  X-Robots-Tag: noindex\n")
   + securityHeaders + pagesDevNoindex, "utf8");
 const include = [
+  "/videos/tradehq-simulator.mp4", "/videos/tradehq-candlestick.mp4",
   "/auth", "/reset-password", "/admin", "/admin/*",
   "/trader/*", "/trade/*", "/challenge", "/challenge/*",
   "/courses/*", "/course-sitemap.xml", "/learn/article/*",
