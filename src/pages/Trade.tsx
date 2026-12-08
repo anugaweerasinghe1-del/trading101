@@ -1,3 +1,4 @@
+import { TradeHQVideo } from "@/components/TradeHQVideo";
 import { OrderGuidance } from "@/components/trading/OrderGuidance";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Helmet } from "react-helmet-async";
@@ -460,6 +461,7 @@ export default function Trade() {
           selectedAsset={selectedAsset}
         />
         <div className="container mx-auto px-4 md:px-6 mt-8">
+          <TradeHQVideo variant="simulator" />
           <SEOSection
             path="/trade"
             faqHeading="Trading Simulator"

@@ -1,0 +1,28 @@
+[
+  {
+    "path": "public/videos/tradehq-simulator.mp4",
+    "sha256": "4b6d891e43ffa5b8f185fb4f6d55dc88ea50181f629d7f995cad01e9307a3635",
+    "bytes": 991533,
+    "width": 960,
+    "height": 540,
+    "fps": 30,
+    "duration_seconds": 15.8,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2
+  },
+  {
+    "path": "public/videos/tradehq-candlestick.mp4",
+    "sha256": "309d215eba361a276ae4d134751344c00b2d17294f52f6cec3228fccf80cd949",
+    "bytes": 8445711,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration_seconds": 19.8,
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "audio_sample_rate": 48000,
+    "audio_channels": 2
+  }
+]

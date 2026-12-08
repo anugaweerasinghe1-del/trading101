@@ -1,3 +1,4 @@
+import { TradeHQVideo } from "@/components/TradeHQVideo";
 import { HOMEPAGE_SHARE_IMAGE } from "@/lib/homepageShareImage";
 import { Helmet } from "react-helmet-async";
 import { Navigation } from "@/components/Navigation";
@@ -204,6 +205,7 @@ const Index = () => {
         <div>
         <WhatIsTradeHQ />
         <HowItWorks />
+        <div className="container mx-auto px-6"><TradeHQVideo variant="simulator" /></div>
         <PremiumFeatures />
 
         {/* TradeHQ's Instagram destination supplied by the owner. */}

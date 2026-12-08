@@ -1,3 +1,4 @@
+import { TradeHQVideo } from "@/components/TradeHQVideo";
 import { getRouteMetadataOverride } from "@/lib/routeMetadataOverrides";
 import { RouteAnswer, RouteNextActions } from "@/components/RouteLead";
 import NotFound from "./NotFound";
@@ -112,6 +113,8 @@ export default function LearnArticle() {
                 {" "}{article.sourceCheck ? `Source check: ${article.sourceCheck.date}. ${article.sourceCheck.scope}` : "This page has no recorded editorial review date."}
               </p>}
               {!metadata?.answer && <p className="text-base md:text-lg text-muted-foreground leading-relaxed mb-8">{article.summary}</p>}
+
+              {article.slug === "how-to-read-stock-charts" && <TradeHQVideo variant="candlestick" />}
 
               <div className="space-y-10">
                 {article.sections.map((section, sectionIndex) => (
