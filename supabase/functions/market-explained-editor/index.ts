@@ -99,6 +99,12 @@ Deno.serve(async req=>{
   }
   if(!(await allow("market-explained:"+clientIp(req),"market-explained-admin",60,20)))return error("Too many requests",429);
   if(!equalSecret(Deno.env.get("ADMIN_MASTER_KEY"),req.headers.get("x-admin-key")))return error("Unauthorized",401);
+  if(action==="status"){
+   const week=colomboWeek();
+   const [settings,current]=await Promise.all([db.from("market_explained_settings").select("enabled").eq("id",true).single(),db.from("market_explained_editions").select("status").eq("week_of",week).maybeSingle()]);
+   if(settings.error||current.error)throw Error("Editorial status unavailable");
+   return reply({data:{enabled:settings.data.enabled,pending:current.data?.status==="draft"}});
+  }
   if(action==="list"){
    const [editions,attempts,settings]=await Promise.all([
     db.from("market_explained_editions").select("week_of,status,revision,document,reviewed_by,published_at,created_at").order("week_of",{ascending:false}).limit(16),
@@ -108,6 +114,11 @@ Deno.serve(async req=>{
    if(editions.error||attempts.error||settings.error)throw Error("Editorial store unavailable");
    return reply({data:{editions:editions.data,attempts:attempts.data,enabled:settings.data.enabled,currentWeek:colomboWeek()}});
   }
+  // Public state and schedule mutations require both the master key and a live registered owner session.
+  const auth=req.headers.get("authorization");
+  if(!auth?.startsWith("Bearer "))return error("Registered owner session required",403);
+  const [owner,session]=await Promise.all([db.rpc("tradehq_repair_registered_owner"),db.auth.getUser(auth.slice(7))]);
+  if(owner.error||session.error||typeof owner.data!=="string"||session.data.user?.id!==owner.data)return error("Registered owner session required",403);
   if(action==="set-enabled"){
    if(typeof body.enabled!=="boolean")return error("Invalid setting",400);
    const {error:writeError}=await db.from("market_explained_settings").update({enabled:body.enabled,updated_at:new Date().toISOString()}).eq("id",true);
