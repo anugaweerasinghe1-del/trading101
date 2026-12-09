@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { colomboWeek, isScheduledDay, releaseFromHtml, evidenceFromApi, buildMarketDocument, validMarketDocument } from "../supabase/functions/_shared/marketExplained";
+const monday=new Date("2026-12-06T23:30:00Z"),wednesday=new Date("2026-12-08T23:30:00Z"),saturday=new Date("2026-12-11T23:30:00Z");
+for(const d of [monday,wednesday,saturday]){ assert.equal(colomboWeek(d),"2026-12-07");assert.ok(isScheduledDay(d));}
+assert.equal(isScheduledDay(new Date("2026-12-09T23:30:00Z")),false);
+assert.equal(colomboWeek(new Date("2026-12-13T23:30:00Z")),"2026-12-14");
+const html="<pre>Transmission of material in this release is embargoed until USDL-26-1234 8:30 a.m. (ET) Friday, December 4, 2026 THE EMPLOYMENT SITUATION - NOVEMBER 2026</pre>";
+const archive='<a href="/news.release/archives/empsit_12042026.pdf">archive</a>';
+const event=releaseFromHtml("empsit",html,archive,monday);
+assert.ok(event);
+assert.equal(event.period,"2026-11");
+assert.equal(releaseFromHtml("empsit",html,"",monday),null);
+assert.equal(releaseFromHtml("empsit",html,archive,new Date("2026-12-04T12:00:00Z")),null);
+assert.equal(releaseFromHtml("empsit",html,archive,new Date("2026-12-20T12:00:00Z")),null);
+const response={status:"REQUEST_SUCCEEDED",Results:[{series:[{seriesID:"LNS14000000",data:[{year:"2026",period:"M11",value:"4.6"},{year:"2026",period:"M10",value:"4.2"}]}]}]};
+const evidence=evidenceFromApi(event,response,monday);assert.ok(evidence);
+const doc=buildMarketDocument(evidence);assert.ok(doc);assert.equal(doc.eventKey,"empsit:2026-11");
+assert.equal(validMarketDocument(doc),true);
+assert.equal(validMarketDocument({...doc,title:"<script>not approved</script>"}),false);
+assert.equal(buildMarketDocument({...evidence,current:4.3}),null);
+assert.equal(evidenceFromApi(event,{...response,status:"REQUEST_FAILED"},monday),null);
+assert.equal(evidenceFromApi(event,{status:"REQUEST_SUCCEEDED",Results:{series:[{seriesID:"LNS14000000",data:[{year:"2026",period:"M10",value:"4.2"}]}]}},monday),null);
+const cpi=buildMarketDocument({topic:"cpi",period:"2026-11",releasedOn:"2026-12-10",checkedOn:"2026-12-12",archiveUrl:"https://www.bls.gov/news.release/archives/cpi_12102026.pdf",current:103,previous:104,yearAgo:100,previousYearAgo:100});
+assert.ok(cpi);assert.match(cpi.sections[2].paragraphs[0],/\$103\.00/);assert.equal(validMarketDocument(cpi),true);
+const ppi=buildMarketDocument({topic:"ppi",period:"2026-11",releasedOn:"2026-12-15",checkedOn:"2026-12-16",archiveUrl:"https://www.bls.gov/news.release/archives/ppi_12152026.htm",current:101,previous:100});
+assert.ok(ppi);assert.equal(validMarketDocument(ppi),true);
+assert.equal(buildMarketDocument({...ppi.evidence,archiveUrl:"https://example.com"}),null);
+console.log("PASS market explained: Colombo week, scheduled days, freshness, archive allowlist, API lag, significance, educational arithmetic and immutable documents");
