@@ -22,3 +22,8 @@ No financial advice, market reaction claim, AI generation, new advertising, exte
 ## Post-merge CPI source exception
 
 Official BLS notice https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm states that most October 2025 indexes were not published, preventing the corresponding October 2026 annual calculation. This makes the November 2026 preceding annual comparator unavailable even when that November's own year-ago observation exists. Added an explicit failed/evidence-gap discovery outcome and realistic missing-row fixture; no interpolation, substituted comparator or invented annual-rate direction. Scheduler must stay paused until this correction's release is verified. No publication approval has been supplied.
+
+
+## Production Cloudflare fetch correction
+
+Independent production verification found 503 on the hub and sitemap despite public PostgREST returning an empty approved projection. The runtime uses compatibility date 2026-10-10 with no flags. Cloudflare documents that `redirect: "error"` needs `fetch_redirect_error` (default only from 2026-12-22). Scoped public-store fetch now uses `manual` and still rejects all non-2xx responses including redirects; no site-wide compatibility change or fake empty fallback. Added acceptance tests for manual mode, 302 and 503. Source: https://developers.cloudflare.com/workers/runtime-apis/request/ .

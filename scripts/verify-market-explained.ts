@@ -141,3 +141,12 @@ assert.equal(comparisonGap.document,null);assert.equal(comparisonGap.status,"fai
 assert.match(comparisonGap.detail,/year-ago comparison data is missing/);
 assert.doesNotMatch(comparisonGap.detail,/significance threshold/);
 console.log("PASS CPI unavailable historical comparison remains an explicit evidence gap, not inferred inflation or low significance");
+
+
+import { readMarketPublications } from "../functions/_shared/marketExplainedPublic";
+let publicReadOptions:RequestInit|undefined;
+assert.deepEqual(await readMarketPublications(async(_input,init)=>{publicReadOptions=init;return Response.json([]);}),[]);
+assert.equal(publicReadOptions?.redirect,"manual");
+await assert.rejects(()=>readMarketPublications(async()=>new Response(null,{status:302,headers:{Location:"https://example.com"}})),/Public store unavailable/);
+await assert.rejects(()=>readMarketPublications(async()=>new Response("failure",{status:503})),/Public store unavailable/);
+console.log("PASS public-store fetch uses compatible manual redirects and fails closed on redirects/upstream errors");
