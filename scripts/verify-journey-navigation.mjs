@@ -20,7 +20,7 @@ const header = navigation.match(/const navItems = \[([\s\S]*?)\];/)?.[1] ?? "";
 const primary = [...header.matchAll(/to: "([^"]+)", label: "([^"]+)"/g)].map(m => [m[1],m[2]]);
 assert.deepEqual(primary, [
   ["/","Home"], ["/learn","Learn"], ["/trade","Trade"],
-  ["/portfolio","Portfolio"], ["/newsletter","Newsletter"]
+  ["/portfolio","Portfolio"], ["/newsletter","Newsletter"], ["/market-explained","Market Explained"]
 ], "Primary navigation follows the beginner learning journey without clutter");
 
 const more = navigation.match(/const moreGroups = \[([\s\S]*?)\];/)?.[1] ?? "";
