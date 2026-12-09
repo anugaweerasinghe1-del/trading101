@@ -88,6 +88,7 @@ export function Navigation() {
     { to: "/trade", label: "Trade", icon: BarChart3 },
     { to: "/portfolio", label: "Portfolio", icon: Wallet },
     { to: "/newsletter", label: "Newsletter", icon: Mail },
+    { to: "/market-explained", label: "Market Explained", icon: TrendingUp },
   ];
   const moreGroups = [
     { label: "Explore", items: [
@@ -148,7 +149,7 @@ export function Navigation() {
                       : "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]"
                   )}
                  asChild key={item.to}>
-<Link to={item.to} aria-current={isActive(item.to) ? "page" : undefined}>
+<Link to={item.to} reloadDocument={item.to === "/market-explained"} aria-current={isActive(item.to) ? "page" : undefined}>
                   <item.icon className="w-[18px] h-[18px] mr-2" />
                   {item.label}
                 </Link>
@@ -173,7 +174,7 @@ export function Navigation() {
                     {group.items.map(item => (
                       <DropdownMenuItem key={item.to} asChild
                         className={cn("rounded-md cursor-pointer text-[14px] min-h-9 py-1.5", isActive(item.to) && "bg-primary/10 text-primary")}>
-                        <Link to={item.to} aria-current={isActive(item.to) ? "page" : undefined}>
+                        <Link to={item.to} reloadDocument={item.to === "/market-explained"} aria-current={isActive(item.to) ? "page" : undefined}>
                           <item.icon className="mr-2.5 h-4 w-4 shrink-0" /> {item.label}
                         </Link>
                       </DropdownMenuItem>
@@ -278,7 +279,7 @@ export function Navigation() {
                     : "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]"
                 )}
                asChild key={item.to}>
-<Link to={item.to} aria-current={isActive(item.to) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}>
+<Link to={item.to} reloadDocument={item.to === "/market-explained"} aria-current={isActive(item.to) ? "page" : undefined} onClick={() => setMobileMenuOpen(false)}>
                 <item.icon className="w-4 h-4 mr-3" />
                 {item.label}
               </Link>
