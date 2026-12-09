@@ -98,7 +98,8 @@ export function evidenceFromApi(release: Release, raw: unknown, now: Date): Evid
     values.set(p,n);
   }
   // The data API must actually have caught up to the release; a stale series is not news.
-  if([...values.keys()].sort().at(-1)!==release.period)return null;
+  const periods=[...values.keys()].sort();
+  if(periods[periods.length-1]!==release.period)return null;
   const current=values.get(release.period),previous=values.get(periodBefore(release.period,1));
   if(current===undefined||previous===undefined)return null;
   const e:Evidence={...release,current,previous,checkedOn:colomboDay(now)};
