@@ -16,7 +16,10 @@ export async function discover(now:Date,excludeKeys:Set<string>,excludeTopics:Se
  const raw=JSON.parse(await officialText("https://api.bls.gov/publicAPI/v1/timeseries/data/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({seriesid:releases.map(r=>SERIES[r.topic].id),startyear:String(year-2),endyear:String(year)})}));
  const evidence=releases.map(r=>evidenceFromApi(r,raw,now));
  const lagging=evidence.filter(e=>!e).length;
+ // A published CPI release can lack a historical comparison (e.g. October 2025).
+ // That is an evidence gap, not proof of a small change; never interpolate it.
+ const missingComparison=evidence.filter(e=>e?.topic==="cpi"&&(!Number.isFinite(e.yearAgo)||!Number.isFinite(e.previousYearAgo)||!e.yearAgo||!e.previousYearAgo)).length;
  const documents=evidence.flatMap(e=>{const doc=e&&buildMarketDocument(e);return doc&&validMarketDocument(doc)?[doc]:[];});
  documents.sort((a,b)=>b.evidence.releasedOn.localeCompare(a.evidence.releasedOn)||TOPICS.indexOf(a.topic)-TOPICS.indexOf(b.topic));
- return {document:documents[0]??null,status:documents.length?"candidate":lagging||unavailable?"failed":"skipped",detail:documents.length?"Selected verified recent release"+(unavailable?"; some other source pairs were unavailable.":"."):lagging?"Official release found, but its data is missing, invalid or not yet current. Retry at the next scheduled attempt.":unavailable?"No significant candidate verified; some source pairs were unavailable.":"Verified releases did not meet the editorial significance threshold."};
+ return {document:documents[0]??null,status:documents.length?"candidate":lagging||unavailable||missingComparison?"failed":"skipped",detail:documents.length?"Selected verified recent release"+(unavailable||missingComparison?"; some other source pairs or historical comparisons were unavailable.":"."):missingComparison?"Official CPI release verified, but required year-ago comparison data is missing. No annual-rate change was inferred.":lagging?"Official release found, but its data is missing, invalid or not yet current. Retry at the next scheduled attempt.":unavailable?"No significant candidate verified; some source pairs were unavailable.":"Verified releases did not meet the editorial significance threshold."};
 }

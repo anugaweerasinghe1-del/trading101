@@ -126,3 +126,18 @@ try{
  assert.equal((await marketRoute({request:new Request("https://branch.tradehq-preview.pages.dev/market-explained/"+doc.slug)})).status,404);
 }finally{globalThis.fetch=originalFetch;}
 console.log("PASS injectable discovery: real candidate, stale/repeated/insignificant skip, upstream failure, API lag, cooldown and isolated previews");
+
+
+// BLS explicitly could not publish most October 2025 CPI indexes. A November
+// release may have its own year-ago index but no preceding annual comparator.
+// Official notice: https://www.bls.gov/cpi/notices/2026/12m-changes-202610.htm
+const cpiNovember="<pre>Transmission of material in this release is embargoed until 8:30 a.m. (ET) Thursday, December 10, 2026 CONSUMER PRICE INDEX - NOVEMBER 2026</pre>";
+const cpiArchive='<a href="/news.release/archives/cpi_12102026.htm">archive</a>';
+const cpiMissing={status:"REQUEST_SUCCEEDED",Results:{series:[{seriesID:"CUUR0000SA0",data:[
+ {year:"2026",period:"M11",value:"103"},{year:"2026",period:"M10",value:"104"},{year:"2025",period:"M11",value:"100"}
+]}]}};
+const comparisonGap=await discover(new Date("2026-12-12T00:00:00Z"),new Set(),new Set(["empsit","ppi"]),async url=>url.includes("api.bls.gov")?JSON.stringify(cpiMissing):url.includes(".nr0.htm")?cpiNovember:cpiArchive);
+assert.equal(comparisonGap.document,null);assert.equal(comparisonGap.status,"failed");
+assert.match(comparisonGap.detail,/year-ago comparison data is missing/);
+assert.doesNotMatch(comparisonGap.detail,/significance threshold/);
+console.log("PASS CPI unavailable historical comparison remains an explicit evidence gap, not inferred inflation or low significance");
