@@ -58,6 +58,7 @@ const include = [
   "/auth", "/reset-password", "/admin", "/admin/*",
   "/trader/*", "/trade/*", "/challenge", "/challenge/*",
   "/courses/*", "/course-sitemap.xml", "/learn/article/*",
+  "/market-explained", "/market-explained/*", "/market-explained-sitemap.xml",
   "/api/contact", "/api/fx-reference", ...RETIRED_MEDIA_PATHS
 ];
 if (include.length > 100 || include.some((x) => x.length > 100)) {
