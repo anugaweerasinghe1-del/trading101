@@ -81,3 +81,7 @@ verify_jwt = false
 # Public endpoint responds only with separately opted-in verified awards.
 # All owner writes independently verify a Supabase Auth user JWT in the handler.
 verify_jwt = false
+
+[functions.market-explained-editor]
+# Independently validates the master key, registered owner session or isolated scheduler token.
+verify_jwt = false

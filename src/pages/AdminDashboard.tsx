@@ -47,6 +47,7 @@ export default function AdminDashboard() {
   const [courses, setCourses] = useState<EditorialQueueCount | null>(null);
   const [dailyBanks, setDailyBanks] = useState<EditorialQueueCount | null>(null);
   const [newsletterEdits, setNewsletterEdits] = useState<EditorialQueueCount | null>(null);
+  const [marketStatus, setMarketStatus] = useState<{ enabled: boolean; pending: boolean } | null>(null);
   const [deskWarnings, setDeskWarnings] = useState<string[]>([]);
   const [daily, setDaily] = useState<DailyStatus | null>(null);
   const [courseStatus, setCourseStatus] = useState<CourseStatus | null>(null);
@@ -93,9 +94,10 @@ export default function AdminDashboard() {
       supabase.functions.invoke("newsletter-editor", { body: { action: "list", ...draftCountOptions }, headers: { "x-admin-key": key } }),
       // Readiness does not invoke Gemini or reserve the daily provider attempt.
       supabase.functions.invoke("admin-agent-chat", { body: { action: "status" }, headers: { "x-admin-key": key } }),
+      supabase.functions.invoke("market-explained-editor", { body: { action: "status" }, headers: { "x-admin-key": key } }),
     ] as const);
     guard.assert();
-    const [settings, drafts, practice, result, banks, subscriberStatus, newsletterDrafts, chat] = feeds;
+    const [settings, drafts, practice, result, banks, subscriberStatus, newsletterDrafts, chat, market] = feeds;
     const warnings: string[] = [];
     if (settings.status === "fulfilled" && typeof settings.value?.enabled === "boolean") setCourseStatus(settings.value);
     else { setCourseStatus(null); warnings.push("Course generation status is temporarily unavailable."); }
@@ -127,6 +129,9 @@ export default function AdminDashboard() {
     if (chatCode === 'CONFIGURED_NOT_TESTED' || chatCode === 'PILOT_PAUSED')
       setChatReadiness(chatCode);
     else { setChatReadiness(null); warnings.push("Admin AI chatbot readiness is temporarily unavailable."); }
+    const marketData = market.status === "fulfilled" && !market.value.error && !market.value.data?.error ? market.value.data?.data : null;
+    if (typeof marketData?.enabled === "boolean" && typeof marketData?.pending === "boolean") setMarketStatus(marketData);
+    else { setMarketStatus(null); warnings.push("Market Explained status is temporarily unavailable."); }
     setDeskWarnings(warnings);
     if (warnings.length === feeds.length) {
       setError("Dashboard data refresh failed.");
@@ -260,7 +265,7 @@ export default function AdminDashboard() {
     <div className="mx-auto max-w-6xl space-y-7">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div><p className="text-xs tracking-[0.2em] text-primary uppercase mb-2">TradeHQ · private workspace</p><h1 className="text-3xl font-semibold">Admin dashboard</h1><p className="text-sm text-muted-foreground mt-2">Editorial controls, community moderation, automated checks and proposed improvements in one place.</p></div>
-        <div className="flex gap-3">{unlocked && <button type="button" onClick={() => { scope.invalidate(); pending.current = false; setBusy(false); setCheckedAt(null); setError(""); setUnlocked(false); setKey(""); setCourses(null); setDailyBanks(null); setNewsletterEdits(null); setDeskWarnings([]); setDaily(null); setCourseStatus(null); setChatReadiness(null); setReviews(null); setNewsletterSummary(null); setIssues([]); setRun(null); setCodeRun(null); setCollectorRun(null); setPreviousSuccess(null); setPreviousFailure(null); setPreviousCodeFailure(null); setProposals([]); setAgentError(""); setLastGitHubChecked(null); setJobHistory([]); setJobHistoryError(""); setDeploymentChecks(null); }} className="rounded-xl border border-border px-4 py-2 flex items-center gap-2 text-sm"><Lock className="w-4 h-4"/> Lock</button>}<Link to="/" className={linkStyle}>View website <ExternalLink className="h-3 w-3"/></Link></div>
+        <div className="flex gap-3">{unlocked && <button type="button" onClick={() => { scope.invalidate(); pending.current = false; setBusy(false); setCheckedAt(null); setError(""); setUnlocked(false); setKey(""); setCourses(null); setDailyBanks(null); setNewsletterEdits(null); setMarketStatus(null); setDeskWarnings([]); setDaily(null); setCourseStatus(null); setChatReadiness(null); setReviews(null); setNewsletterSummary(null); setIssues([]); setRun(null); setCodeRun(null); setCollectorRun(null); setPreviousSuccess(null); setPreviousFailure(null); setPreviousCodeFailure(null); setProposals([]); setAgentError(""); setLastGitHubChecked(null); setJobHistory([]); setJobHistoryError(""); setDeploymentChecks(null); }} className="rounded-xl border border-border px-4 py-2 flex items-center gap-2 text-sm"><Lock className="w-4 h-4"/> Lock</button>}<Link to="/" className={linkStyle}>View website <ExternalLink className="h-3 w-3"/></Link></div>
       </header>
       {!unlocked ? <form onSubmit={unlock} className="max-w-md rounded-2xl border border-border bg-card p-6 space-y-5">
         <div className="flex gap-3 items-center"><ShieldCheck className="w-6 h-6 text-primary"/><h2 className="font-semibold">Verify administrator access</h2></div>
@@ -287,6 +292,7 @@ export default function AdminDashboard() {
             <p className="text-xs text-muted-foreground">Verified opt-in only. Owner approval and a separate send action are required.</p>
             <Link className={linkStyle} to="/admin/newsletter">Open Newsletter Desk →</Link>
           </section>
+          <section className={card}><Activity className="w-6 h-6 text-primary"/><h3 className="font-semibold">Market Explained</h3><p className="text-sm font-medium">{marketStatus ? (marketStatus.pending ? "One edition awaiting approval" : "No current draft awaiting approval") : "Editorial status unavailable"}</p><p className="text-xs text-muted-foreground">{marketStatus ? (marketStatus.enabled ? "Discovery enabled" : "Discovery paused") : "Schedule unavailable"} · Mon / Wed / Sat, 05:00 Sri Lanka. Maximum one edition per week.</p><Link className={linkStyle} to="/admin/market-explained">Review &amp; approve edition →</Link></section>
           <section className={card}><CalendarCheck className="w-6 h-6 text-primary"/><h3 className="font-semibold">Daily practice</h3><p className="text-2xl font-semibold">{dailyPreparedCount !== null ? `${dailyPreparedCount}/50` : "—"} <span className="text-sm font-normal text-muted-foreground">cases prepared for the next bank</span></p><p className="text-xs text-muted-foreground">{daily ? (daily.enabled ? "Schedule enabled" : "Schedule paused") : "Schedule unavailable"} · Next due {daily?.nextDue || "unknown"}</p>{daily?.lastError && <p className="text-xs text-amber-400">{daily.lastError}</p>}<Link className={linkStyle} to="/admin/daily">Review questions and schedule →</Link></section>
           <section className={card}><Bot className="w-6 h-6 text-primary"/><h3 className="font-semibold">Admin chatbot</h3>
             <p className="text-sm font-medium">{chatReadiness === 'CONFIGURED_NOT_TESTED'

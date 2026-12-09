@@ -41,6 +41,7 @@ function esc(s: string): string {
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/markets", label: "Markets" },
+  { href: "/market-explained", label: "Market Explained" },
   { href: "/trade", label: "Practice desk" },
   { href: "/courses", label: "Courses" },
   { href: "/learn", label: "Learn" },
