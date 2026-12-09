@@ -50,6 +50,8 @@ const AdminDaily = lazy(() => import("./pages/AdminDaily"));
 const AdminCourses = lazy(() => import("./pages/AdminCourses"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const AdminNewsletter = lazy(() => import("./pages/AdminNewsletter"));
+const AdminMarketExplained = lazy(() => import("./pages/AdminMarketExplained"));
+const MarketExplainedFallback = lazy(() => import("./pages/MarketExplainedFallback"));
 const NewsletterPage = lazy(() => import("./pages/NewsletterPage"));
 const AdminAIAssistant = lazy(() => import("./pages/AdminAIAssistant"));
 const Roadmap = lazy(() => import("./pages/Roadmap"));
@@ -240,6 +242,8 @@ function AnimatedRoutes() {
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/challenge" element={<Challenge />} />
           <Route path="/challenge/:code" element={<Challenge />} />
+          <Route path="/market-explained" element={<MarketExplainedFallback />} />
+          <Route path="/market-explained/:slug" element={<MarketExplainedFallback />} />
           <Route path="/newsletter" element={<NewsletterPage />} />
           <Route path="/newsletter/confirm" element={<NewsletterPage />} />
           <Route path="/newsletter/unsubscribe" element={<NewsletterPage />} />
@@ -259,6 +263,7 @@ function AnimatedRoutes() {
           <Route path="/admin/reviews" element={<AdminReviews />} />
           <Route path="/admin/daily" element={<AdminDaily />} />
           <Route path="/admin/newsletter" element={<AdminNewsletter />} />
+          <Route path="/admin/market-explained" element={<AdminMarketExplained />} />
           <Route path="/admin/courses" element={<AdminCourses />} />
 
           {/* CATCH-ALL */}
