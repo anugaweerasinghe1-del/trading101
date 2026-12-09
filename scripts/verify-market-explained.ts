@@ -98,3 +98,31 @@ assert.match(readFileSync("src/components/Navigation.tsx","utf8"),/reloadDocumen
 assert.match(readFileSync("src/pages/AdminDashboard.tsx","utf8"),/to="\/admin\/market-explained"/);
 assert.match(readFileSync("public/robots.txt","utf8"),/Sitemap: https:\/\/www\.thetradehq\.com\/market-explained-sitemap\.xml/);
 console.log("PASS Market Explained approved-only HTML, stable hub metadata, archive canonical, actual dates, XSS escaping, empty and failure handling, dynamic sitemap, ad exclusion and owner/schedule boundary assertions");
+
+
+import { discover } from "../supabase/functions/_shared/marketExplainedDiscovery";
+const freshNow=new Date("2026-12-09T00:00:00Z");
+const onlyJobs=new Set(["cpi","ppi"]);
+const source=(api:unknown)=>async(url:string)=>url.includes("api.bls.gov")?JSON.stringify(api):url.includes(".nr0.htm")?html:archive;
+const candidate=await discover(freshNow,new Set(),onlyJobs,source(response));
+assert.equal(candidate.status,"candidate");assert.ok(candidate.document);
+const quiet=await discover(new Date("2026-12-20T12:00:00Z"),new Set(),onlyJobs,source(response));
+assert.equal(quiet.status,"skipped");assert.equal(quiet.document,null);
+const failed=await discover(freshNow,new Set(),onlyJobs,async()=>{throw Error("offline fixture");});
+assert.equal(failed.status,"failed");assert.equal(failed.document,null);
+const lag=await discover(freshNow,new Set(),onlyJobs,source({status:"REQUEST_SUCCEEDED",Results:{series:[]}}));
+assert.equal(lag.status,"failed");assert.match(lag.detail,/not yet current/);
+const modest=structuredClone(response);modest.Results[0].series[0].data[0].value="4.3";
+assert.equal((await discover(freshNow,new Set(),onlyJobs,source(modest))).status,"skipped");
+assert.equal((await discover(freshNow,new Set(["empsit:2026-11"]),onlyJobs,source(response))).status,"skipped");
+let requested=0;
+assert.equal((await discover(freshNow,new Set(),new Set(["cpi","ppi","empsit"]),async()=>{requested++;throw Error("must not fetch");})).status,"skipped");
+assert.equal(requested,0);
+const partial=await discover(freshNow,new Set(),new Set(["ppi"]),async url=>{if(url.includes("cpi"))throw Error("one source unavailable");return source(response)(url);});
+assert.equal(partial.status,"candidate");assert.match(partial.detail,/other source pairs/);
+globalThis.fetch=async()=>{throw Error("Preview must not read production records");};
+try{
+ assert.equal((await marketRoute({request:new Request("https://branch.tradehq-preview.pages.dev/market-explained")})).status,200);
+ assert.equal((await marketRoute({request:new Request("https://branch.tradehq-preview.pages.dev/market-explained/"+doc.slug)})).status,404);
+}finally{globalThis.fetch=originalFetch;}
+console.log("PASS injectable discovery: real candidate, stale/repeated/insignificant skip, upstream failure, API lag, cooldown and isolated previews");

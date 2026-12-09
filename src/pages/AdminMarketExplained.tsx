@@ -75,7 +75,7 @@ export default function AdminMarketExplained(){
     </form>:<>
     <section className={card}>
      <div className="flex justify-between gap-3 flex-wrap items-center"><h2 className="font-semibold text-xl">Weekly pipeline</h2><Button variant="outline" onClick={load} disabled={busy}>Refresh</Button></div>
-     {desk?<><p className="text-sm">Week beginning <strong>{formatDate(desk.currentWeek)}</strong> · <strong>{desk.enabled?"Schedule enabled":"Schedule paused"}</strong></p><p className="text-sm text-muted-foreground">Monday, Wednesday and Saturday at 05:00 Sri Lanka time. Once a draft is selected, all later attempts for that week skip. No qualifying event means no new edition. The previous approved publication stays online.</p><Button variant="outline" disabled={busy} onClick={()=>write("set-enabled",{enabled:!desk.enabled})}>{desk.enabled?"Pause discovery":"Enable discovery"}</Button></>:<p role="status" className="text-muted-foreground">No verified current snapshot. Refresh to load the editorial desk.</p>}
+     {desk?<><p className="text-sm">Week beginning <strong>{formatDate(desk.currentWeek)}</strong> · <strong>{desk.enabled?"Schedule enabled":"Schedule paused"}</strong></p><p className="text-sm text-muted-foreground">Monday, Wednesday and Saturday at 05:00 Sri Lanka time. Once a draft is selected, all later attempts for that week skip. No qualifying event means no new edition. A source or database failure is reported separately below, not counted as a quiet news day. The previous approved publication stays online.</p><Button variant="outline" disabled={busy} onClick={()=>write("set-enabled",{enabled:!desk.enabled})}>{desk.enabled?"Pause discovery":"Enable discovery"}</Button></>:<p role="status" className="text-muted-foreground">No verified current snapshot. Refresh to load the editorial desk.</p>}
     </section>
     {desk&&<>
      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
@@ -90,7 +90,7 @@ export default function AdminMarketExplained(){
        </>:<div><h2 className="text-xl font-semibold">Nothing awaiting review</h2><p className="mt-2 text-sm text-muted-foreground">A qualifying event will appear here after a successful scheduled discovery. No placeholder article will be published.</p></div>}
       </section>
      </div>
-     <section className={card}><h2 className="text-xl font-semibold">Recent scheduled attempts</h2>{desk.attempts.length?desk.attempts.map(a=><div key={a.attempt_day} className="border-t border-border pt-3"><p className="text-sm font-medium">{formatDate(a.attempt_day)} · {a.status}</p><p className="text-sm text-muted-foreground">{a.detail||"Attempt started; final result not recorded yet."}</p></div>):<p className="text-sm text-muted-foreground">No recorded attempts yet.</p>}</section>
+     <section className={card}><h2 className="text-xl font-semibold">Recent scheduled attempts</h2>{desk.attempts.length?desk.attempts.map(a=><div key={a.attempt_day} className="border-t border-border pt-3"><p className="text-sm font-medium">{formatDate(a.attempt_day)} · {a.status}</p><p className="text-sm text-muted-foreground">{a.detail||"Attempt started; final result not recorded yet."}</p>{a.status==="failed"&&<p className="text-sm text-destructive">Discovery needs attention. The previous publication is unchanged; the next scheduled attempt can try again.</p>}</div>):<p className="text-sm text-muted-foreground">No recorded attempts yet.</p>}</section>
     </>}
    </>}
   </main>

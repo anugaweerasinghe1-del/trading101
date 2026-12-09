@@ -1,6 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
-import { TOPICS, SERIES, colomboDay, colomboWeek, isScheduledDay, releaseFromHtml, evidenceFromApi, buildMarketDocument, validMarketDocument, type MarketDocument } from "../_shared/marketExplained.ts";
+import { colomboDay, colomboWeek, isScheduledDay, validMarketDocument, type MarketDocument } from "../_shared/marketExplained.ts";
+
+import { discover } from "../_shared/marketExplainedDiscovery.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{auth:{persistSession:false}});
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type, x-admin-key, x-market-scheduler","Access-Control-Allow-Methods":"POST, OPTIONS"};
@@ -23,24 +25,6 @@ async function officialText(url:string,init:RequestInit={}){
   for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>1500000)throw Error("Source too large");out+=decoder.decode(value,{stream:true});}
   return out+decoder.decode();
  }finally{try{await reader.cancel()}catch{/* stream complete */}}
-}
-async function discover(now:Date,excludeKeys:Set<string>,excludeTopics:Set<string>){
- // Fixed official release routes and archive indexes. No untrusted URLs or publisher text passed into generation.
- const results=await Promise.allSettled(TOPICS.filter(t=>!excludeTopics.has(t)).map(async topic=>{
-  const [html,archive]=await Promise.all([
-   officialText("https://www.bls.gov/news.release/"+topic+".nr0.htm"),
-   officialText("https://www.bls.gov/bls/news-release/"+topic+".htm")
-  ]);
-  return releaseFromHtml(topic,html,archive,now);
- }));
- const releases=results.flatMap(r=>r.status==="fulfilled"&&r.value?[r.value]:[]).filter(r=>!excludeKeys.has(r.topic+":"+r.period));
- const unavailable=results.filter(r=>r.status==="rejected").length;
- if(!releases.length)return {document:null,detail:unavailable?"No eligible verified release; "+unavailable+" source pair(s) unavailable.":"No fresh, non-repeated release with a verified permanent archive."};
- const year=now.getUTCFullYear();
- const raw=JSON.parse(await officialText("https://api.bls.gov/publicAPI/v1/timeseries/data/",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({seriesid:releases.map(r=>SERIES[r.topic].id),startyear:String(year-2),endyear:String(year)})}));
- const documents=releases.flatMap(r=>{const e=evidenceFromApi(r,raw,now);const doc=e&&buildMarketDocument(e);return doc&&validMarketDocument(doc)?[doc]:[];});
- documents.sort((a,b)=>b.evidence.releasedOn.localeCompare(a.evidence.releasedOn)||TOPICS.indexOf(a.topic)-TOPICS.indexOf(b.topic));
- return {document:documents[0]??null,detail:documents.length?"Selected verified recent release"+(unavailable?"; some other source pairs were unavailable.":"."):"No candidate passed data freshness and significance checks."};
 }
 async function history(now:Date){
  const week=colomboWeek(now);
@@ -68,8 +52,8 @@ async function generate(now:Date){
   const {data:existing,error}=await db.from("market_explained_editions").select("week_of").eq("week_of",week).maybeSingle();
   if(error)throw Error("Could not inspect weekly slot");
   if(existing)return await finish("skipped","This week already has a selected edition; no additional research or publication.");
-  const prior=await history(now),result=await discover(now,prior.keys,prior.topics);
-  if(!result.document)return await finish("skipped",result.detail);
+  const prior=await history(now),result=await discover(now,prior.keys,prior.topics,officialText);
+  if(!result.document)return await finish(result.status,result.detail);
   const doc=result.document;
   const {error:insertError}=await db.from("market_explained_editions").insert({week_of:week,event_key:doc.eventKey,topic:doc.topic,document:doc,status:"draft"});
   if(insertError?.code==="23505")return await finish("skipped","Duplicate release or already selected weekly slot.");
@@ -92,8 +76,8 @@ Deno.serve(async req=>{
    const {data:authorized,error:authError}=await db.rpc("market_explained_scheduler_authorized",{p_token:token});
    if(authError||authorized!==true)return error("Unauthorized",401);
    if(action==="preview-sources"){
-    const now=new Date(),prior=await history(now),result=await discover(now,prior.keys,prior.topics);
-    return reply({data:{status:result.document?"candidate":"skipped",detail:result.detail,document:result.document,published:false}});
+    const now=new Date(),prior=await history(now),result=await discover(now,prior.keys,prior.topics,officialText);
+    return reply({data:{status:result.status,detail:result.detail,document:result.document,published:false}});
    }
    return reply({data:await generate(new Date())});
   }
