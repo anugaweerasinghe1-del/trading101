@@ -46,6 +46,17 @@ assert.match(renderMarketPage(rows)!,/Previous editions/);
 assert.equal(marketMeta(rows)?.title,marketMeta([publication])?.title);
 assert.match(renderMarketPage([publication])!,/Latest edition/);
 const article=renderMarketPage(rows,doc.slug)!;
+for(const [page,current] of [[renderMarketPage([])!,"page"],[article,"location"]] as const){
+ const nav=page.match(/<nav aria-label="Main navigation">.*?<\/nav>/)?.[0];
+ assert.ok(nav);
+ assert.match(nav,/<details class="mobile-nav"><summary>Menu<\/summary>/);
+ assert.match(nav,/<a class="brand" href="\/" aria-label="TradeHQ home">/);
+ for(const path of ["/","/learn","/courses","/trade","/markets","/portfolio","/market-explained"]){
+  assert.equal(nav.split('href="'+path+'"').length-1,path==="/"?3:2,"path is present in desktop and mobile menus: "+path);
+ }
+ assert.equal(nav.split('href="/market-explained" aria-current="'+current+'"').length-1,2);
+ assert.doesNotMatch(nav,/<script|role="menu"|aria-expanded=/);
+}
 assert.ok(article.includes(doc.sections[0].paragraphs[0]));
 assert.ok(article.includes('rel="canonical" href="https://www.thetradehq.com/market-explained/'+doc.slug+'"'));
 assert.ok(article.includes('<title>'+doc.title+' | TradeHQ</title>'));
