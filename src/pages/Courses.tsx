@@ -273,6 +273,25 @@ export default function Courses() {
           </section>
 
           {/* Tracks */}
+          <Card className="mb-8 grid items-center gap-5 border-emerald-500/30 bg-emerald-500/5 p-5 sm:grid-cols-[1fr_13rem] sm:p-6">
+            <section aria-labelledby="first-course-certificate-title">
+              <h2 id="first-course-certificate-title" className="text-xl font-semibold">First Course Certificate</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Sign in, choose one TradeHQ Foundations course and score at least 4/5 on each of its required checkpoints.
+                Then claim your free PDF certificate. A regular course badge is separate; neither is a professional credential.
+              </p>
+              <Link to="/achievements#course-certificates" className={secondaryAction + " mt-4"}>
+                Browse Foundations courses <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </section>
+            <figure aria-label="Sample certificate preview" className="m-0 rounded-lg border border-emerald-500/40 bg-background px-4 py-4 text-center">
+              <figcaption className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Sample</figcaption>
+              <Award className="mx-auto my-2 h-7 w-7 text-emerald-400" aria-hidden="true" />
+              <p className="text-xs text-muted-foreground">TradeHQ Foundations</p>
+              <p className="mt-1 text-sm font-semibold">First Course Certificate</p>
+            </figure>
+          </Card>
+
           <section id="tracks" className="mb-16">
             <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
               <h2 ref={courseHeading} tabIndex={-1} className="text-2xl md:text-3xl font-bold flex items-center gap-3">
