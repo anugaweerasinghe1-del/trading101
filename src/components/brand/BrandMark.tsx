@@ -1,5 +1,8 @@
 import { cn } from "@/lib/utils";
 
+import { ChristmasBrandIcon } from "@/components/christmas/ChristmasDecorations";
+import { christmasSeason } from "@/lib/christmasSeason";
+
 interface BrandMarkProps {
   className?: string;
   /** Render the wordmark next to the symbol (defaults off — symbol-only like Apple/Nike) */
@@ -21,7 +24,7 @@ export function BrandMark({ className, showWordmark = false, size = "md" }: Bran
 
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <svg
+      {christmasSeason.enabled ? <ChristmasBrandIcon className={symbolSize} /> : <svg
         viewBox="0 0 64 64"
         xmlns="http://www.w3.org/2000/svg"
         className={cn(symbolSize, "shrink-0")}
@@ -57,7 +60,7 @@ export function BrandMark({ className, showWordmark = false, size = "md" }: Bran
         />
         {/* Apex node */}
         <circle cx="50" cy="18" r="3.5" fill="#00E396" />
-      </svg>
+      </svg>}
       {showWordmark && (
         <span
           className={cn(wordSize, "font-semibold tracking-tight text-foreground")}

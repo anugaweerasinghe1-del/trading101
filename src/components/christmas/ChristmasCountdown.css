@@ -1,0 +1,46 @@
+.christmas-mystery {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  background: #121b16;
+  color: #fff9ec;
+  min-height: min(54rem, 90svh);
+  padding: clamp(2rem, 6vw, 6rem);
+}
+.christmas-mystery-photo, .christmas-mystery::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.christmas-mystery-photo { object-fit: cover; object-position: 65% center; z-index: -2; }
+.christmas-mystery::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(90deg, #101713f5, #101713df 42%, transparent 90%),
+    linear-gradient(0deg, #101713d9, transparent 80%);
+}
+.christmas-mystery-copy { max-width: 38rem; display: grid; gap: 1rem; }
+.christmas-mystery-copy h1, .christmas-mystery-copy p { margin: 0; }
+.christmas-mystery-copy h1 {
+  font: 500 clamp(3rem, 7vw, 6.5rem)/.98 Georgia, serif;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.christmas-mystery-deck { font: italic clamp(1.35rem, 3vw, 2rem)/1.25 Georgia, serif; color: #f4d8a2; }
+.christmas-mystery-gate { border-block: 1px solid #c3a87980; padding-block: 1.15rem; }
+.christmas-mystery-clock { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: .75rem; }
+.christmas-mystery-clock > div { font-size: .8rem; }
+.christmas-mystery-clock strong {
+  display: block;
+  font: 400 clamp(2rem, 5vw, 3.75rem)/1.1 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.christmas-mystery-gate button { min-height: 44px; text-decoration: underline; color: inherit; }
+.christmas-mystery-gate button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 48rem) {
+  .christmas-mystery { padding: clamp(5rem, 15svh, 8rem) 1.25rem max(3rem, env(safe-area-inset-bottom)); }
+  .christmas-mystery-photo { object-position: 94% center; }
+  .christmas-mystery::before { background: linear-gradient(to bottom, transparent, #101713eb 29%, #101713 90%); }
+}
