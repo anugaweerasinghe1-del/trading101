@@ -705,6 +705,16 @@ async function main(){
     assert.equal(await devtools.evaluate("!!document.getElementById('closed-trade-breakdown')"),false,"do not guess the missing buy basis");
     await devtools.evaluate("localStorage.removeItem('tradehq_portfolio')");
     console.log('ISOLATED_GUEST_ORDER_PASS: compiled asset-page buy/sell, persisted review, price and fees breakdown, and safe missing-history fallback; loopback only.');
+    for (const width of [1440, 390]) {
+      await devtools.send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});
+      await loadDocument(origin+"/courses");
+      await wait(()=>devtools.evaluate("!!document.getElementById('first-course-certificate-title')"),"Courses certificate preview at "+width);
+      assert.equal(await devtools.evaluate("document.querySelector('figure[aria-label=\"Sample certificate preview\"] figcaption').textContent"),"Sample");
+      assert.equal(await devtools.evaluate("document.documentElement.scrollWidth<=innerWidth"),true,"Courses must not overflow at "+width);
+      await devtools.evaluate("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Browse Foundations courses').click()");
+      await wait(()=>devtools.evaluate("location.pathname==='/achievements' && location.hash==='#course-certificates' && document.activeElement?.id==='foundations-programme-title'"),"Genuine certificate programme destination");
+    }
+    await devtools.send('Emulation.clearDeviceMetricsOverride');
     await loadDocument(origin+"/achievements");
     await wait(()=>devtools.evaluate("document.querySelector('main h1')?.textContent==='My Trophy Cabinet'"),"guest private Trophy Cabinet");
     await wait(()=>devtools.evaluate("document.body.textContent.includes('Sign-in required')"),"guest trophy cannot read trade evidence");
@@ -894,7 +904,13 @@ async function main(){
     const downloadPath=join(temp,'certificate-download');
     mkdirSync(downloadPath);
     await devtools.send('Page.setDownloadBehavior',{behavior:'allow',downloadPath});
-    await programmeClick('First Course Certificate');
+    for (const width of [1440, 390]) {
+      await devtools.send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<600});
+      await programmeClick('Claim your certificate');
+      await wait(()=>devtools.evaluate("document.activeElement?.id==='foundation-certificates-heading' && !!document.querySelector('input[autocomplete=name]')"),"Completion shortcut opens the private certificate at "+width);
+      assert.equal(certificateIssues,0,"Opening the claim must not issue a certificate");
+    }
+    await devtools.send('Emulation.clearDeviceMetricsOverride');
     const nameField=programme+".querySelector('input[autocomplete=name]')";
     await wait(()=>devtools.evaluate("!!"+nameField),'Certificate recipient name review');
     await devtools.evaluate("(()=>{const input="+nameField+";Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,'මායා පෙරේරා');input.dispatchEvent(new Event('input',{bubbles:true}));})()");
