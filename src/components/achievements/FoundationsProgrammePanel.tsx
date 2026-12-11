@@ -114,6 +114,8 @@ export function FoundationsProgrammePanel() {
 function Programme({ userId, token }: { userId: string; token: string }) {
   const queryClient = useQueryClient();
   const [openCheckpoint, setOpenCheckpoint] = useState<string | null>(null);
+  const [selectedCertificate, selectCertificate] = useState<CertificateMilestone | null>(null);
+  const certificateHeading = useRef<HTMLHeadingElement>(null);
   const progressKey = ["foundations-programme", userId];
   const progress = useQuery({
     queryKey: progressKey,
@@ -136,6 +138,10 @@ function Programme({ userId, token }: { userId: string; token: string }) {
   });
   const passed = progress.isError ? undefined : progress.data?.passedCheckpoints;
   const completed = progress.isError ? undefined : progress.data?.completedCourses;
+  const eligible = progress.isError ? [] : progress.data?.milestones ?? [];
+  const canClaimFromCheckpoint = eligible.includes("first-course") && FOUNDATIONS_COURSES.some(
+    course => completed?.includes(course.id) && course.checkpoints.some(id => id === openCheckpoint),
+  );
   return (
     <>
       {progress.isPending && <p role="status">Checking Foundations progress…</p>}
@@ -162,15 +168,21 @@ function Programme({ userId, token }: { userId: string; token: string }) {
       </Button>
       {openCheckpoint && <Checkpoint key={openCheckpoint} id={openCheckpoint} userId={userId} token={token}
         refresh={() => void queryClient.invalidateQueries({ queryKey: progressKey })}
-        close={() => setOpenCheckpoint(null)} />}
-      <CertificateDownloads userId={userId} token={token} eligible={progress.isError ? [] : progress.data?.milestones ?? []} />
+        close={() => setOpenCheckpoint(null)}
+        onClaim={canClaimFromCheckpoint ? () => {
+          selectCertificate("first-course");
+          certificateHeading.current?.focus({ preventScroll: true });
+          certificateHeading.current?.scrollIntoView({ block: "start" });
+        } : undefined} />}
+      <CertificateDownloads userId={userId} token={token} eligible={eligible}
+        selected={selectedCertificate} select={selectCertificate} heading={certificateHeading} />
       <TrophyCollection progress={progress.isError ? undefined : progress.data} checking={progress.isPending} />
     </>
   );
 }
 
-function Checkpoint({ id, userId, token, refresh, close }: {
-  id: string; userId: string; token: string; refresh: () => void; close: () => void;
+function Checkpoint({ id, userId, token, refresh, close, onClaim }: {
+  id: string; userId: string; token: string; refresh: () => void; close: () => void; onClaim?: () => void;
 }) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const heading = useRef<HTMLHeadingElement>(null);
@@ -236,6 +248,9 @@ function Checkpoint({ id, userId, token, refresh, close }: {
           {grade.isPending ? "Scoring…" : "Submit answers"}
         </Button>
         {grade.isSuccess && <p role="status">Score {grade.data.points}/{grade.data.possible}. {grade.data.points >= grade.data.possible * 0.8 ? "Passed." : "Keep practising and try again when ready."}</p>}
+        {grade.isSuccess && grade.data.points >= grade.data.possible * 0.8 && onClaim && (
+          <Button type="button" variant="outline" className="min-h-11" onClick={onClaim}>Claim your certificate</Button>
+        )}
         {grade.isError && <p role="alert">Your result could not be confirmed. Your selected answers are still here.</p>}
       </form>}
     </Card>
@@ -248,19 +263,20 @@ const certificateTitles = {
   foundations: "Foundations Completion Certificate",
 } satisfies Record<CertificateMilestone, string>;
 
-function CertificateDownloads({ userId, token, eligible }: {
+function CertificateDownloads({ userId, token, eligible, selected, select, heading }: {
   userId: string; token: string; eligible: CertificateMilestone[];
+  selected: CertificateMilestone | null; select: (value: CertificateMilestone) => void;
+  heading: { readonly current: HTMLHeadingElement | null };
 }) {
-  const [selected, select] = useState<CertificateMilestone | null>(null);
   if (!eligible.length) return null;
   return (
     <section className="space-y-3" aria-labelledby="foundation-certificates-heading">
-      <h3 id="foundation-certificates-heading" className="text-lg font-semibold">Your private certificates</h3>
+      <h3 ref={heading} id="foundation-certificates-heading" tabIndex={-1} className="scroll-mt-28 text-lg font-semibold">Your private certificates</h3>
       <div className="flex flex-wrap gap-2">
         {eligible.map(milestone => <Button key={milestone} variant="outline" className="h-auto whitespace-normal"
           aria-pressed={selected === milestone} onClick={() => select(milestone)}>{certificateTitles[milestone]}</Button>)}
       </div>
-      {selected && <CertificateDownload key={selected} userId={userId} token={token} milestone={selected} />}
+      {selected && eligible.includes(selected) && <CertificateDownload key={selected} userId={userId} token={token} milestone={selected} />}
     </section>
   );
 }
