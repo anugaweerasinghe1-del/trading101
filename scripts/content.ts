@@ -1,3 +1,4 @@
+import { christmasSeason } from "../src/lib/christmasSeason";
 import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 /**
  * Builds crawler-visible page content (real sections, not a loading
@@ -161,6 +162,14 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
       sections: [...content.sections, ...(EXTRA_SECTIONS[path] || [])],
     });
   }
+
+  if (christmasSeason.enabled) map.set(christmasSeason.path, {
+    sections: [{
+      h: "Investigation schedule",
+      p: ["Scheduled for December 14, 2026 at 12:00 AM Sri Lanka time (December 13 at 18:30 UTC). Completely free. No experience necessary."],
+    }],
+    links: [{ href: "/", label: "TradeHQ home" }],
+  });
 
   // ---------- Wiki glossary ----------
   const glossary: any[] = d.tradingGlossary;

@@ -1,0 +1,45 @@
+.tradehq-christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  contain: strict;
+}
+
+.tradehq-christmas-snow > i {
+  position: absolute;
+  top: -5px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #f5f0e7;
+  box-shadow: 0 0 1px rgba(11, 41, 35, .38);
+  animation: tradehq-christmas-fall linear infinite;
+}
+
+@keyframes tradehq-christmas-fall {
+  to { transform: translate3d(var(--drift), calc(100vh + 12px), 0); }
+}
+
+.tradehq-christmas-snow[data-paused="true"] > i { animation-play-state: paused; }
+
+@media (max-width: 640px) {
+  .tradehq-christmas-snow > i:nth-child(n+13) { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .tradehq-christmas-snow { display: none; }
+}
+
+.tradehq-christmas-motion-toggle {
+  min-height: 44px;
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tradehq-christmas-motion-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .tradehq-christmas-motion-toggle { display: none; }
+}
