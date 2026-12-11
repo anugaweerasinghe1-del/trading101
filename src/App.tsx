@@ -305,10 +305,10 @@ function AppRuntime() {
     <CrossTabPortfolioSync />
     <AnimatedRoutes />
     {route !== christmasSeason.path && <RoutePublisherNotes />}
+    <MobileBottomNav />
     {christmasSeason.enabled && <ChristmasSnow />}
     {christmasSeason.enabled && route !== christmasSeason.path &&
       !/^\/(?:admin|auth|reset-password|newsletter\/(?:confirm|unsubscribe))(?:\/|$)/.test(route) && <ChristmasEntry />}
-    <MobileBottomNav />
     <BackgroundMusic />
     <WatchlistSnapshot />
     <ConsentBanner />
