@@ -76,10 +76,12 @@ body:fullscreen .christmas-entry { display: none; }
 
 @media (max-width: 767px) {
   .christmas-entry {
-    left: max(.75rem, env(safe-area-inset-left));
+    left: max(.5rem, env(safe-area-inset-left));
     right: auto;
     bottom: calc(5rem + env(safe-area-inset-bottom));
   }
+  .christmas-entry__link { min-width: 3rem; min-height: 3rem; }
+  .christmas-entry__link img { width: 3rem; height: 3rem; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
