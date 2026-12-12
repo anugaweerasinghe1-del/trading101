@@ -12,6 +12,7 @@ import { MarketTrends2026 } from "@/components/MarketTrends2026";
 import { PremiumFAQ } from "@/components/PremiumFAQ";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
 import { MegaFooter } from "@/components/MegaFooter";
+import { TradeHQYouTubeLink } from "@/components/TradeHQYouTubeLink";
 import { SocialProofTicker } from "@/components/SocialProofTicker";
 import { HowItWorks } from "@/components/HowItWorks";
 import { Sparkles, ArrowRight, Instagram } from "lucide-react";
@@ -206,20 +207,25 @@ const Index = () => {
         <HowItWorks />
         <PremiumFeatures />
 
-        {/* TradeHQ's Instagram destination supplied by the owner. */}
+        {/* TradeHQ's verified social destinations. */}
         <section aria-labelledby="follow-tradehq-heading" className="container mx-auto max-w-7xl px-6 py-6 md:py-8">
           <div className="flex flex-col gap-5 rounded-2xl border border-border/60 bg-card/40 px-6 py-5 md:flex-row md:items-center md:justify-between md:px-8">
             <div className="max-w-lg">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">Connect with TradeHQ</p>
-              <h2 id="follow-tradehq-heading" className="mt-2 text-lg font-semibold text-foreground">TradeHQ Instagram</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Follow TradeHQ on Instagram.</p>
+              <h2 id="follow-tradehq-heading" className="mt-2 text-lg font-semibold text-foreground">TradeHQ Instagram &amp; YouTube</h2>
+              <p className="mt-1 text-sm text-muted-foreground">Follow us on Instagram. Watch free videos on YouTube.</p>
             </div>
+            <div className="flex min-w-0 flex-wrap gap-2 md:justify-end">
             <a href="https://www.instagram.com/thetradehq.1/" target="_blank" rel="noopener noreferrer" aria-label="Follow TradeHQ on Instagram, @thetradehq.1"
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 self-start rounded-xl border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto">
               <Instagram className="h-4 w-4" aria-hidden="true" />
               Follow @thetradehq.1
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
+            <TradeHQYouTubeLink placement="homepage" className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-primary/25 bg-primary/10 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto">
+              TradeHQ on YouTube
+            </TradeHQYouTubeLink>
+            </div>
           </div>
         </section>
 
