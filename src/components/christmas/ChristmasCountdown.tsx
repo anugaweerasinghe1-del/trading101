@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { christmasSeason } from "@/lib/christmasSeason";
-import { ChristmasMotionToggle } from "./ChristmasDecorations";
+import { ChristmasMotionToggle, ChristmasSnow } from "./ChristmasDecorations";
 import "./ChristmasCountdown.css";
 
 const launch = christmasSeason.launch;
@@ -36,27 +36,41 @@ export function ChristmasCountdown({ approvedExperience }: { approvedExperience?
 
   return (
     <section className="christmas-mystery" aria-labelledby="christmas-mystery-title">
-      <img className="christmas-mystery-photo" src="/christmas-media/market.webp" alt="" />
-      <div className="christmas-mystery-copy">
-        <h1 id="christmas-mystery-title">Christmas Market Mystery</h1>
-        <p className="christmas-mystery-deck">This Christmas, look beyond the lights.</p>
-        <p>Something doesn’t quite add up behind the Christmas celebrations.</p>
-        <div className="christmas-mystery-gate">
-          <p role="status">{remaining === 0 ? "The investigation is still being prepared. Please check back soon." : ""}</p>
-          {remaining !== 0 && <>
-            <p><time dateTime={launch}>December 14, 2026 · 12:00 AM Sri Lanka time (UTC+5:30)</time></p>
-            {showClock && <div role="timer" aria-label="Time until the investigation" className="christmas-mystery-clock">
-              {units.map((unit, index) => <div key={unit}>
-                <strong>{remaining === null ? "––" : String(values[index]).padStart(2, "0")}</strong>{" "}{unit}
-              </div>)}
-            </div>}
-            {remaining !== null && <button type="button" onClick={() => setShowClock(!showClock)}>
+      <div className="christmas-mystery-layout">
+        <div className="christmas-mystery-copy">
+          <p className="christmas-mystery-kicker"><span aria-hidden="true">✦</span> A TradeHQ Christmas Special</p>
+          <h1 id="christmas-mystery-title"><span>Christmas</span>{" "}<span>Market Mystery</span></h1>
+          <p className="christmas-mystery-deck">This Christmas, look beyond the lights.</p>
+          <div className="christmas-mystery-gate">
+            <p role="status">{remaining === 0 ? "The investigation is still being prepared. Please check back soon." : ""}</p>
+            {remaining !== 0 && <>
+              {showClock && <>
+                <p className="christmas-mystery-timer-label">The countdown</p>
+                <div role="timer" aria-label="Time until the investigation" className="christmas-mystery-clock">
+                  {units.map((unit, index) => <div key={unit}>
+                    <strong>{remaining === null ? "––" : String(values[index]).padStart(2, "0")}</strong>{" "}{unit}
+                  </div>)}
+                </div>
+              </>}
+              <p><time dateTime={launch}>14 December 2026 · 12:00 a.m. Sri Lanka time</time></p>
+            </>}
+          </div>
+          <p className="christmas-mystery-note">Free to play · No experience needed</p>
+          <div className="christmas-mystery-controls">
+            {remaining !== null && remaining !== 0 && <button type="button" onClick={() => setShowClock((visible) => !visible)}>
               {showClock ? "Hide countdown" : "Show countdown"}
             </button>}
-          </>}
+            <ChristmasMotionToggle />
+          </div>
         </div>
-        <p>Completely free. No experience necessary.</p>
-        <ChristmasMotionToggle />
+        <figure className="christmas-mystery-figure">
+          <div className="christmas-mystery-scene">
+            <img className="christmas-mystery-photo" src="/christmas-media/market.webp" width={1536} height={1024}
+              alt="An outdoor Christmas market lit by rows of warm lights" fetchPriority="high" />
+            <ChristmasSnow placement="photo" />
+          </div>
+          <figcaption>Winter market · Photo: <a href="https://www.pexels.com/photo/a-christmas-market-at-night-10563400/">Kirill Lazarev</a></figcaption>
+        </figure>
       </div>
     </section>
   );

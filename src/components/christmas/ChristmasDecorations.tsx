@@ -51,11 +51,11 @@ const particles = Array.from({ length: 24 }, (_, i) => ({
   animationDelay: `-${(i * 7.73) % (13 + (i * 7 % 12))}s`,
 }) as CSSProperties);
 
-export function ChristmasSnow() {
+export function ChristmasSnow({ placement = "viewport" }: { placement?: "viewport" | "photo" } = {}) {
   const hidden = useSyncExternalStore(observeVisibility, () => document.hidden, () => true);
   const off = useSyncExternalStore(observeMotion, snowOff, () => false);
   if (off) return null;
-  return <div className="tradehq-christmas-snow" aria-hidden="true" data-paused={hidden}>
+  return <div className="tradehq-christmas-snow" aria-hidden="true" data-paused={hidden} data-placement={placement}>
     {particles.map((style, i) => <i key={i} style={style} />)}
   </div>;
 }
