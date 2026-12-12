@@ -213,7 +213,7 @@ const Index = () => {
             <div className="max-w-lg">
               <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">Connect with TradeHQ</p>
               <h2 id="follow-tradehq-heading" className="mt-2 text-lg font-semibold text-foreground">TradeHQ Instagram &amp; YouTube</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Follow us on Instagram and explore our free animated documentaries on YouTube.</p>
+              <p className="mt-1 text-sm text-muted-foreground">Follow us on Instagram. Watch free videos on YouTube.</p>
             </div>
             <div className="flex min-w-0 flex-wrap gap-2 md:justify-end">
             <a href="https://www.instagram.com/thetradehq.1/" target="_blank" rel="noopener noreferrer" aria-label="Follow TradeHQ on Instagram, @thetradehq.1"
