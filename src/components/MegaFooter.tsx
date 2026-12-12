@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { NewsletterSignup } from "@/components/NewsletterSignup";
+import { TradeHQYouTubeLink } from "@/components/TradeHQYouTubeLink";
 import { EducationalDisclaimer } from "@/components/EducationalDisclaimer";
 import {
   TrendingUp,
@@ -199,14 +200,19 @@ export function MegaFooter() {
                 +94 71 489 7346
               </a>
             </div>
-            <div aria-label="TradeHQ Instagram" className="mt-5 border-t border-border/50 pt-4">
-              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">TradeHQ Instagram</p>
+            <div aria-label="TradeHQ social channels" className="mt-5 border-t border-border/50 pt-4">
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">TradeHQ Instagram &amp; YouTube</p>
+              <div className="flex flex-wrap items-center gap-x-4">
               <a href="https://www.instagram.com/thetradehq.1/" target="_blank" rel="noopener noreferrer"
                 aria-label="TradeHQ Instagram, @thetradehq.1"
                 className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-foreground/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Instagram className="h-4 w-4" aria-hidden="true" />
                 @thetradehq.1
               </a>
+              <TradeHQYouTubeLink placement="footer" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-foreground/80 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                TradeHQ on YouTube
+              </TradeHQYouTubeLink>
+              </div>
             </div>
           </div>
 

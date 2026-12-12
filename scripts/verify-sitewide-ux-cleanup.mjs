@@ -43,6 +43,21 @@ for (const [label, page] of [["footer", footer], ["homepage", home]]) {
 }
 assert.match(footer, /TradeHQ Instagram/);
 assert.match(home, /TradeHQ Instagram/);
+const youtubeLink = read("src/components/TradeHQYouTubeLink.tsx");
+const christmasInvite = read("src/components/christmas/ChristmasYouTubeInvitation.tsx");
+const christmasCountdown = read("src/components/christmas/ChristmasCountdown.tsx");
+assert.ok(youtubeLink.includes("https://www.youtube.com/channel/UClpr71a-gKsKFM4aoH5YALQ"));
+assert.ok(youtubeLink.includes('target="_blank" rel="noopener noreferrer"'));
+assert.ok(!youtubeLink.includes("onClick=") && !youtubeLink.includes("<iframe"));
+for (const [placement, page] of [["footer", footer], ["homepage", home], ["countdown", christmasCountdown]]) {
+  assert.equal(page.split('placement="' + placement + '"').length - 1, 1, placement + " YouTube placement");
+}
+for (const placement of ["countdown", "before-start", "completed"]) {
+  assert.ok(christmasInvite.includes(placement), "Missing Christmas invitation variant: " + placement);
+}
+assert.ok(christmasCountdown.indexOf("if (remaining === 0 && approvedExperience != null)") <
+  christmasCountdown.indexOf('<ChristmasYouTubeInvitation placement="countdown"'), "Preserve the approved experience gate");
+
 assert.match(footer, /tel:\+94714897346/);
 assert.match(home, /aria-labelledby="follow-tradehq-heading"/);
 assert.equal((home.match(/id="follow-tradehq-heading"/g) || []).length, 1, "Only one homepage follow section");

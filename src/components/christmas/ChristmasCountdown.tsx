@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { christmasSeason } from "@/lib/christmasSeason";
 import { ChristmasMotionToggle, ChristmasSnow } from "./ChristmasDecorations";
+import { ChristmasYouTubeInvitation } from "./ChristmasYouTubeInvitation";
 import "./ChristmasCountdown.css";
 
 const launch = christmasSeason.launch;
@@ -71,6 +72,9 @@ export function ChristmasCountdown({ approvedExperience }: { approvedExperience?
           </div>
           <figcaption>Winter market · Photo: <a href="https://www.pexels.com/photo/a-christmas-market-at-night-10563400/">Kirill Lazarev</a></figcaption>
         </figure>
+      </div>
+      <div className="mx-auto mt-5 max-w-[82rem] max-md:max-w-[35rem] sm:mt-7">
+        <ChristmasYouTubeInvitation placement="countdown" />
       </div>
     </section>
   );
