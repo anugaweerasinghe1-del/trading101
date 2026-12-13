@@ -51,7 +51,21 @@ for(const [page,current] of [[renderMarketPage([])!,"page"],[article,"location"]
  assert.ok(nav);
  assert.match(nav,/<details class="mobile-nav"><summary>Menu<\/summary>/);
  assert.match(nav,/<a class="brand" href="\/" aria-label="TradeHQ home">/);
- for(const path of ["/","/learn","/courses","/trade","/markets","/portfolio","/market-explained"]){
+ const appNav=readFileSync("src/components/Navigation.tsx","utf8");
+ const primary=appNav.match(/const navItems = \[([\s\S]*?)\];/)?.[1]??"";
+ const secondary=appNav.match(/const moreGroups = \[([\s\S]*?)\];/)?.[1]??"";
+ const items=(source:string)=>[...source.matchAll(/to: "([^"]+)", label: "([^"]+)"/g)].map(([,path,label])=>[path,label]);
+ const primaryItems=items(primary),secondaryItems=items(secondary);
+ assert.ok(primaryItems.length && secondaryItems.length);
+ const menus=[...nav.matchAll(/<div class="navlinks">(.*?)<\/div>/g)];
+ assert.equal(menus.length,2);
+ for(const [,menu] of menus){
+  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,path,label])=>[path,label]),primaryItems);
+ }
+ assert.equal(nav.split('<details class="more-nav"><summary>More</summary>').length-1,2);
+ for(const [path,label] of secondaryItems)assert.equal(nav.split('href="'+path+'">'+label+'</a>').length-1,2);
+ assert.equal(nav.split('href="/auth"').length-1,2);
+ for(const path of [...primaryItems,...secondaryItems].map(([path])=>path)){
   assert.equal(nav.split('href="'+path+'"').length-1,path==="/"?3:2,"path is present in desktop and mobile menus: "+path);
  }
  assert.equal(nav.split('href="/market-explained" aria-current="'+current+'"').length-1,2);
