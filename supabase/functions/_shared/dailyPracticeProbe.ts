@@ -1,3 +1,4 @@
+import { readBoundedText } from "./requestBody.ts";
 import { generatePractice } from './dailyPracticeGenerator.ts';
 import { courseReferences, readGenerationResponse, GENERATION_READ_LIMITS } from './courseGenerator.ts';
 import { providerDiagnostics, validationDiagnostics, type ProbeDiagnostics } from './dailyProbeDiagnostics.ts';
@@ -34,8 +35,8 @@ export function createDailyProbeHandler(options: {
       for (let i = 0; i < expected.length; i++) difference |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
       if (difference) return reply({ error: 'Admin key required.' }, 401);
       if (!await options.owner(request)) return reply({ error: 'Registered owner sign-in required.' }, 403);
-      const raw = await request.text();
-      if (raw.length > 1024) return reply({ error: 'Invalid test confirmation.' }, 413);
+      const raw = await readBoundedText(request, 1024);
+      if (raw === null) return reply({ error: 'Invalid test confirmation.' }, 413);
       let body;
       try { body = JSON.parse(raw); } catch { return reply({ error: 'Invalid test confirmation.' }, 400); }
       if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 1 || body.confirmFreeTier !== true)

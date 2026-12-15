@@ -30,11 +30,13 @@ git clone <YOUR_GIT_URL>
 cd <YOUR_PROJECT_NAME>
 
 # Step 3: Install the necessary dependencies.
-npm i
+npm ci
 
 # Step 4: Start the development server with auto-reloading and an instant preview.
 npm run dev
 ```
+
+The development server listens only on `127.0.0.1:8080` by default. Do not expose it to an untrusted network. Use the checked-in npm lockfile for local and Cloudflare builds. For a future Pages reconfiguration, verify that its install command uses npm and retains the existing production release protections.
 
 **Edit a file directly in GitHub**
 

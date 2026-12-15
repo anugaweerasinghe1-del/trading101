@@ -1,3 +1,5 @@
+import { matchesAdminSecret } from "../_shared/adminCredentials.ts";
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 
@@ -15,27 +17,25 @@ serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
   if (req.method !== 'POST') return reply({ valid: false, error: 'Method not allowed' }, 405);
   try {
-    // Protect even wrong-key requests; a spoofed forwarded IP cannot evade
-    // the shared global budget. Rate-limit errors fail closed.
-    if (!await allow('verify-admin-key-global', 'verify-admin-key-global', 60, 120)
-      || !await allow('verify-admin-key:' + clientIp(req), 'verify-admin-key-ip', 60, 20))
-      return reply({ valid: false, error: 'Too many attempts' }, 429);
-  } catch {
-    return reply({ valid: false, error: 'Verification temporarily unavailable' }, 503);
-  }
-  try {
-    const raw = await req.text();
-    if (raw.length > 2048) return reply({ valid: false, error: 'Request too large' }, 413);
+    const raw = await readBoundedText(req, 2048);
+    if (raw === null) return reply({ valid: false, error: 'Request too large' }, 413);
     const data = JSON.parse(raw);
     if (!data || typeof data !== 'object' || Array.isArray(data) || typeof data.key !== 'string')
       return reply({ valid: false, error: 'Invalid request' }, 400);
     const master = Deno.env.get('ADMIN_MASTER_KEY');
     if (!master) return reply({ valid: false, error: 'Verification unavailable' }, 503);
-    const supplied: string = data.key;
-    if (supplied.length !== master.length) return reply({ valid: false }, 401);
-    let mismatch = 0;
-    for (let i = 0; i < master.length; i++) mismatch |= master.charCodeAt(i) ^ supplied.charCodeAt(i);
-    return reply({ valid: mismatch === 0 }, mismatch === 0 ? 200 : 401);
+    const verified = matchesAdminSecret(master, data.key);
+    try {
+      const tier = verified ? 'verified' : 'attempt';
+      const global = 'verify-admin-key-global-' + tier;
+      const ip = 'verify-admin-key-ip-' + tier;
+      if (!await allow(global, global, 60, 120)
+        || !await allow(ip + ':' + clientIp(req), ip, 60, 20))
+        return reply({ valid: false, error: 'Too many attempts' }, 429);
+    } catch {
+      return reply({ valid: false, error: 'Verification temporarily unavailable' }, 503);
+    }
+    return reply({ valid: verified }, verified ? 200 : 401);
   } catch {
     return reply({ valid: false, error: 'Invalid request' }, 400);
   }

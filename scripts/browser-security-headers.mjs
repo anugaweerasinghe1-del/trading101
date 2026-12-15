@@ -14,8 +14,8 @@ export const RESOURCE_CSP_REPORT_ONLY = [
 ].join("; ");
 
 export const BROWSER_SECURITY_HEADERS = Object.freeze({
-  // Only embedding is enforced now; resource restrictions are staged separately.
-  "Content-Security-Policy": "frame-ancestors 'self'",
+  // Enforce structural safeguards first; script, connect and other resource rules remain staged.
+  "Content-Security-Policy": "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
   "Content-Security-Policy-Report-Only": RESOURCE_CSP_REPORT_ONLY,
   "X-Frame-Options": "SAMEORIGIN",
   "X-Content-Type-Options": "nosniff",

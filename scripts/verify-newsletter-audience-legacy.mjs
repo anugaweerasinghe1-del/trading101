@@ -1,3 +1,4 @@
+import { readBoundedText } from "../supabase/functions/_shared/requestBody.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
@@ -45,6 +46,7 @@ const db = {
   } };
 } };
 const mocked = {
+  readBoundedText,
   createClient: () => db,
   allow: async () => accepted,
   clientIp: () => "test-ip",

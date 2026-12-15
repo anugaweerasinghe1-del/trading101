@@ -7,8 +7,10 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 if (!process.argv.includes('--runtime')) {
-  // Reuse the same Wrangler major already required for the Pages bundle gate.
-  execFileSync('npx', ['--yes', '--package=wrangler@4', '--', 'node', fileURLToPath(import.meta.url), '--runtime'], { stdio: 'inherit' });
+  // Reuse the exact Wrangler release used by the Pages bundle gate.
+  const wranglerVersion = readFileSync(new URL("./wrangler-version.txt", import.meta.url), "utf8").trim();
+  assert.match(wranglerVersion, /^4\.[0-9]+\.[0-9]+$/);
+  execFileSync('npx', ['--yes', `--package=wrangler@${wranglerVersion}`, '--', 'node', fileURLToPath(import.meta.url), '--runtime'], { stdio: 'inherit' });
 } else {
   const packageRoot = process.env.PATH.split(delimiter).map(path => join(dirname(path), 'miniflare'))
     .find(path => existsSync(join(path, 'package.json')));

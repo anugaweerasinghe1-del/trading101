@@ -55,6 +55,20 @@ const legacy = readFileSync('supabase/functions/verify-admin-key/index.ts','utf8
 assert.match(legacy, /verify-admin-key-global/);
 assert.match(legacy, /verify-admin-key-ip/);
 assert.match(legacy, /if \(req.method !== 'POST'\)/);
-assert.match(legacy, /raw\.length > 2048/);
-assert.match(legacy, /mismatch \|= master\.charCodeAt/);
+assert.match(legacy, /readBoundedText\(req, 2048\)/);
+assert.match(legacy, /matchesAdminSecret\(master, data.key\)/);
 console.log('PASS rate-limited admin authentication, validation, reply removal, delete/restore and field whitelist');
+
+const admissionRequests: string[] = [];
+const isolatedBudgets = createReviewAdminHandler({
+  getKey: () => "isolated-test-key",
+  rateLimit: async (_req, admission) => { admissionRequests.push(admission); return admission === "verified"; },
+  getStore: () => ({ list: async () => [{id}], count: async () => 1, update: async () => true }),
+});
+assert.equal((await isolatedBudgets(new Request("https://example.invalid", {
+  method: "POST", body: '{"action":"list"}',
+}))).status, 429);
+assert.equal((await isolatedBudgets(new Request("https://example.invalid", {
+  method: "POST", headers: { "x-admin-key": "isolated-test-key" }, body: '{"action":"list"}',
+}))).status, 200);
+assert.deepEqual(admissionRequests, ["attempt", "verified"]);

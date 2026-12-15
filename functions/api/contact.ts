@@ -1,3 +1,4 @@
+import { readBoundedText } from "../../supabase/functions/_shared/requestBody.ts";
 /**
  * Optional direct contact delivery for Cloudflare Pages.
  * Fail closed without Resend + Turnstile configuration; no public email relay.
@@ -63,8 +64,8 @@ export async function onRequestPost({ request, env }: Context): Promise<Response
   }
   let payload: Record<string, unknown>;
   try {
-    const raw = await request.text();
-    if (raw.length > 8000) return respond({ sent: false, error: "Message too large." }, 413);
+    const raw = await readBoundedText(request, 8000);
+    if (raw === null) return respond({ sent: false, error: "Message too large." }, 413);
     const parsed: unknown = JSON.parse(raw);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed))
       return respond({ sent: false, error: "Invalid form." }, 400);

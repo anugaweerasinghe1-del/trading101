@@ -1,3 +1,4 @@
+import { readBoundedBody } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 
 const db=createClient(Deno.env.get("SUPABASE_URL")!,Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,{
@@ -22,15 +23,18 @@ Deno.serve(async req=>{
   if(!id || !/^[0-9]{9,13}$/.test(time) || !signature)
     return new Response("Missing signature",{status:401});
   if(Math.abs(Date.now()/1000-Number(time))>300)return new Response("Expired",{status:401});
-  const raw=await req.text();
-  if(raw.length>12000)return new Response("Too large",{status:413});
+  const raw=await readBoundedBody(req,12000);
+  if(raw===null)return new Response("Too large",{status:413});
   const hmac=await crypto.subtle.importKey("raw",dec64(secret.slice(6)),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+  const prefix=new TextEncoder().encode(id+"."+time+".");
+  const signedBody=new Uint8Array(prefix.byteLength+raw.byteLength);
+  signedBody.set(prefix);signedBody.set(raw,prefix.byteLength);
   const actual=btoa(String.fromCharCode(...new Uint8Array(
-   await crypto.subtle.sign("HMAC",hmac,new TextEncoder().encode(id+"."+time+"."+raw))
+   await crypto.subtle.sign("HMAC",hmac,signedBody)
   )));
   if(!signature.split(" ").some(sig=>sig.startsWith("v1,") && same(sig.slice(3),actual)))
     return new Response("Invalid signature",{status:401});
-  const event=JSON.parse(raw);
+  const event=JSON.parse(new TextDecoder().decode(raw));
   const kind=String(event?.type||"");
   const providerId=String(event?.data?.email_id||"");
   if(!/^[0-9a-f-]{36}$/i.test(providerId))return new Response("ok",{status:200});

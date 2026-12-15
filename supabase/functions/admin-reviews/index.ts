@@ -4,8 +4,11 @@ import { allow, clientIp } from "../_shared/rateLimit.ts";
 
 Deno.serve(createReviewAdminHandler({
   getKey: () => Deno.env.get("ADMIN_MASTER_KEY"),
-  rateLimit: async req => await allow("review-admin-global", "review-admin-global", 60, 120)
-    && await allow("review-admin:" + clientIp(req), "review-admin-ip", 60, 30),
+  rateLimit: async (req, admission) => {
+    const scope = "review-admin-" + admission;
+    return await allow(scope + "-global", scope + "-global", 60, 120)
+      && await allow(scope + ":" + clientIp(req), scope + "-ip", 60, 30);
+  },
   getStore: () => {
     const client = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     return {

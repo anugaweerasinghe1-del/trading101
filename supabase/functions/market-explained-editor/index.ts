@@ -1,3 +1,4 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 import { colomboDay, colomboWeek, isScheduledDay, validMarketDocument, type MarketDocument } from "../_shared/marketExplained.ts";
@@ -67,7 +68,7 @@ Deno.serve(async req=>{
  try{
   if(!(await allow("market-explained-global","market-explained-global",60,90)))return error("Too many requests",429);
   if(Number(req.headers.get("content-length")??0)>12000)return error("Request too large",413);
-  const raw=await req.text();if(raw.length>12000)return error("Request too large",413);
+  const raw=await readBoundedText(req, 12000);if(raw === null)return error("Request too large",413);
   let body:Record<string,unknown>;try{body=JSON.parse(raw);if(!body||typeof body!=="object"||Array.isArray(body))throw Error("Invalid");}catch{return error("Invalid request",400);}
   const action=body.action;
   if(action==="generate"||action==="preview-sources"){

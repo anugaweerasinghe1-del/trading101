@@ -1,3 +1,5 @@
+import { matchesAdminSecret, type AdminAdmission } from "./adminCredentials.ts";
+import { readBoundedText } from "./requestBody.ts";
 import { validateBatch, validateExercises } from "./dailyPractice.ts";
 import { validateCourseDocument } from "./courseDocument.ts";
 import { CourseReviewBlockedError, CourseReviewResponseError } from "./courseReviewFeedback.ts";
@@ -14,7 +16,7 @@ export interface CourseAdminStore {
   run: () => Promise<unknown>;
 }
 export function createCourseAdminHandler(options: {
-  getKey: () => string | undefined; rateLimit: (req: Request) => Promise<boolean>;
+  getKey: () => string | undefined; rateLimit: (req: Request, admission: AdminAdmission) => Promise<boolean>;
   authorizePublish?: (req: Request) => Promise<boolean>; store: CourseAdminStore;
 }) {
   const headers = { "Access-Control-Allow-Origin": "*",
@@ -25,15 +27,11 @@ export function createCourseAdminHandler(options: {
     if (req.method === "OPTIONS") return new Response(null, { headers });
     if (req.method !== "POST") return response({ error: "Method not allowed" }, 405);
     try {
-      // Failed keys share a server-side IP budget. Keys never appear in URLs, logs or browser storage.
-      if (!await options.rateLimit(req)) return response({ error: "Too many attempts. Please wait a few minutes." }, 429);
-      const expected = options.getKey(), supplied = req.headers.get("x-admin-key");
-      if (!expected || !supplied || supplied.length !== expected.length) return response({ error: "Incorrect master key." }, 401);
-      let mismatch = 0;
-      for (let i = 0; i < expected.length; i++) mismatch |= expected.charCodeAt(i) ^ supplied.charCodeAt(i);
-      if (mismatch) return response({ error: "Incorrect master key." }, 401);
-      const raw = await req.text();
-      if (raw.length > 760000) return response({ error: "Document is too large." }, 413);
+      const verified = matchesAdminSecret(options.getKey(), req.headers.get("x-admin-key"));
+      if (!await options.rateLimit(req, verified ? "verified" : "attempt")) return response({ error: "Too many attempts. Please wait a few minutes." }, 429);
+      if (!verified) return response({ error: "Incorrect master key." }, 401);
+      const raw = await readBoundedText(req, 760000);
+      if (raw === null) return response({ error: "Document is too large." }, 413);
       let body: Record<string, unknown>;
       try { body = JSON.parse(raw); if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error(); }
       catch { return response({ error: "Invalid request." }, 400); }

@@ -1,3 +1,4 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { allow, clientIp, userIdFromAuth } from "../_shared/rateLimit.ts";
 
@@ -107,8 +108,8 @@ serve(async (req) => {
 
   try {
     // Payload cap (bytes) before parsing.
-    const raw = await req.text();
-    if (raw.length > 16_000) return json({ error: "Request too large" }, 413);
+    const raw = await readBoundedText(req, 16_000);
+    if (raw === null) return json({ error: "Request too large" }, 413);
 
     // Rate limit: signed-in user ID first, IP-derived subject as fallback/extra signal.
     const uid = await userIdFromAuth(req);

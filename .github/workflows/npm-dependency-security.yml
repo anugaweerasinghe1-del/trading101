@@ -6,6 +6,8 @@ on:
       - "package-lock.json"
       - "scripts/report-npm-dependency-security.mjs"
       - ".github/workflows/npm-dependency-security.yml"
+  schedule:
+    - cron: '19 2 * * 1'
   workflow_dispatch:
 permissions:
   contents: read

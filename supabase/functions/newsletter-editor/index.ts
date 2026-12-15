@@ -1,3 +1,4 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 import { NEWSLETTER_LABS, newsletterLab, newsletterFormat, appendVerifiedLab, validateNewsletterCopy } from "../_shared/newsletterLabs.ts";
@@ -177,27 +178,35 @@ async function generate(week: string) {
 Deno.serve(async req => {
   if (req.method === "OPTIONS") return new Response(null, { headers });
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
-  if (!(await allow("newsletter-admin-global", "newsletter-global", 60, 10))
-     || !(await allow("newsletter-admin-ip:" + clientIp(req), "newsletter-ip", 60, 10))) {
-    return reply({ error: "Too many requests" }, 429);
-  }
   const schedulerToken = req.headers.get("x-newsletter-scheduler");
-  let scheduled = equalSecret(Deno.env.get("NEWSLETTER_SCHEDULER_TOKEN"), schedulerToken);
-  if (!scheduled && schedulerToken && schedulerToken.length === 64) {
-    // SQL only grants this check to the Edge function's service role.
-    const result = await client.rpc("newsletter_scheduler_authorized", { p_token: schedulerToken });
-    scheduled = !result.error && result.data === true;
-  }
   const configuredAdminKey = Deno.env.get("ADMIN_MASTER_KEY");
+  const admin = equalSecret(configuredAdminKey, req.headers.get("x-admin-key"));
+  let scheduled = equalSecret(Deno.env.get("NEWSLETTER_SCHEDULER_TOKEN"), schedulerToken);
+  try {
+    if (!admin && !scheduled && schedulerToken?.length === 64) {
+      // Rate-limit unverified DB-backed scheduler lookups per source. These
+      // attempts never draw on the verified scheduler or editor quota.
+      if (!(await allow("newsletter-scheduler-lookup:" + clientIp(req), "newsletter-scheduler-lookup", 60, 10)))
+        return reply({ error: "Too many requests" }, 429);
+      const result = await client.rpc("newsletter_scheduler_authorized", { p_token: schedulerToken });
+      scheduled = !result.error && result.data === true;
+    }
+    const scope = admin ? "newsletter-editor-verified"
+      : scheduled ? "newsletter-scheduler-verified" : "newsletter-editor-attempt";
+    if (!(await allow(scope, scope + "-global", 60, 10))
+        || (!scheduled && !(await allow(scope + ":" + clientIp(req), scope + "-ip", 60, 10)))) {
+      return reply({ error: "Too many requests" }, 429);
+    }
+  } catch {
+    return reply({ error: "Newsletter verification temporarily unavailable." }, 503);
+  }
   if (!configuredAdminKey && !scheduled) {
-    // A missing environment secret is a deployment/configuration failure, not
-    // evidence that the visitor mistyped an otherwise valid master key.
+    // A missing environment secret is a deployment/configuration failure.
     return reply({ error: "Newsletter administrator configuration is missing." }, 503);
   }
-  const admin = equalSecret(configuredAdminKey, req.headers.get("x-admin-key"));
   if (!admin && !scheduled) return reply({ error: "Incorrect TradeHQ admin master key." }, 401);
   let body: Record<string, unknown>;
-  try { const raw = await req.text(); if (raw.length > 14000) return reply({ error: "Too large" }, 413); body = JSON.parse(raw); }
+  try { const raw = await readBoundedText(req, 14000); if (raw === null) return reply({ error: "Too large" }, 413); body = JSON.parse(raw); }
   catch { return reply({ error: "Invalid JSON" }, 400); }
   const action = typeof body.action === "string" ? body.action : "";
   if (scheduled && !admin && action !== "generate-weekly") return reply({ error: "Forbidden" }, 403);

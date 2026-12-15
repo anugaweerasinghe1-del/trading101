@@ -29,8 +29,11 @@ Deno.serve(createCourseAdminHandler({
       return error ? null : data.user?.id ?? null;
     });
   },
-  rateLimit: async req => await allow("course-admin-global", "course-admin-global", 300, 60)
-    && await allow("course-admin:" + clientIp(req), "course-admin", 300, 30),
+  rateLimit: async (req, admission) => {
+    const scope = "course-admin-" + admission;
+    return await allow(scope + "-global", scope + "-global", 300, 60)
+      && await allow(scope + ":" + clientIp(req), scope + "-ip", 300, 30);
+  },
   store: {
     async draftCount(queue) {
       const { count, error } = await client.from(queue)

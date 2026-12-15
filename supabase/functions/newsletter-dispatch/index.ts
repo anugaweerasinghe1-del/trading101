@@ -1,3 +1,4 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 import { verifyNewsletterDispatchOwner } from "../_shared/newsletterDispatchAuth.ts";
@@ -68,7 +69,7 @@ Deno.serve(async req => {
   if(!(await allow("newsletter-dispatch-ip:"+clientIp(req),"newsletter-dispatch",60,15)))return reply({error:"Too many requests"},429);
   if(!validKey(Deno.env.get("ADMIN_MASTER_KEY"),req.headers.get("x-admin-key")))
     return reply({error:"Invalid TradeHQ admin key"},401);
-  const raw=await req.text();if(raw.length>1500)return reply({error:"Too large"},413);
+  const raw=await readBoundedText(req, 1500);if(raw === null)return reply({error:"Too large"},413);
   const input=JSON.parse(raw);
   if(input?.action==="status") {
     const [contacts,delivered]=await Promise.all([

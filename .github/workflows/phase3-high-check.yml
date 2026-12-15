@@ -27,7 +27,7 @@ jobs:
         run: node scripts/ci-validation-gate.mjs --checkout
         env:
           VALIDATION_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 20
           cache: npm
@@ -35,6 +35,10 @@ jobs:
         run: node scripts/verify-live-main-protection.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
+      - name: Block high or critical production dependency advisories
+        run: |
+          node scripts/verify-runtime-advisory-gate.mjs
+          node scripts/report-npm-dependency-security.mjs --runtime-gate
       - run: npm ci
       - name: Validate Issue #430 audit evidence consistency
         run: python3 docs/audits/issue-430/resubmission-2026-11-23/validate.py
@@ -55,6 +59,7 @@ jobs:
       - run: node --import tsx scripts/verify-member-activity.ts
       - run: node scripts/verify-review-engagement.mjs
       - run: node --import tsx scripts/verify-review-admin.ts
+      - run: node --import tsx scripts/verify-bounded-request-bodies.mjs
       - run: node --import tsx scripts/verify-course-workflow.ts
       - run: node --import tsx scripts/verify-daily-practice.ts
       - run: node --import tsx scripts/verify-trophy-evidence.ts

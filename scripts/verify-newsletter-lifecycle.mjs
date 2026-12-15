@@ -1,3 +1,4 @@
+import { readBoundedText } from "../supabase/functions/_shared/requestBody.ts";
 /** Execute the real Edge handler with isolated storage and a non-network email sink. */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -35,15 +36,15 @@ function fixture() {
   }
   const source = readFileSync('supabase/functions/newsletter-public/index.ts', 'utf8');
   const imports = source.match(/^import .*;$/gm);
-  assert.equal(imports?.length, 2, 'Review added runtime dependencies before using this isolated loader');
+  assert.equal(imports?.length, 3, 'Review added runtime dependencies before using this isolated loader');
   const code = ts.transpileModule(source.replace(/^import .*;\r?\n/gm, ''), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
   }).outputText;
   let handler;
   const environment = { SUPABASE_URL: 'https://fixture.invalid', SUPABASE_SERVICE_ROLE_KEY: 'fixture-service-only',
     RESEND_API_KEY: sentinel, NEWSLETTER_FROM_EMAIL: 'newsletter@example.invalid' };
-  new Function('createClient', 'allow', 'clientIp', 'Deno', 'fetch', 'crypto', code)(
-    () => ({ from: table => new Query(table) }), async () => !limited, () => 'fixture-pseudonymous-subject',
+  new Function('readBoundedText', 'createClient', 'allow', 'clientIp', 'Deno', 'fetch', 'crypto', code)(
+    readBoundedText, () => ({ from: table => new Query(table) }), async () => !limited, () => 'fixture-pseudonymous-subject',
     { env: { get: name => environment[name] }, serve: callback => { handler = callback; } },
     async (url, init) => {
       assert.equal(url, 'https://api.resend.com/emails', 'Unexpected network destination');
@@ -167,7 +168,7 @@ console.log('PASS actual newsletter HTTP lifecycle: consent, hash/expiry/single-
 
 // Exact-count failures must never become authoritative zero-subscriber totals.
 const dispatchSource = readFileSync('supabase/functions/newsletter-dispatch/index.ts', 'utf8');
-assert.equal(dispatchSource.match(/^import .*;$/gm)?.length, 3);
+assert.equal(dispatchSource.match(/^import .*;$/gm)?.length, 4);
 const dispatchCode = ts.transpileModule(dispatchSource.replace(/^import .*;\r?\n/gm, ''), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None },
 }).outputText;
@@ -184,8 +185,8 @@ function statusFixture(failedStatus, failure) {
         : { count: this.status === 'confirmed' ? 3 : 0, error: null } : { data: [], error: null }).then(resolve, reject);
     }
   }
-  new Function('createClient', 'allow', 'clientIp', 'verifyNewsletterDispatchOwner', 'Deno', 'fetch', dispatchCode)(
-    () => ({ from: table => new StatusQuery(table) }), async () => true, () => 'synthetic',
+  new Function('readBoundedText', 'createClient', 'allow', 'clientIp', 'verifyNewsletterDispatchOwner', 'Deno', 'fetch', dispatchCode)(
+    readBoundedText, () => ({ from: table => new StatusQuery(table) }), async () => true, () => 'synthetic',
     async () => { throw Error('Status cannot invoke a publishing-owner action'); },
     { env: { get: key => key === 'ADMIN_MASTER_KEY' ? sentinel : 'fixture' }, serve: value => { handler = value; } },
     async () => { providerCalls++; throw Error('Status must never send mail'); },

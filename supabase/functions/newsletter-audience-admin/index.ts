@@ -1,3 +1,4 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 import { verifyNewsletterDispatchOwner } from "../_shared/newsletterDispatchAuth.ts";
@@ -29,7 +30,10 @@ Deno.serve(async req => {
       return reply({error:"Too many requests"},429);
     if (!constantTimeKeyMatch(Deno.env.get("ADMIN_MASTER_KEY"),req.headers.get("x-admin-key")))
       return reply({error:"Incorrect TradeHQ admin master key"},401);
-    const input = await req.json().catch(()=>null);
+    const raw = await readBoundedText(req, 1600);
+    if (raw === null) return reply({error:"Request too large"},413);
+    let input;
+    try { input = JSON.parse(raw); } catch { return reply({error:"Unknown action"},400); }
     if (input?.action !== "summary") return reply({error:"Unknown action"},400);
     // Historical subscriber email addresses are sensitive even when no
     // addresses are authorized for sending. Require the current registered

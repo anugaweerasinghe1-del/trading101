@@ -4,8 +4,8 @@ import { BROWSER_SECURITY_HEADERS, RESOURCE_CSP_REPORT_ONLY } from "./browser-se
 import { onRequest as middleware } from "../functions/_middleware";
 import { onRequestGet as course } from "../functions/courses/[[path]]";
 
-assert.equal(BROWSER_SECURITY_HEADERS["Content-Security-Policy"], "frame-ancestors 'self'",
-  "Enforce framing only; do not silently enforce the staged resource policy");
+assert.equal(BROWSER_SECURITY_HEADERS["Content-Security-Policy"], "frame-ancestors 'self'; base-uri 'self'; object-src 'none'",
+  "Enforce framing, base URLs and plugin objects only; leave other resource rules staged");
 assert.equal(BROWSER_SECURITY_HEADERS["X-Frame-Options"], "SAMEORIGIN");
 assert.equal(BROWSER_SECURITY_HEADERS["X-Content-Type-Options"], "nosniff");
 assert.equal(BROWSER_SECURITY_HEADERS["Referrer-Policy"], "strict-origin-when-cross-origin");
@@ -45,7 +45,7 @@ for (const status of [200, 204, 304, 404, 503]) {
 }
 const redirect = await middleware({ next: async () => Response.redirect("https://www.thetradehq.com/courses?ref=fixture", 308) });
 assert.equal(redirect.status, 308); assert.equal(redirect.headers.get("Location"), "https://www.thetradehq.com/courses?ref=fixture");
-assert.equal(redirect.headers.get("Content-Security-Policy"), "frame-ancestors 'self'");
+assert.equal(redirect.headers.get("Content-Security-Policy"), "frame-ancestors 'self'; base-uri 'self'; object-src 'none'");
 
 // Real generated-course handler with an anonymous public-document fixture, no network.
 const doc = JSON.parse(readFileSync("scripts/fixtures/published-course-editorial.json", "utf8"))[0].document;

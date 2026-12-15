@@ -1,3 +1,4 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 
@@ -63,14 +64,14 @@ Deno.serve(async (req: Request) => {
     // RFC 8058 one-click. No GET side effects; only long random token can unsubscribe.
     const headerUnsub = url.searchParams.get("token");
     if (headerUnsub && req.headers.get("content-type")?.includes("application/x-www-form-urlencoded")) {
-      const form = await req.text();
-      if(form.length>200 || !new URLSearchParams(form).has("List-Unsubscribe"))
+      const form = await readBoundedText(req, 200);
+      if(form === null || !new URLSearchParams(form).has("List-Unsubscribe"))
         return json({error:"Invalid one-click request"},400);
       await unsubscribe(headerUnsub);
       return new Response("",{status:200,headers:{"Cache-Control":"no-store"}});
     }
-    const raw=await req.text();
-    if(raw.length>1600) return json({error:"Request too large"},413);
+    const raw=await readBoundedText(req, 1600);
+    if(raw === null) return json({error:"Request too large"},413);
     const input=JSON.parse(raw);
     if(input?.action==="unsubscribe") {
       if(typeof input.token!=="string") return json({error:"Invalid link"},400);
