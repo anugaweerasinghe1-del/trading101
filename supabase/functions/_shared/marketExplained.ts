@@ -30,7 +30,7 @@ export function isScheduledDay(now = new Date()) {
   return [1,3,6].includes(d.getUTCDay());
 }
 export type Release = { topic: Topic; releasedOn: string; period: string; archiveUrl: string };
-export type Evidence = Release & { current: number; previous: number; yearAgo?: number; previousYearAgo?: number; checkedOn: string };
+export type Evidence = Release & { current: number; previous: number; yearAgo?: number; previousYearAgo?: number; checkedOn: string; ppiSplit?: {headline:number;goods:number;services:number} };
 export type MarketDocument = {
   version: 1; eventKey: string; slug: string; topic: Topic; title: string; description: string; evidence: Evidence;
   sections: { heading: string; paragraphs: string[] }[];
@@ -109,6 +109,25 @@ export function evidenceFromApi(release: Release, raw: unknown, now: Date): Evid
   }
   return e;
 }
+
+// Use only the bounded opening of the official archived release, never tables
+// or third-party prose. Missing or changed format is not evidence of a split.
+export function ppiSplitFromArchive(html: string, period: string): Evidence["ppiSplit"] {
+  const pre = html.match(/<pre\b[^>]*>([\s\S]*?)<\/pre>/i)?.[1];
+  if (!pre || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(period)) return undefined;
+  const body = pre.replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/\s+/g, " ");
+  const month = MONTHS[Number(period.slice(5)) - 1];
+  const title = new RegExp("PRODUCER PRICE INDEXES\\s*[-–—]\\s*" + month + "\\s+" + period.slice(0,4), "i");
+  const headline = title.exec(body);
+  if (!headline) return undefined;
+  const opening = body.slice(headline.index + headline[0].length, headline.index + headline[0].length + 1200);
+  const match = opening.match(new RegExp("Producer Price Index for final demand (rose|fell|increased|decreased|advanced|declined|moved up|moved down) (\\d+(?:\\.\\d+)?) percent in " + month + ", seasonally adjusted", "i"));
+  const sides = opening.match(/(\d+(?:\.\d+)?)-percent (increase|decrease) in the index for final demand goods\.\s*In contrast, prices for final demand services (moved up|moved down|rose|fell|increased|decreased|declined|advanced) (\d+(?:\.\d+)?) percent/i);
+  if (!match || !sides) return undefined;
+  const signed = (direction: string, magnitude: string) => (/fell|decreas|declin|down/i.test(direction) ? -1 : 1) * Number(magnitude);
+  const result = {headline:signed(match[1],match[2]),goods:signed(sides[2],sides[1]),services:signed(sides[3],sides[4])};
+  return Object.values(result).every(n=>Number.isFinite(n)&&Math.abs(n)<=20) ? result : undefined;
+}
 export function buildMarketDocument(e: Evidence): MarketDocument | null {
   if(!e||!TOPICS.includes(e.topic)||!validDate(e.releasedOn)||!validDate(e.checkedOn)||!validDate(e.period+"-01")||e.period>=e.releasedOn.slice(0,7)||e.checkedOn<e.releasedOn||!approvedArchive(e.topic,e.releasedOn,e.archiveUrl))return null;
   if(!Number.isFinite(e.current)||!Number.isFinite(e.previous))return null;
@@ -144,8 +163,12 @@ export function buildMarketDocument(e: Evidence): MarketDocument | null {
   }else{
     if(e.current<=0||e.previous<=0)return null;
     const monthly=r(change(e.current,e.previous));
-    if(Math.abs(monthly)<0.5||Math.abs(monthly)>20)return null;
-    title="Why "+(monthly>0?"rising":"falling")+" producer prices matter for businesses — "+label;
+    const split=e.ppiSplit;
+    const hasSplit=!!split && [split.headline,split.goods,split.services].every(n=>Number.isFinite(n)&&Math.abs(n)<=20)
+      && r(split.headline)===monthly && split.goods*split.services<0 && Math.min(Math.abs(split.goods),Math.abs(split.services))>=0.4
+      && Math.abs(split.goods-split.services)>=1.5;
+    if((Math.abs(monthly)<0.5&&!hasSplit)||Math.abs(monthly)>20)return null;
+    title=hasSplit?"Why the producer price headline hides two different stories — "+label:"Why "+(monthly>0?"rising":"falling")+" producer prices matter for businesses — "+label;
     description="Understand the "+label+" U.S. producer price release with a simple example of company costs, selling prices and profit margins.";
     sections=[
       {heading:"What producers received",paragraphs:["The BLS released the "+label+" Producer Price Index on "+e.releasedOn+". Its final-demand index, adjusted for seasonal variation, changed by "+f(monthly)+"% from the preceding month, calculated from the index observations available on "+e.checkedOn+". Producer prices measure selling prices received by domestic producers, not the prices every shopper pays.","An index describes changes across a collection of products and services. It is not a bill sent to a particular business. Initial producer-price data can also be revised."]},
@@ -153,6 +176,15 @@ export function buildMarketDocument(e: Evidence): MarketDocument | null {
       {heading:"Why investors look beyond the number",paragraphs:["For a company's shareholders, the relevant question is how its own costs, sales volumes and selling prices interact. Some businesses can pass price increases through easily. Others face fixed contracts or close competition. Falling producer prices may ease some costs but can also reflect weak demand.","Before interpreting a company's share price, ask which prices it receives and which prices it pays. Revenue is not the same as profit, and neither the index nor this example establishes a company's future earnings."]},
       {heading:"Keep the limits in view",paragraphs:["This is an educational reading of one U.S. release. It is not a forecast of consumer inflation, an explanation of a particular stock move, or a recommendation. Compare later releases and the relevant company disclosures rather than treat one aggregate index as a trading rule."]}
     ];
+  }
+    if(e.topic==="ppi" && e.ppiSplit && title.startsWith("Why the producer price headline")) {
+    const {goods,services}=e.ppiSplit;
+    const movement=(n:number)=>(n<0?"fell ":"rose ")+f(Math.abs(n))+"%";
+    description="See how goods and services moved in opposite directions in "+label+", and why a weighted average can hide both moves.";
+    sections.splice(1,0,{heading:"Two moves behind one headline",paragraphs:[
+      "Over the same month, final-demand goods prices "+movement(goods)+" and final-demand services prices "+movement(services)+". These figures and the headline are monthly and seasonally adjusted. The overall measure uses weights; you cannot recover it by simply averaging those two percentages.",
+      "Imagine a toy index with 25% goods and 75% services. If goods fall 3% and services rise 1%, the weighted changes cancel in this simplified example. An unchanged headline would not mean both prices stayed put. Those weights and numbers are invented for the exercise, not the official PPI."
+    ]});
   }
   return {version:1,eventKey,slug,topic:e.topic,title,description,evidence:{...e},sections,sources,related:{label:"Explore financial-market fundamentals",path:"/learn"}};
 }
