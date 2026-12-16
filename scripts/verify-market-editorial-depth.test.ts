@@ -1,0 +1,17 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {ppiSplitFromArchive, buildMarketDocument, validMarketDocument, releaseFromHtml} from "../supabase/functions/_shared/marketExplained.ts";
+import {discover} from "../supabase/functions/_shared/marketExplainedDiscovery.ts";
+const now=new Date("2026-12-15T23:30:00Z");
+const archive="https://www.bls.gov/news.release/archives/ppi_12152026.htm";
+const html="<pre>Embargoed until 8:30 a.m. (ET) Tuesday, December 15, 2026\nPRODUCER PRICE INDEXES - NOVEMBER 2026\nThe Producer Price Index for final demand fell 0.1 percent in November, seasonally adjusted. The change reflects a 1.4-percent decrease in the index for final demand goods. In contrast, prices for final demand services moved up 0.5 percent.</pre>";
+const e={topic:"ppi" as const,period:"2026-11",releasedOn:"2026-12-15",checkedOn:"2026-12-16",archiveUrl:archive,current:99.9,previous:100};
+const pair={headline:-0.1,goods:-1.4,services:0.5};
+test("identifies a real contrasting split in the release body",()=>assert.deepEqual(ppiSplitFromArchive(html,e.period),pair));
+test("does not extract from script or wrong dates",()=>{assert.equal(ppiSplitFromArchive(html.replace(/pre/g,"script"),e.period),undefined);assert.equal(ppiSplitFromArchive(html,"2026-10"),undefined);});
+test("not enough change without verified breakdown",()=>assert.equal(buildMarketDocument(e),null));
+test("contrasting split qualifies and clearly separates example from data",()=>{const doc=buildMarketDocument({...e,ppiSplit:pair});assert.ok(doc&&validMarketDocument(doc));assert.match(doc.sections[1].paragraphs.join(" "),/fell 1\.4%.*rose 0\.5%.*invented/);});
+test("rejects disagreement, same-direction, tiny or invalid components",()=>{for(const ppiSplit of [{...pair,headline:-0.2},{...pair,services:-0.5},{...pair,services:0.1},{...pair,goods:-100}])assert.equal(buildMarketDocument({...e,ppiSplit}),null);});
+test("normal qualifying older document is still deterministic",()=>{const doc=buildMarketDocument({...e,current:99});assert.ok(doc&&validMarketDocument(doc));assert.match(doc.title,/falling producer prices/);assert.equal(doc.sections.length,4);});
+test("checks source archive and rejects stale or embargoed release",()=>{const index='<a href="'+archive+'">release</a>';assert.ok(releaseFromHtml("ppi",html,index,now));assert.equal(releaseFromHtml("ppi",html,index,new Date("2026-12-15T12:00Z")),null);assert.equal(releaseFromHtml("ppi",html,index,new Date("2026-12-24T23:30Z")),null);assert.equal(releaseFromHtml("ppi",html,"",now),null);});
+test("discovery qualifies the narrow case, but never repeats the period",async()=>{const provider=async (url:string)=>url.endsWith(".nr0.htm")||url===archive?html:url.includes("/timeseries/")?JSON.stringify({status:"REQUEST_SUCCEEDED",Results:{series:[{seriesID:"WPSFD4",data:[{year:"2026",period:"M11",value:"99.9"},{year:"2026",period:"M10",value:"100"}]}]}}):'<a href="'+archive+'">release</a>';const skipped=new Set(["cpi","empsit"]);const a=await discover(now,new Set(),skipped,provider);assert.equal(a.status,"candidate");assert.ok(a.document&&validMarketDocument(a.document));assert.equal((await discover(now,new Set(["ppi:2026-11"]),skipped,provider)).status,"skipped");});
