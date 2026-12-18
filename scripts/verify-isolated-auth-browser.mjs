@@ -726,7 +726,9 @@ async function main(){
     await wait(()=>devtools.evaluate("location.pathname==='/auth'"),'Arena scoring sign-in');
     assert.equal(await devtools.evaluate("sessionStorage.getItem('tradehq_pending_path')"),"/achievements?challenge=arena-first-order#trophy-challenges","Arena scenario context survives sign-in entry");
     await loadDocument(origin+"/achievements");
+    await wait(()=>devtools.evaluate("!![...document.querySelectorAll('main h3')].find(h=>h.textContent==='Markets and Orders') && [...document.querySelectorAll('a')].some(a=>a.textContent.trim()==='Sign in to take a scored checkpoint')"),"hydrated guest Foundations course list and sign-in link");
     assert.equal(await devtools.evaluate("!![...document.querySelectorAll('main h3')].find(h=>h.textContent==='Markets and Orders')"),true,"Guests can inspect the actual Foundations courses before signing in");
+    assert.equal(foundationsReads,0,"Guest course inspection must not request private Foundations evidence");
     await devtools.evaluate("[...document.querySelectorAll('a')].find(a=>a.textContent.trim()==='Sign in to take a scored checkpoint').click()");
     await wait(()=>devtools.evaluate("location.pathname==='/auth'"),"certificate sign-in entry");
     assert.equal(await devtools.evaluate("sessionStorage.getItem('tradehq_pending_path')"),"/achievements#course-certificates");
