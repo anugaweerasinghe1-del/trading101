@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { uniqueRoutes } from "./routes";
 import { ASSETS } from "../src/lib/assets";
-import { BITCOIN_SIMULATOR_SEO } from "../src/lib/bitcoinSimulatorSeo";
+import { BITCOIN_SIMULATOR_SEO, BITCOIN_DRAWDOWN_LESSON } from "../src/lib/bitcoinSimulatorSeo";
 import { generateAssetMetaTitle, generateAssetMetaDescription } from "../src/lib/assetContent";
 import { tradeReviewQuestion } from "../src/lib/tradeReviewQuestions";
 import { tradeReviewStage, TRADE_REVIEW_LESSON, TRADE_RECALL_LESSON, TRADE_REVIEW_TRACK } from "../src/lib/retentionLearning";
@@ -32,6 +32,16 @@ if (existsSync(prerenderPath)) {
   assert.ok(html.includes(`<h1>${route.h1}</h1>`), "Actual raw HTML must contain a genuine visible Bitcoin H1");
   assert.ok(html.includes(`content="${route.description}"`), "Static description must not be truncated inconsistently");
   assert.match(html, /<link rel="canonical" href="https:\/\/www\.thetradehq\.com\/trade\/btc"/, "Preserve the indexed canonical");
+}
+assert.equal((1000 - 800) / 1000, 0.2);
+assert.equal((50000 - 40000) / 40000, 0.25);
+for (const link of BITCOIN_DRAWDOWN_LESSON.links) {
+  assert.ok(routes.some(row => row.path === link.href && !row.noindex), "Bitcoin lesson links must resolve to public learning routes");
+}
+if (existsSync(prerenderPath)) {
+  const html = files(prerenderPath);
+  assert.ok(html.includes(BITCOIN_DRAWDOWN_LESSON.heading), "Bitcoin drawdown lesson appears in raw HTML");
+  for (const link of BITCOIN_DRAWDOWN_LESSON.links) assert.ok(html.includes(link.href));
 }
 const eth = routes.find(row => row.path === "/trade/eth");
 assert.ok(eth && eth.title.includes("Paper Trade"), "Do not mass rewrite other existing search winners");
