@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Youtube } from "lucide-react";
 
 // Channel ID verified against the connected TradeHQ Metricool brand.
-export const TRADEHQ_YOUTUBE_URL = "https://www.youtube.com/channel/UClpr71a-gKsKFM4aoH5YALQ";
+export const TRADEHQ_YOUTUBE_URL = "https://www.youtube.com/@thetradehq?sub_confirmation=1";
 
 export type YouTubePlacement = "homepage" | "footer" | "countdown" | "before-start" | "completed";
 
