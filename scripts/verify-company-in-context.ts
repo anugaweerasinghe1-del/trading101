@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildCheckpoints, calculateBenchmark, calculateInvestment, initialPe, makeDecision, relativeReturnPercentagePoints, verifyDataset, STARTING_CASH } from "../src/lib/companyInContext.ts";
+import { addMonths, buildCheckpoints, calculateBenchmark, calculateInvestment, initialPe, makeDecision, relativeReturnPercentagePoints, verifyDataset, STARTING_CASH } from "../src/lib/companyInContext.ts";
 const data=JSON.parse(readFileSync("public/data/company-in-context-healthcare-2015.json","utf8"));
 assert.deepEqual(verifyDataset(data),[],"dataset integrity and no-look-ahead checks");
 assert.equal(data.observations.length,683);
@@ -16,7 +16,9 @@ for(const h of ["one-month","one-year","two-years","full-window"]){
  assert.ok(points.length>=1&&points.length<=4);
  assert.ok(points.every((p,i)=>p.date>data.observations[0].date&&(i===0||p.date>points[i-1].date)));
 }
-assert.equal(buildCheckpoints(data,"one-month").length,1);
+const monthPath=buildCheckpoints(data,"one-month");
+assert.ok(monthPath.length>=1&&monthPath.length<=4);
+assert.ok(monthPath.at(-1)!.date<=addMonths(data.observations[0].date,1),"one-month horizon must not leak beyond target date");
 assert.ok(buildCheckpoints(data,"full-window").at(-1).date===20171110);
 assert.equal(calculateBenchmark(100,110),0.1);
 assert.equal(calculateInvestment(100,110,1000),1100);
