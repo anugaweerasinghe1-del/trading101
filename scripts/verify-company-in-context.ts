@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildCheckpoints, calculateBenchmark, calculateInvestment, initialPe, makeDecision, relativeReturnPercentagePoints, verifyDataset, STARTING_CASH } from "../src/lib/companyInContext.ts";
+const data=JSON.parse(readFileSync("public/data/company-in-context-healthcare-2015.json","utf8"));
+assert.deepEqual(verifyDataset(data),[],"dataset integrity and no-look-ahead checks");
+assert.equal(data.observations.length,683);
+assert.equal(data.observations[0].date,20150302);
+assert.equal(data.observations.at(-1).date,20171110);
+assert.equal(data.profile.fundamentalsAvailableFrom,"2015-02-23");
+assert.ok(data.profile.fundamentalsAvailableFrom<=data.profile.initialSnapshotDate);
+assert.equal(initialPe(data),16.89);
+for(const h of ["one-month","one-year","two-years","full-window"]){
+ const points=buildCheckpoints(data,h);
+ assert.ok(points.length>=1&&points.length<=4);
+ assert.ok(points.every((p,i)=>p.date>data.observations[0].date&&(i===0||p.date>points[i-1].date)));
+}
+assert.equal(buildCheckpoints(data,"one-month").length,1);
+assert.ok(buildCheckpoints(data,"full-window").at(-1).date===20171110);
+assert.equal(calculateBenchmark(100,110),0.1);
+assert.equal(calculateInvestment(100,110,1000),1100);
+assert.equal(relativeReturnPercentagePoints(.1,.05),5);
+assert.throws(()=>calculateBenchmark(0,100));
+assert.throws(()=>calculateInvestment(100,110,-1));
+const obs=data.observations[1];
+const hold=makeDecision({observation:obs,action:"hold",note:"Hold because thesis unchanged",shares:10,cash:500});
+assert.equal(hold.shares,10);
+assert.equal(hold.cash,500);
+assert.equal(hold.markedValue,500+10*obs.close);
+const exit=makeDecision({observation:obs,action:"exit",note:"Exit after review",shares:10,cash:500});
+assert.equal(exit.shares,0);
+assert.equal(exit.cash,500+10*obs.close);
+assert.throws(()=>makeDecision({observation:obs,action:"exit",note:"x".repeat(241),shares:1,cash:0}));
+assert.throws(()=>makeDecision({observation:obs,action:"invalid",note:"",shares:1,cash:0}));
+console.log("PASS Company in Context: 683 source observations, point-in-time financials, horizons, adjusted return calculations, SPY comparison, decision journal accounting and invalid-input guards.");
