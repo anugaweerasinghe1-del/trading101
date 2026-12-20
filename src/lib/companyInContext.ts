@@ -3,7 +3,7 @@ export type LearnerAction = "hold" | "exit" | "review";
 export interface Observation { date:number; close:number; pe:number|null; benchmarkClose:number; }
 export interface CaseData {
   meta:{startDate:string;endDate:string;sourceUrl:string;limitations:string[]};
-  profile:{alias:string;sector:string;description:string;revenueModel:string;initialSnapshotDate:string;fundamentalsAvailableFrom:string;financials:{fiscalYear:number;revenue:number;netIncome:number;dilutedEps:number}[];identityReveal:string;identityTicker:string;sources:Record<string,string>};
+  profile:{alias:string;sector:string;description:string;revenueModel:string;initialSnapshotDate:string;fundamentalsAvailableFrom:string;financials:{fiscalYear:number;revenue:number;netIncomeAttributable:number;dilutedEps:number}[];identityReveal:string;identityTicker:string;sources:Record<string,string>};
   observations:Observation[];
 }
 export interface Decision { date:number; price:number; action:LearnerAction; note:string; shares:number; cash:number; markedValue:number; }
