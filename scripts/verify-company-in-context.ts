@@ -9,6 +9,8 @@ assert.equal(data.observations.at(-1).date,20171110);
 assert.equal(data.profile.fundamentalsAvailableFrom,"2015-02-23");
 assert.ok(data.profile.fundamentalsAvailableFrom<=data.profile.initialSnapshotDate);
 assert.equal(initialPe(data),16.89);
+assert.ok(data.meta.sourceUrl.startsWith("https://"));
+assert.ok(data.profile.sources.financialStatements.includes("sec.gov"));
 for(const h of ["one-month","one-year","two-years","full-window"]){
  const points=buildCheckpoints(data,h);
  assert.ok(points.length>=1&&points.length<=4);
