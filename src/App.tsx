@@ -225,7 +225,6 @@ function AnimatedRoutes() {
           <Route path="/ai-mentor" element={<AIMentor />} />
           <Route path="/daily" element={<Daily />} />
           <Route path="/practice" element={<PracticeArena />} />
-          <Route path="/practice/company-in-context" element={<CompanyInContext />} />
           <Route path="/reviews" element={<Reviews />} />
           <Route path="/roadmap" element={<Roadmap />} />
           <Route path="/whats-new" element={<WhatsNew />} />
@@ -301,6 +300,10 @@ function WatchlistSnapshot() {
 function AppRuntime() {
   const { pathname } = useLocation();
   const route = pathname.replace(/\/+$/, "").toLowerCase();
+  // Keep this review prototype outside account, progress, consent and portfolio effects.
+  if (route === "/practice/company-in-context") {
+    return <Suspense fallback={<main aria-busy="true" role="status">Loading the case study…</main>}><CompanyInContext /></Suspense>;
+  }
   if (route === "/certificate/verify") return <AnimatedRoutes />;
   return <AuthProvider>
     <RouteScrollManager />

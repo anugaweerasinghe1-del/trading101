@@ -1,12 +1,12 @@
 export type HorizonId = "one-month" | "one-year" | "two-years" | "full-window";
 export type LearnerAction = "hold" | "exit" | "review";
-export interface Observation { date:number; close:number; pe:number|null; benchmarkClose:number; }
+export interface Observation { date:number; close:number; benchmarkClose:number; }
 export interface CaseData {
   meta:{startDate:string;endDate:string;sourceUrl:string;limitations:string[]};
   profile:{alias:string;sector:string;description:string;revenueModel:string;initialSnapshotDate:string;fundamentalsAvailableFrom:string;financials:{fiscalYear:number;revenue:number;netIncomeAttributable:number;dilutedEps:number}[];identityReveal:string;identityTicker:string;sources:Record<string,string>};
   observations:Observation[];
 }
-export interface Decision { date:number; price:number; action:LearnerAction; note:string; shares:number; cash:number; markedValue:number; }
+export interface Decision { date:number; index:number; action:LearnerAction; note:string; units:number; cash:number; markedValue:number; }
 export const HORIZONS: {id:HorizonId;label:string;months:number|null}[] = [
   {id:"one-month",label:"1 month",months:1},
   {id:"one-year",label:"1 year",months:12},
@@ -16,7 +16,10 @@ export const HORIZONS: {id:HorizonId;label:string;months:number|null}[] = [
 export const STARTING_CASH=10_000;
 export function parseYmd(value:number): Date {
   const s=String(value);
-  return new Date(Date.UTC(Number(s.slice(0,4)),Number(s.slice(4,6))-1,Number(s.slice(6,8))));
+  if (!/^\d{8}$/.test(s)) throw new Error("Invalid observation date");
+  const date = new Date(Date.UTC(Number(s.slice(0,4)), Number(s.slice(4,6))-1, Number(s.slice(6,8))));
+  if (date.toISOString().slice(0,10).replace(/-/g,"") !== s) throw new Error("Invalid observation date");
+  return date;
 }
 export function formatYmd(value:number):string {
   const d=parseYmd(value);
@@ -29,7 +32,7 @@ export function addMonths(value:number, months:number):number {
   d.setUTCMonth(d.getUTCMonth()+months);
   const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
   d.setUTCDate(Math.min(day,last));
-  return Number(d.toISOString().slice(0,10).replaceAll("-",""));
+  return Number(d.toISOString().slice(0,10).replace(/-/g,""));
 }
 export function observationAtOrBefore(data:CaseData,target:number):number {
   let lo=0,hi=data.observations.length-1,answer=-1;
@@ -47,17 +50,36 @@ export function buildCheckpoints(data:CaseData,horizon:HorizonId):Observation[] 
   const indices=Array.from({length:count},(_,i)=>Math.max(1,Math.round((i+1)*endIndex/count)));
   return [...new Set(indices)].map(i=>data.observations[i]);
 }
-export function initialPe(data:CaseData):number|null {
-  const v=data.observations[0].pe;
-  return typeof v==="number"&&Number.isFinite(v)&&v>0?v:null;
+export function positive(value: number): boolean {
+  return Number.isFinite(value) && value > 0;
 }
-export function calculateBenchmark(start:number,end:number):number {
-  if(!(start>0)||!(end>0)) throw new Error("Benchmark prices must be positive");
-  return end/start-1;
+export function calculateBenchmark(start: number, end: number): number {
+  if (!positive(start) || !positive(end)) throw new Error("Benchmark levels must be finite and positive");
+  return (end - start) / start;
 }
-export function calculateInvestment(start:number,end:number,invested:number):number {
-  if(!(start>0)||!(end>0)||!(invested>=0)||!Number.isFinite(invested)) throw new Error("Invalid investment inputs");
-  return invested*(end/start);
+export function calculateInvestment(start: number, end: number, invested: number): number {
+  if (!positive(start) || !positive(end) || !Number.isFinite(invested) || invested < 0) {
+    throw new Error("Invalid investment inputs");
+  }
+  return invested * (end / start);
+}
+export function normalizedIndex(start: number, current: number): number {
+  return calculateInvestment(start, current, 100);
+}
+export function startLedger(invested: number) {
+  if (!Number.isFinite(invested) || invested < 0 || invested > STARTING_CASH) throw new Error("Invalid allocation");
+  return { cash: STARTING_CASH - invested, units: invested / 100 };
+}
+export function finishLedger(data: CaseData, end: Observation, invested: number, cash: number, units: number) {
+  startLedger(invested);
+  if (!Number.isFinite(cash) || cash < 0 || !Number.isFinite(units) || units < 0) throw new Error("Invalid ledger");
+  const start = data.observations[0];
+  const companyReturn = calculateBenchmark(start.close, end.close);
+  const benchmarkReturn = positive(end.benchmarkClose) && positive(start.benchmarkClose)
+    ? calculateBenchmark(start.benchmarkClose, end.benchmarkClose) : null;
+  const finalCash = cash + units * normalizedIndex(start.close, end.close);
+  const passiveCash = benchmarkReturn === null ? null : STARTING_CASH + invested * benchmarkReturn;
+  return { finalCash, passiveCash, companyReturn, benchmarkReturn, learnerReturn: (finalCash - STARTING_CASH) / STARTING_CASH };
 }
 export function relativeReturnPercentagePoints(investmentReturn:number,benchmarkReturn:number):number {
   if(!Number.isFinite(investmentReturn)||!Number.isFinite(benchmarkReturn)) throw new Error("Returns must be finite");
@@ -68,27 +90,30 @@ export function validateNote(note:string):string {
   if(cleaned.length>240) throw new Error("Decision note must be 240 characters or fewer");
   return cleaned;
 }
-export function makeDecision(input:{observation:Observation;action:LearnerAction;note:string;shares:number;cash:number}):Decision {
+export function makeDecision(input:{observation:Observation;startClose:number;action:LearnerAction;note:string;units:number;cash:number}):Decision {
   if(!["hold","exit","review"].includes(input.action)) throw new Error("Invalid action");
-  if(!Number.isFinite(input.shares)||input.shares<0||!Number.isFinite(input.cash)||input.cash<0) throw new Error("Invalid ledger");
+  if(!Number.isFinite(input.units)||input.units<0||!Number.isFinite(input.cash)||input.cash<0) throw new Error("Invalid ledger");
+  if (input.action === "exit" && input.units === 0) throw new Error("No exposure to exit");
+  const index = normalizedIndex(input.startClose, input.observation.close);
   const note=validateNote(input.note);
-  const shares=input.action==="exit"?0:input.shares;
-  const cash=input.action==="exit"?input.cash+input.shares*input.observation.close:input.cash;
-  return {date:input.observation.date,price:input.observation.close,action:input.action,note,shares,cash,markedValue:cash+shares*input.observation.close};
+  const units=input.action==="exit"?0:input.units;
+  const cash=input.action==="exit"?input.cash+input.units*index:input.cash;
+  return {date:input.observation.date,index,action:input.action,note,units,cash,markedValue:cash+units*index};
 }
 export function verifyDataset(data:CaseData):string[] {
   const errors:string[]=[];
-  if(!data.observations.length) return ["No historical observations"];
+  if(!Array.isArray(data.observations) || data.observations.length < 2) return ["No historical observations"];
   const dates=new Set<number>();
   for(const [i,row] of data.observations.entries()){
-    if(!Number.isInteger(row.date)||!(row.close>0)||!(row.benchmarkClose>0)) errors.push("Invalid observation at index "+i);
+    try { parseYmd(row.date); } catch { errors.push("Invalid observation date at index "+i); }
+    if(!positive(row.close)||!positive(row.benchmarkClose)) errors.push("Invalid observation level at index "+i);
     if(dates.has(row.date)) errors.push("Duplicate date "+row.date);
     dates.add(row.date);
     if(i&&row.date<=data.observations[i-1].date) errors.push("Dates are not strictly ascending");
-    if(row.pe!==null&&(!Number.isFinite(row.pe)||row.pe<=0)) errors.push("Invalid P/E at index "+i);
   }
-  if(data.profile.fundamentalsAvailableFrom>data.profile.initialSnapshotDate) errors.push("Fundamentals contain look-ahead data");
-  if(data.observations[0].date!==Number(data.meta.startDate.replaceAll("-",""))) errors.push("Start date mismatch");
-  if(data.observations.at(-1)!.date!==Number(data.meta.endDate.replaceAll("-",""))) errors.push("End date mismatch");
+  try { parseYmd(Number(data.profile.fundamentalsAvailableFrom.replace(/-/g, ""))); } catch { errors.push("Invalid filing date"); }
+  if(data.profile.initialSnapshotDate !== data.meta.startDate || data.profile.fundamentalsAvailableFrom>data.profile.initialSnapshotDate) errors.push("Fundamentals contain look-ahead data");
+  if(data.observations[0].date!==Number(data.meta.startDate.replace(/-/g,""))) errors.push("Start date mismatch");
+  if(data.observations.at(-1)!.date!==Number(data.meta.endDate.replace(/-/g,""))) errors.push("End date mismatch");
   return errors;
 }
