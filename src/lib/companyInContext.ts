@@ -2,7 +2,7 @@ export type HorizonId = "one-month" | "one-year" | "two-years" | "full-window";
 export type LearnerAction = "hold" | "exit" | "review";
 export interface Observation { date:number; close:number; pe:number|null; benchmarkClose:number; }
 export interface CaseData {
-  meta:{startDate:string;endDate:string;limitations:string[]};
+  meta:{startDate:string;endDate:string;sourceUrl:string;limitations:string[]};
   profile:{alias:string;sector:string;description:string;revenueModel:string;initialSnapshotDate:string;fundamentalsAvailableFrom:string;financials:{fiscalYear:number;revenue:number;netIncome:number;dilutedEps:number}[];identityReveal:string;identityTicker:string;sources:Record<string,string>};
   observations:Observation[];
 }
