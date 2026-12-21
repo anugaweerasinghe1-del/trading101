@@ -1,3 +1,5 @@
+import { bitcoinMarketDocument } from "./marketExplainedBitcoin.ts";
+
 /**
  * Market Explained v1. Deterministic, source-backed educational drafts.
  * No LLM, paid API, scraped publisher prose, or trading recommendation.
@@ -31,11 +33,12 @@ export function isScheduledDay(now = new Date()) {
 }
 export type Release = { topic: Topic; releasedOn: string; period: string; archiveUrl: string };
 export type Evidence = Release & { current: number; previous: number; yearAgo?: number; previousYearAgo?: number; checkedOn: string };
-export type MarketDocument = {
+type ReleaseDocument = {
   version: 1; eventKey: string; slug: string; topic: Topic; title: string; description: string; evidence: Evidence;
   sections: { heading: string; paragraphs: string[] }[];
   sources: { label: string; url: string }[]; related: { label: string; path: string };
 };
+export type MarketDocument = ReleaseDocument | typeof bitcoinMarketDocument;
 export type Publication = { slug: string; week_of: string; document: MarketDocument; reviewed_by: string; published_at: string };
 function archiveStem(topic: Topic, date: string) {
   return "https://www.bls.gov/news.release/archives/" + SERIES[topic].archive + "_" + date.slice(5,7)+date.slice(8,10)+date.slice(0,4);
@@ -109,13 +112,13 @@ export function evidenceFromApi(release: Release, raw: unknown, now: Date): Evid
   }
   return e;
 }
-export function buildMarketDocument(e: Evidence): MarketDocument | null {
+export function buildMarketDocument(e: Evidence): ReleaseDocument | null {
   if(!e||!TOPICS.includes(e.topic)||!validDate(e.releasedOn)||!validDate(e.checkedOn)||!validDate(e.period+"-01")||e.period>=e.releasedOn.slice(0,7)||e.checkedOn<e.releasedOn||!approvedArchive(e.topic,e.releasedOn,e.archiveUrl))return null;
   if(!Number.isFinite(e.current)||!Number.isFinite(e.previous))return null;
   const label=MONTHS[Number(e.period.slice(5))-1]+" "+e.period.slice(0,4);
   const eventKey=e.topic+":"+e.period, slug=({cpi:"us-inflation",empsit:"us-jobs",ppi:"us-producer-prices"}[e.topic])+"-"+e.period;
   const sources=[{label:"U.S. Bureau of Labor Statistics — "+SERIES[e.topic].label+" ("+label+" release)",url:e.archiveUrl},{label:"BLS series "+SERIES[e.topic].id+" — published data (may later be revised)",url:"https://data.bls.gov/timeseries/"+SERIES[e.topic].id}];
-  let title:string,description:string,sections:MarketDocument["sections"];
+  let title:string,description:string,sections:ReleaseDocument["sections"];
   if(e.topic==="cpi"){
     if(e.current<=0||e.previous<=0||typeof e.yearAgo!=="number"||typeof e.previousYearAgo!=="number"||!Number.isFinite(e.yearAgo)||!Number.isFinite(e.previousYearAgo)||e.yearAgo<=0||e.previousYearAgo<=0)return null;
     const annual=r(change(e.current,e.yearAgo)),prior=r(change(e.previous,e.previousYearAgo)),delta=r(annual-prior);
@@ -166,6 +169,7 @@ export function validMarketDocument(x:unknown):x is MarketDocument{
   try{
     if(!x||typeof x!=="object")return false;
     const d=x as MarketDocument;
+    if(d.version===2)return stable(d)===stable(bitcoinMarketDocument);
     const expected=buildMarketDocument(d.evidence);
     return !!expected&&stable(d)===stable(expected);
   }catch{return false;}
