@@ -4,6 +4,8 @@ www.thetradehq.com is attached to the `tradehq-preview` Cloudflare Pages project
 
 ## Section-only deployment
 
+The exact-revision CI probe needs a preview-only Cloudflare Access Service Auth policy. Store the dedicated token's ID and secret as GitHub Actions secrets `CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID` and `CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET`. Keep the existing human Access policy. The probe sends the credentials only to the verified immutable Preview URL. [Cloudflare service token instructions](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/)
+
 1. Review the PR and verify its Cloudflare preview and checks. Record the current Pages deployment ID and the zone’s Worker routes. Keep the Pages production alias on the active Christmas deployment during the seasonal release. Pause automatic Pages production deployment before any approved merge to main, leaving previews enabled. Verify the project’s source settings and active Pages alias after the change.
 2. Build the section Worker from the exact merged main revision using the existing locked dependency tree.
 

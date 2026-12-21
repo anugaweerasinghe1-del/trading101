@@ -82,6 +82,9 @@ jobs:
     uses: ./.github/workflows/cloudflare-preview-build.yml
     with:
       validation_sha: ${{ github.event.pull_request.head.sha || github.sha }}
+    secrets:
+      CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID }}
+      CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET: ${{ secrets.CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET }}
 
   validation:
     name: TradeHQ Required validation
