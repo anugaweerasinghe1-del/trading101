@@ -164,6 +164,7 @@ console.log("PASS public-store fetch uses compatible manual redirects and fails 
 
 import { bitcoinMarketDocument as bitcoin } from "../supabase/functions/_shared/marketExplainedBitcoin";
 import marketWorker from "../cloudflare/market-explained";
+import { BROWSER_SECURITY_HEADERS } from "./browser-security-headers.mjs";
 const bitcoinPublication={
  slug:bitcoin.slug,week_of:"2026-12-21",document:bitcoin,reviewed_by:"Fixture reviewer",
  published_at:"2026-12-21T12:00:00Z",
@@ -193,7 +194,9 @@ assert.ok(marketSitemap(mixed).includes("<loc>"+bitcoinUrl+"</loc>"));
 
 try{
  globalThis.fetch=async input=>String(input).includes("/rest/v1/")?Response.json(mixed):new Response("unmodified upstream");
- assert.match(await (await marketWorker.fetch(new Request(bitcoinUrl))).text(),/<article>/);
+ const articleResponse=await marketWorker.fetch(new Request(bitcoinUrl));
+ assert.match(await articleResponse.text(),/<article>/);
+ for(const [name,value] of Object.entries(BROWSER_SECURITY_HEADERS))assert.equal(articleResponse.headers.get(name),value);
  const head=await marketWorker.fetch(new Request(bitcoinUrl,{method:"HEAD"}));
  assert.equal(head.status,200);
  assert.equal(await head.text(),"");

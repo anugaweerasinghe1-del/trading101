@@ -1,10 +1,11 @@
 import { HUB } from "../supabase/functions/_shared/marketExplained";
 import { onRequestGet as article } from "../functions/market-explained/[[path]]";
 import { onRequestGet as sitemap } from "../functions/market-explained-sitemap.xml";
+import { withBrowserSecurityHeaders } from "../scripts/browser-security-headers.mjs";
 
 // This entry point supports a section-only release on the existing Pages hostname.
 export default {
-  fetch(request: Request): Promise<Response> {
+  async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
     if (request.method !== "GET" && request.method !== "HEAD") return fetch(request);
 
@@ -13,7 +14,7 @@ export default {
       ? article
       : url.pathname === "/market-explained-sitemap.xml" ? sitemap : undefined;
     if (!handler) return fetch(request);
-    if (request.method === "GET") return handler({ request });
-    return handler({ request }).then(response => new Response(null, response));
+    const response = withBrowserSecurityHeaders(await handler({ request }));
+    return request.method === "GET" ? response : new Response(null, response);
   },
 };
