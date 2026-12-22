@@ -117,3 +117,17 @@ export function verifyDataset(data:CaseData):string[] {
   if(data.observations.at(-1)!.date!==Number(data.meta.endDate.replace(/-/g,""))) errors.push("End date mismatch");
   return errors;
 }
+
+
+const CASE_NEWS_DATE = 20150319;
+const CASE_NEWS_SOURCE = "https://www.investor.jnj.com/investor-news/news-details/2015/Janssen-Acquires-XO1-Limited-03-19-2015/default.aspx";
+
+export function maskedCompanyUpdate(checkpoint: number) {
+  return checkpoint > CASE_NEWS_DATE ? {
+    date: CASE_NEWS_DATE,
+    text: "The company's pharmaceutical division announced it had acquired a small developer of an experimental treatment. The announcement did not establish whether the treatment would be approved or generate sales.",
+  } : null;
+}
+export function revealedCompanyUpdateSource(checkpoint: number) {
+  return maskedCompanyUpdate(checkpoint) ? CASE_NEWS_SOURCE : null;
+}

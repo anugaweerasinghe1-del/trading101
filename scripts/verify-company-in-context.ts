@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { addMonths, buildCheckpoints, calculateBenchmark, calculateInvestment, finishLedger, makeDecision, normalizedIndex, parseYmd, relativeReturnPercentagePoints, startLedger, verifyDataset, STARTING_CASH, HORIZONS, type CaseData } from "../src/lib/companyInContext.ts";
+import { addMonths, buildCheckpoints, calculateBenchmark, calculateInvestment, finishLedger, makeDecision, maskedCompanyUpdate, revealedCompanyUpdateSource, normalizedIndex, parseYmd, relativeReturnPercentagePoints, startLedger, verifyDataset, STARTING_CASH, HORIZONS, type CaseData } from "../src/lib/companyInContext.ts";
 
 const data: CaseData = JSON.parse(readFileSync("src/lib/company-in-context-healthcare-2015.json", "utf8"));
 assert.deepEqual(verifyDataset(data), []);
@@ -8,7 +8,8 @@ assert.equal(data.observations.length, 683);
 assert.equal(data.observations[0].date, 20150302);
 assert.equal(data.observations[0].close, 96.274, "preserve original archive precision");
 assert.equal(data.observations.at(-1)?.date, 20171110);
-assert.equal(data.profile.fundamentalsAvailableFrom, "2015-02-23");
+assert.equal(data.profile.fundamentalsAvailableFrom, "2015-02-24");
+assert.match(data.profile.sources.filingIndex, /0000200406-15-000004-index\.htm$/);
 assert.equal(data.profile.financials.at(-1)?.dilutedEps, 5.70);
 assert.ok(data.observations.every(row => !("pe" in row)));
 assert.equal(addMonths(20240131, 1), 20240229);
@@ -22,6 +23,12 @@ assert.equal(normalizedIndex(100, 105), normalizedIndex(50, 52.5), "a constant p
 assert.equal(calculateBenchmark(100, 110), 0.1);
 assert.ok(Math.abs(calculateInvestment(100, 110, 1000) - 1100) < 1e-9);
 assert.equal(relativeReturnPercentagePoints(.1, .05), 5);
+
+assert.equal(maskedCompanyUpdate(20150318), null);
+assert.equal(maskedCompanyUpdate(20150319), null, "same-date availability is not assumed");
+assert.equal(maskedCompanyUpdate(20150325)?.date, 20150319);
+assert.doesNotMatch(JSON.stringify(maskedCompanyUpdate(20150325)), /Janssen|Johnson|XO1|https:/);
+assert.match(revealedCompanyUpdateSource(20150325) ?? "", /^https:\/\/www\.investor\.jnj\.com\//);
 
 const start = data.observations[0];
 for (const {id, months} of HORIZONS) {
@@ -62,6 +69,8 @@ const end = data.observations.at(-1)!;
 assert.equal(finishLedger(data, {...end, benchmarkClose:NaN}, 5000, 5000, 50).passiveCash, null);
 
 const page = readFileSync("src/pages/CompanyInContext.tsx", "utf8");
+assert.match(page, /filed on 24 February 2015/);
+assert.match(page, /does not mean you could see the closing price and then trade at that price/);
 assert.doesNotMatch(page, /localStorage|sessionStorage|supabase|fetch\(|\.track\(|\bNavigation\b|MegaFooter/);
 const app = readFileSync("src/App.tsx", "utf8");
 const appRuntime = app.slice(app.indexOf("function AppRuntime"));
