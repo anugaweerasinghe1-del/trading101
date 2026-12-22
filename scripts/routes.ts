@@ -671,6 +671,16 @@ function extraRoutes(): RouteMeta[] {
     changefreq: "monthly",
     noindex: true,
   });
+  out.push({
+    path: "/practice/company-in-context",
+    title: "Company in Context | TradeHQ Preview",
+    description: "A private historical investment case study prototype for educational review.",
+    h1: "Company in Context",
+    summary: "A non-indexed educational prototype using historical adjusted-price data and point-in-time public company fundamentals.",
+    priority: "0.1",
+    changefreq: "monthly",
+    noindex: true,
+  });
   out.push({ path: "/achievements", title: "My Trophy Cabinet — Personal Learning | TradeHQ", description: "Private, personal progress and learning milestones. No independently verified public trophies.", h1: "My Trophy Cabinet", summary: "A personal, private reflection of saved course lessons. No public trophies or rankings are awarded here.", priority: "0.1", changefreq: "monthly", noindex: true });
   out.push({ path: "/certificate/verify", title: "Certificate verification | The Trade HQ", description: "Verify an opted-in Foundations certificate.", h1: "Certificate verification", summary: "Check the validity of a shared Foundations certificate link.", priority: "0.1", changefreq: "monthly", noindex: true });
   return out;

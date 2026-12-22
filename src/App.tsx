@@ -49,6 +49,7 @@ const Leaderboard = lazy(() => import("./pages/Leaderboard"));
 const LearnArticle = lazy(() => import("./pages/LearnArticle"));
 const Daily = lazy(() => import("./pages/Daily"));
 const PracticeArena = lazy(() => import("./pages/PracticeArena"));
+const CompanyInContext = lazy(() => import("./pages/CompanyInContext"));
 const Reviews = lazy(() => import("./pages/Reviews"));
 const AdminReviews = lazy(() => import("./pages/AdminReviews"));
 const AdminDaily = lazy(() => import("./pages/AdminDaily"));
@@ -299,6 +300,10 @@ function WatchlistSnapshot() {
 function AppRuntime() {
   const { pathname } = useLocation();
   const route = pathname.replace(/\/+$/, "").toLowerCase();
+  // Keep this review prototype outside account, progress, consent and portfolio effects.
+  if (route === "/practice/company-in-context") {
+    return <Suspense fallback={<main aria-busy="true" role="status">Loading the case study…</main>}><CompanyInContext /></Suspense>;
+  }
   if (route === "/certificate/verify") return <AnimatedRoutes />;
   return <AuthProvider>
     <RouteScrollManager />
