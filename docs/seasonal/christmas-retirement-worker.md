@@ -1,9 +1,9 @@
 # Market Explained mobile logo retirement
 
-The active `tradehq-market-explained-nav` Worker injects a Christmas logo into
-the mobile menu at `www.thetradehq.com/market-explained`. Its desktop mark is
-already non-seasonal. This Worker is independent of the Pages deployment, so
-the main application flag and PR #648 do not retire its mobile artwork.
+The `tradehq-market-explained-nav` Worker previously injected a Christmas logo
+into the mobile menu at `www.thetradehq.com/market-explained`. Its desktop mark
+was already non-seasonal. This Worker is independent of the Pages deployment,
+so the main application flag did not retire its mobile artwork.
 
 `scripts/retire-market-nav-logo.mjs` prepares a local candidate from the reviewed
 Worker source. It requires the exact source SHA-256
@@ -26,3 +26,10 @@ does not authorize replacing the Pages production build, altering account or
 achievement records, changing preview authentication, or disabling release
 checks. Full Christmas retirement remains subject to the separate Pages
 production-source and automated-preview blockers recorded on PR #648.
+
+The logo-only Worker update was published on December 26, 2026. Downloaded
+deployed source exactly matched the tested candidate, SHA-256
+`e2c04170da84365423f6135acd22cb3201c330c64a08f4f4a738cd361e3933a0`.
+The existing route and settings were verified unchanged. The live HTML matched
+the previously captured page with exactly the one logo replacement, and the
+opened live mobile menu was visually checked. No Pages deployment was promoted.
