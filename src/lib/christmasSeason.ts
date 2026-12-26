@@ -1,5 +1,5 @@
 export const christmasSeason = {
-  enabled: true,
+  enabled: false,
   path: "/christmas",
   launch: "2026-12-13T18:30:00Z",
   title: "Christmas Market Mystery 2026 | TradeHQ",
