@@ -42,7 +42,7 @@ export default function AdminMarketExplained(){
  },[scope,key]);
  const refresh=useCallback(async()=>{
   const guard=scope.capture(key);
-  const next=parseDesk(await call("list"));guard.assert();setDesk(next);
+  const next=parseDesk(await call("list",{supportsBitcoinEdition:true}));guard.assert();setDesk(next);
   setSelected(previous=>next.editions.some(e=>e.week_of===previous)?previous:next.editions.find(e=>e.status==="draft"&&e.week_of===next.currentWeek)?.week_of??next.editions[0]?.week_of??null);
  },[scope,key,call]);
  const run=async(action:()=>Promise<void>)=>{
@@ -53,11 +53,12 @@ export default function AdminMarketExplained(){
  const load=()=>void run(async()=>{setDesk(null);setConfirmed(false);setReviewer("");await refresh();setUnlocked(true);});
  const current=desk?.editions.find(e=>e.week_of===selected);
  const eligible=!!current&&current.status==="draft"&&current.week_of===desk?.currentWeek;
- const write=(action:"approve"|"reject"|"withdraw"|"set-enabled",payload:Record<string,unknown>)=>void run(async()=>{
+ const canStageBitcoin=desk&&!desk.editions.some(e=>e.week_of===desk.currentWeek||e.document.topic==="bitcoin");
+ const write=(action:"approve"|"reject"|"withdraw"|"set-enabled"|"stage-bitcoin-edition",payload:Record<string,unknown>)=>void run(async()=>{
   const guard=scope.capture(key);
   const result=await call(action,payload,true);guard.assert();
   setDesk(null);setConfirmed(false);setReviewer("");
-  setMessage(action==="approve"?"Publication approved. Its public URL is /market-explained/"+String(result?.slug??"")+".":action==="withdraw"?"Edition withdrawn; the previous published edition remains available.":action==="reject"?"Draft rejected. No publication or replacement this week.":"Schedule updated.");
+  setMessage(action==="approve"?"Publication approved. Its public URL is /market-explained/"+String(result?.slug??"")+".":action==="withdraw"?"Edition withdrawn; the previous published edition remains available.":action==="reject"?"Draft rejected. No publication or replacement this week.":action==="stage-bitcoin-edition"?"Bitcoin edition staged for review. It is still private.":"Schedule updated.");
   try{await refresh();}catch(e){guard.assert();setError("The action was acknowledged, but the desk could not reload. Refresh before another action.");}
  });
  return <>
@@ -77,12 +78,21 @@ export default function AdminMarketExplained(){
      <div className="flex justify-between gap-3 flex-wrap items-center"><h2 className="font-semibold text-xl">Weekly pipeline</h2><Button variant="outline" onClick={load} disabled={busy}>Refresh</Button></div>
      {desk?<><p className="text-sm">Week beginning <strong>{formatDate(desk.currentWeek)}</strong> · <strong>{desk.enabled?"Schedule enabled":"Schedule paused"}</strong></p><p className="text-sm text-muted-foreground">Monday, Wednesday and Saturday at 05:00 Sri Lanka time. Once a draft is selected, all later attempts for that week skip. No qualifying event means no new edition. A source or database failure is reported separately below, not counted as a quiet news day. The previous approved publication stays online.</p><Button variant="outline" disabled={busy} onClick={()=>write("set-enabled",{enabled:!desk.enabled})}>{desk.enabled?"Pause discovery":"Enable discovery"}</Button></>:<p role="status" className="text-muted-foreground">No verified current snapshot. Refresh to load the editorial desk.</p>}
     </section>
+    {canStageBitcoin&&<section className={card}>
+     <h2 className="font-semibold">Bitcoin price case study</h2>
+     <p className="text-sm text-muted-foreground">Queue the researched article in this week's available slot. Review and approve the exact edition separately.</p>
+     <Button variant="outline" disabled={busy} onClick={()=>write("stage-bitcoin-edition",{})}>Stage private draft</Button>
+    </section>}
     {desk&&<>
      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
       <aside className={card}><h2 className="font-semibold">Edition history</h2>{desk.editions.length===0?<p className="text-sm text-muted-foreground">No drafts have been selected yet.</p>:desk.editions.map(e=><button type="button" key={e.week_of} disabled={busy} aria-pressed={selected===e.week_of} onClick={()=>{setSelected(e.week_of);setConfirmed(false);setReviewer("");}} className={"w-full text-left rounded-xl border p-3 space-y-1 "+(selected===e.week_of?"border-primary bg-primary/5":"border-border")}><span className="block text-xs text-muted-foreground">{formatDate(e.week_of)} · {e.status}</span><span className="block text-sm font-medium">{e.document.title}</span></button>)}</aside>
       <section className={card}>
-       {current?<><p className="text-xs text-muted-foreground uppercase tracking-widest">{current.status} · Revision {current.revision}</p><h2 className="text-2xl font-semibold tracking-tight">{current.document.title}</h2><p className="text-muted-foreground">{current.document.description}</p><p className="text-xs text-muted-foreground">Release: {formatDate(current.document.evidence.releasedOn)} · Data checked: {formatDate(current.document.evidence.checkedOn)}</p>
+       {current?<><p className="text-xs text-muted-foreground uppercase tracking-widest">{current.status} · Revision {current.revision}</p><h2 className="text-2xl font-semibold tracking-tight">{current.document.title}</h2><p className="text-muted-foreground">{current.document.description}</p><p className="text-xs text-muted-foreground">{current.document.version===1&&<>Release: {formatDate(current.document.evidence.releasedOn)} · </>}Sources checked: {formatDate(current.document.version===2?current.document.checkedOn:current.document.evidence.checkedOn)}</p>
         {current.document.sections.map(s=><section key={s.heading} className="space-y-2 border-t border-border pt-4"><h3 className="font-semibold text-lg">{s.heading}</h3>{s.paragraphs.map((p,i)=><p key={i} className="text-sm sm:text-base leading-relaxed">{p}</p>)}</section>)}
+        {current.document.version===2&&<>
+         {current.document.sections.flatMap(s=>s.example?[s.example]:[]).map(example=><div key={example.caption} className="overflow-x-auto"><table className="w-full text-sm text-left"><caption className="text-left font-semibold">{example.caption}</caption><thead><tr>{example.columns.map(column=><th key={column} scope="col" className="p-2">{column}</th>)}</tr></thead><tbody>{example.rows.map(row=><tr key={row.join("|")}>{row.map(cell=><td key={cell} className="border-t p-2">{cell}</td>)}</tr>)}</tbody></table></div>)}
+         <section className="space-y-2"><h3 className="font-semibold">Frequently asked questions</h3>{current.document.faq.map(item=><div key={item.question}><h4 className="font-medium">{item.question}</h4><p>{item.answer}</p></div>)}</section>
+        </>}
         <div className="space-y-2 rounded-xl border border-border p-4"><h3 className="font-semibold">Verify original sources</h3>{current.document.sources.map(s=><a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="block text-sm text-primary underline underline-offset-4 break-words">{s.label} ↗</a>)}</div>
         {eligible?<div className="space-y-4 rounded-xl border border-primary/30 p-4"><h3 className="font-semibold">Editorial approval</h3><p className="text-sm text-muted-foreground">Review the complete article, calculations, source links and release date. Your entered name will be displayed publicly as the person recording editorial approval, not as a professional financial reviewer.</p><label htmlFor="market-reviewer" className="block text-sm font-medium">Public reviewer name</label><Input id="market-reviewer" value={reviewer} onChange={e=>setReviewer(e.target.value)} maxLength={80} disabled={busy} autoComplete="off"/><label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)} disabled={busy} className="mt-1"/><span>I checked the linked sources and the entire text and approve this exact edition for public publication.</span></label><div className="flex flex-wrap gap-2"><Button disabled={busy||!confirmed||reviewer.trim().length<2} onClick={()=>write("approve",{week_of:current.week_of,revision:current.revision,reviewer,confirmed})}>Approve &amp; publish</Button><Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm("Reject this draft and skip publication for this week?"))write("reject",{week_of:current.week_of,revision:current.revision});}}>Reject</Button></div></div>:
          current.status==="published"?<div className="space-y-3"><p className="text-sm">Approved by {current.reviewed_by} on {current.published_at?formatDate(current.published_at):"unknown date"}.</p><a className="text-primary underline block text-sm" href={"/market-explained/"+current.document.slug} target="_blank" rel="noopener">View published edition ↗</a><Button variant="outline" disabled={busy} onClick={()=>{if(window.confirm("Withdraw this public edition? It will disappear from the hub and sitemap."))write("withdraw",{week_of:current.week_of,revision:current.revision,confirmed:true});}}>Withdraw publication</Button></div>:
