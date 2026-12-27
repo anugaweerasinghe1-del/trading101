@@ -80,3 +80,27 @@ Validation: existing sitewide UX verification and actual workerd regression
 passed; the only public-bundle difference from the retired asset is the one
 shared YouTube string. Full Pages CI/merge is still held. Rollback uses the
 saved pre-upload script; keep the already retired presentation and routes.
+
+## Verified continuation
+
+The user configured the dedicated preview token and GitHub secrets. The
+reusable Service Auth policy initially existed without an application link;
+the task attached it only to the existing preview app and read back both the
+human and token policies. Every other app setting stayed unchanged. Secret
+values were neither requested nor printed.
+
+The six recent PRs now pass required exact-head CI, including the hosted probe:
+#638 `8d73aa4` / run `52083503534`; #640 `95d731a` / `52083522903`;
+#642 `f84143e` / `52083535798`; #643 `28788d9` / `52056663212`;
+#644 `8f1f30d` / `52083552831`; #647 `6a2f87c` / `52083565624`.
+The repaired consent test waits for the actual saved/enabled controls before
+attempting withdrawal; the entire isolated auth browser regression passed.
+It changes no production consent or account behavior.
+
+The public changes in #642/#643 were narrowly released and verified, recorded
+in `docs/releases/pending-bitcoin-existing-build.md` and stacked release #650.
+The YouTube destination from #644 is already live through #649. Full source
+merges still require a production hold and verified source cutover. Green PR
+checks do not establish equivalence to the unavailable manual platform source.
+The Market Explained integration is being prepared separately; no private
+edition has been approved or published and no old fixture PR was deployed.

@@ -3,8 +3,7 @@
 Prepared from the existing scope of PR #642 (two BTC FAQs) and #643 (the
 hypothetical drawdown lesson and three existing learning links). This changes
 no order calculations, handlers, providers, storage, account code or exports.
-No production deployment of this candidate is claimed until the receipt below
-is populated after independent public verification.
+Published and independently verified on 2026-12-27; receipt below.
 
 The existing Worker `tradehq-christmas-scene-tracks` already applies the verified
 retirement and shared YouTube link. Its handler now also recognizes two exact
@@ -43,7 +42,7 @@ unchanged. No client module URL is rewritten or duplicated.
 - The separate PR #643 source repair passed its full Cloudflare build, the
   targeted 80-case SEO/GEO browser matrix, full isolated auth browser regression,
   and remote required CI including the authenticated immutable hosted probe.
-  PR #642's new exact-head required CI is still a release gate.
+  PR #642's exact-head required CI also passed before publication.
 
 ```sh
 node scripts/verify-production-bitcoin-copy.mjs ORIGINAL_ROOT.js ORIGINAL_BTC.js ORIGINAL_BTC.html
@@ -78,4 +77,27 @@ relaxed to patch an unknown platform. This edge release does not merge #642,
 
 ## Publication receipt
 
-Pending. No additional plan, binding or paid feature is required.
+Published at `2026-12-27T09:01:06.521867Z` through the existing Worker.
+Its 13,396-byte bundled source was read back exactly; etag
+`ac1a277a5a46860d556905a37bef571b8e4ac3488321f14a03239d376889202e`.
+Settings and bindings are unchanged. The two new route IDs are:
+
+- BTC module: `a6759cad52f74675adeb3714828e361c`
+- BTC HTML: `45e015e5bded4c519cff26784bc0a456`
+
+All nine zone routes were read back fail-open. The original seven routes are
+unchanged. Pages remains at `03f9bb708b09f1c9c037ca6e65e4aa2b69f4c0c6`.
+The first normal asset request still returned the original while the new route
+was becoming active; later normal, unparameterized requests matched both
+expected files exactly. Both now return no-store, without stale validators.
+No claim was made from the initial mismatched result.
+
+Shared Chrome independently verified the actual public page at 1180px and
+500px: exact three-paragraph lesson and links, both working FAQ answers,
+original mark and canonical, no lesson overflow or seasonal elements. Optional
+analytics were rejected; no orders, sign-in, music or account controls were used.
+Public no-JS HTML was fetched and compared exactly against the tested candidate.
+Required exact-head CI passed for #642 (`f84143e`) and #643 (`28788d9`) before
+upload. Their respective Actions runs are `52083535798` and `52056663212`.
+No additional plan, binding or paid feature was introduced; no user records,
+trading implementation or authentication configuration was changed.
