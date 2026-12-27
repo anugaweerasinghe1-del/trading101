@@ -7,6 +7,15 @@ const baseline=JSON.parse(readFileSync(audit+'before.json','utf8'));
 const httpBefore=JSON.parse(readFileSync(audit+'http-before.json','utf8'));
 const normalize=text=>text.replace(/\s+/g,' ').trim();
 
+// Independent expectations for the two approved BTC additions. Do not derive
+// these from the production FAQ catalogue or modify the historical snapshots.
+const btcAddedFaqs=[
+ {question:'Can I use a Bitcoin simulator with fake money?',answer:'Yes. TradeHQ lets you practice Bitcoin (BTC) orders with virtual cash instead of buying actual Bitcoin. No deposit or account is required for core guest practice. Virtual balances cannot be withdrawn as real money.'},
+ {question:'What happens in a Bitcoin simulation when the price falls?',answer:'A falling practice price reduces the simulated value of an existing BTC holding, all else equal. Compare quantity multiplied by price before and after the change, and account for simulated fees. This exercise illustrates volatility rather than predicting future prices.'},
+];
+const btcStaticFaqAnchor='How to practice Bitcoin trading in Colombo as a student? — ';
+const btcStaticFaqInsertion=btcAddedFaqs.map(({question,answer})=>question+' — '+answer+' ').join('');
+
 /** Independent approved-copy contract, public content only; no account or order submissions. */
 export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTarget=fetch}) {
  const http=new Map(),frames=[];
@@ -114,8 +123,24 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
     if (path === '/trade/btc' && js) expectedParagraphs.splice(3, 0,
       "Amount is the number of units, for example 1. Buy adds a holding; Sell removes units you already hold. Use this panel's price and 0.1% fee to check the cash estimate; chart inputs can differ. The final Buy or Sell button records your virtual order.",
       "If enabled, write a reason before submitting your virtual order.");
-    if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved beginner copy');
+    if(path==='/trade/btc'&&!js) {
+     // Prerender emits the FAQ as list items, not editorial paragraphs.
+     assert.equal(expectedContent?.split(btcStaticFaqAnchor).length,2,path+' one historical FAQ insertion point');
+     expectedContent=expectedContent.replace(btcStaticFaqAnchor,btcStaticFaqInsertion+btcStaticFaqAnchor);
+    }
+    if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved copy deltas');
     assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),expectedParagraphs,path+' exact editorial paragraphs');
+    if(path==='/trade/btc'&&js) {
+     // Hydrated answers are accordion panels. Keep the original, collapsed
+     // paragraph assertion above and validate only the approved new answers.
+     for(const {question,answer} of btcAddedFaqs) {
+      const findButton=`Array.from(document.querySelectorAll('main section[aria-label="Frequently Asked Questions"] button')).filter(b=>b.textContent.trim()===${JSON.stringify(question)})`;
+      assert.equal(await evaluate(`${findButton}.length`),1,path+' exactly one FAQ question '+question);
+      assert.equal(await evaluate(`(()=>{const b=${findButton}[0];if(!b.getClientRects().length||b.getAttribute('aria-expanded')!=='false')return false;b.click();return true;})()`),true,path+' visible collapsed FAQ '+question);
+      await waitUntil(`(()=>{const b=${findButton}[0],panel=document.getElementById(b.getAttribute('aria-controls')),p=panel?.querySelector('p');return b.getAttribute('aria-expanded')==='true'&&!!p?.getClientRects().length&&p.textContent.trim()===${JSON.stringify(answer)};})()`,path+' exact visible FAQ answer '+question);
+      await evaluate(`${findButton}[0].click()`);
+     }
+    }
    }
    frames.push({path,js,width,status:response.status,title:a.title,h1:a.h1,canonical:a.canonical,meta:a.meta,answer:c?a.answer.next:null,answerTop:c?a.answer.top:null,answerBottom:c?a.answer.bottom:null,example:a.example??null,links:c?a.links:[],schemaTypes:a.schemaTypes,dynamicParagraphs:a.dynamicParagraphs??[],learningActivation:a.learningActivation??null,result:'PASS'});
   }
