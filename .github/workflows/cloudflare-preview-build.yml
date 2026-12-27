@@ -60,6 +60,11 @@ jobs:
         run: npx --yes wrangler@4 pages functions build functions --outfile /tmp/tradehq-pages-worker.js
       - name: Verify actual Workers daily reference runtime with a stub upstream
         run: node scripts/verify-fx-reference-worker.mjs
+      - name: Verify isolated Market Explained section Worker compatibility
+        run: |
+          npx --no-install esbuild cloudflare/market-explained.ts --bundle --platform=browser --format=esm --outfile="$RUNNER_TEMP/market-section.mjs"
+          node --import tsx scripts/prepare-market-section-fixture.ts "$RUNNER_TEMP/market-section-fixture.json"
+          node scripts/verify-market-section-worker.mjs "$RUNNER_TEMP/market-section.mjs" "$RUNNER_TEMP/market-section-fixture.json"
       - name: Validate non-indexable fallback and narrow function routing
         run: |
           node --check scripts/prepare-cloudflare.mjs

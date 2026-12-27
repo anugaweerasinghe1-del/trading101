@@ -40,3 +40,42 @@ configuration must be completed by a repository administrator. Never record
 their values in this file, issues, chat, command output or test receipts.
 Rerun the exact-head workflow after configuration; local/unit checks are not
 a substitute for the protected hosted probe or owner review of exact copy.
+
+## Integrated release candidate — December 27
+
+`release/pending-market-section` integrates the existing #638 navigation,
+#640 producer-price selection and #647 compatible Bitcoin edition support.
+The two source conflicts were resolved by retaining the PPI evidence/parser
+and the discriminated legacy/Bitcoin document type together, plus the verified
+settled browser controls. Public branding is unconditional original TradeHQ;
+the section must not consult the retired Christmas flag.
+
+A read-only production function download showed version 3 already has a
+bounded request reader absent from main. Its helper and 12,000-byte guard are
+preserved in this candidate. The other four shared live dependencies match
+main apart from trailing newlines. Preserve existing `verify_jwt: false` and
+all handler-level master-key/registered-owner checks; no auth configuration,
+record, schedule, approval or subscription change is authorized by the tests.
+
+Catalog inspection confirmed the topic check currently accepts only cpi,
+empsit and ppi. The existing additive Bitcoin-topic migration remains necessary
+after compatible readers are live. Approval/withdrawal RPCs retain their
+current-week, exact-revision, state and review-name gates; they were read only.
+The public projection currently contains zero publications, so no nonempty
+live-publication rendering is claimed. Legacy/PPI/Bitcoin compatibility is
+verified with explicit isolated fixtures, never synthetic production approvals.
+
+The actual section Worker regression covers mixed fixtures, original logo,
+canonical/indexing/security headers, GET/HEAD, sitemap, preview isolation,
+redirects, bad data/upstream failure and unmodified unrelated/private methods.
+Its generator and workerd check are part of the required Cloudflare workflow.
+Local tests and the full Cloudflare build passed; exact-head remote validation
+and independent desktop/mobile section checks are still required before any
+section publication. The current Pages/manual platform remains unchanged.
+
+Reuse the existing `tradehq-market-explained-nav` script for the narrow section
+cutover, preserving its config. Back up its source/settings/current exact route;
+add only the section wildcard with the existing fail-open policy. Never restore
+a full main-based platform over the unavailable manual deployment. Keep the
+private Bitcoin edition unpublished until the registered owner reviews and
+approves its exact revision through the existing controls.

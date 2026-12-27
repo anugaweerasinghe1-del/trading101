@@ -1,5 +1,4 @@
 import { HUB, HUB_TITLE, HUB_DESCRIPTION, SERIES, validPublication, type Publication } from "../../supabase/functions/_shared/marketExplained";
-import { christmasSeason } from "./christmasSeason";
 export const DOMAIN = "https://www.thetradehq.com";
 export const MARKET_SHARE = DOMAIN + "/tradehq-preview-2026.png";
 const esc = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -34,7 +33,7 @@ const renderNav=(article:boolean)=>{
  const groups=moreGroups.map(group=>'<div class="more-group"><p class="more-label">'+esc(group.label)+'</p>'+group.items.map(link).join("")+'</div>').join("");
  const more='<details class="more-nav"><summary>More</summary><div class="more-panel">'+groups+'</div></details>';
  const account='<a class="nav-account" href="/auth">Account</a>';
- const logo=christmasSeason.enabled?'<img src="/christmas-media/logo.webp" alt="" width="32" height="32">':brand;
+ const logo=brand;
  return '<header><nav aria-label="Main navigation"><a class="brand" href="/" aria-label="TradeHQ home">'+logo+'</a><div class="desktop-nav"><div class="navlinks">'+links+'</div>'+more+account+'</div><details class="mobile-nav"><summary>Menu</summary><div class="mobile-panel"><div class="navlinks">'+links+'</div>'+more+account+'</div></details></nav></header>';
 };
 const styles=String.raw`:root{color-scheme:dark;--bg:#0a0a0f;--surface:#141419;--ink:#f3f4f6;--muted:#a8abb4;--accent:#00e396;--line:#2b2c33}
