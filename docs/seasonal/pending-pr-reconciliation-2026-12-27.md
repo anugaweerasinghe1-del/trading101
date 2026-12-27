@@ -11,7 +11,7 @@ No Prisma application dependency, Prisma schema or Prisma issue was found;
 `bun.lock` only names Prisma as an unrelated optional peer. The demonstrated
 shared CI blocker is preview Access authentication, not Prisma.
 
-The existing preview Access app is `cbe3e614-0d73-46cb-9d7d-28159aeb0de6`,
+Initial blocker (now resolved; see Verified continuation): the preview Access app is `cbe3e614-0d73-46cb-9d7d-28159aeb0de6`,
 covering `*.tradehq-preview.pages.dev`, with one existing human allow policy.
 GitHub Actions secrets listing returned 403 Resource not accessible by
 integration. Preserve the human policy. CI needs a dedicated Service Auth
@@ -27,13 +27,13 @@ does not establish full source parity.
 | PR | Scope | Disposition |
 | --- | --- | --- |
 | [#648](https://github.com/anugaweerasinghe1-del/trading101/pull/648) | Retire Christmas presentation and preserve the current live platform | Christmas public presentation retired; source cleanup remains draft. |
-| [#646](https://github.com/anugaweerasinghe1-del/trading101/pull/646) | Draft: Company in Context historical investment case prototype | Private prototype, hosted verification/reviewer approval outstanding; no production release. |
-| [#647](https://github.com/anugaweerasinghe1-del/trading101/pull/647) | Explain why Bitcoin prices differ across exchanges | Preview Service Auth code exists; GitHub Actions secrets configuration unavailable (403); article still requires exact-copy owner review. |
-| [#642](https://github.com/anugaweerasinghe1-del/trading101/pull/642) | Improve Bitcoin simulator search-intent coverage | Local/browser build passed in recorded CI; immutable preview HTTP gate denied by Access. |
+| [#646](https://github.com/anugaweerasinghe1-del/trading101/pull/646) | Draft: Company in Context historical investment case prototype | Private prototype; reviewer approval outstanding; no production release. |
+| [#647](https://github.com/anugaweerasinghe1-del/trading101/pull/647) | Explain why Bitcoin prices differ across exchanges | Compatible reader/publisher released through #651 with green CI. Private article remains unpublished pending owner review. |
+| [#642](https://github.com/anugaweerasinghe1-del/trading101/pull/642) | Improve Bitcoin simulator search-intent coverage | Required exact-head CI now green; two FAQ entries released and independently verified through #650. |
 | [#644](https://github.com/anugaweerasinghe1-del/trading101/pull/644) | Use the official TradeHQ YouTube subscription link | Shared homepage/footer subscription destination released through the existing pinned Worker; source merge still held. |
-| [#643](https://github.com/anugaweerasinghe1-del/trading101/pull/643) | Expand Bitcoin educational search coverage and learning pathways | Browser contract repair in progress; original CI rejected the intended new lesson. |
-| [#640](https://github.com/anugaweerasinghe1-del/trading101/pull/640) | Deepen Market Explained with verified producer-price splits | Recorded exact-head preview gate denied by Access; publisher and reader must change together. |
-| [#638](https://github.com/anugaweerasinghe1-del/trading101/pull/638) | Fix outdated Market Explained navigation | Recorded CI passed; current live navigation Worker already supplies newer navigation. Reconcile exact source before merge. |
+| [#643](https://github.com/anugaweerasinghe1-del/trading101/pull/643) | Expand Bitcoin educational search coverage and learning pathways | Browser contract repaired; required exact-head CI green. Lesson/learning links released and independently verified through #650. |
+| [#640](https://github.com/anugaweerasinghe1-del/trading101/pull/640) | Deepen Market Explained with verified producer-price splits | Required exact-head CI green; publisher and compatible section reader released together through #651. |
+| [#638](https://github.com/anugaweerasinghe1-del/trading101/pull/638) | Fix outdated Market Explained navigation | Required exact-head CI green; combined section reader/navigation released and independently verified through #651. |
 | [#539](https://github.com/anugaweerasinghe1-del/trading101/pull/539) | Clarify the portfolio insight summary | Editorial/application correction; exact current/live delta and fresh required checks not yet verified. |
 | [#537](https://github.com/anugaweerasinghe1-del/trading101/pull/537) | Keep the Markets commodities explanation on-topic | Editorial/application correction; exact current/live delta and fresh required checks not yet verified. |
 | [#533](https://github.com/anugaweerasinghe1-del/trading101/pull/533) | Reconcile historical 480 URLs against fresh privacy-minimised responses | Audit/tooling evidence; no public feature release. Verify exact revision and current checks before merging. |
@@ -102,5 +102,14 @@ in `docs/releases/pending-bitcoin-existing-build.md` and stacked release #650.
 The YouTube destination from #644 is already live through #649. Full source
 merges still require a production hold and verified source cutover. Green PR
 checks do not establish equivalence to the unavailable manual platform source.
-The Market Explained integration is being prepared separately; no private
-edition has been approved or published and no old fixture PR was deployed.
+The combined Market Explained reader and existing publisher were released
+through #651 from tested `6acfe64991c4fd16c272e0052fe1b6a61c3a2690`, required
+run `52087595283` green. The actual section HTML and source read-backs matched;
+desktop/mobile menus and original logo were independently checked. The
+additive topic constraint is applied as migration `20261227093727`; publisher
+version 4 preserves the live body limit, rate limits and owner checks. Both
+edition/publication counts remain zero. No private edition was staged,
+approved or published, and no old fixture PR was deployed. See #651 and
+`docs/market-explained/section-release.md` on its branch for identifiers and
+rollback. Main/Pages and all prior retirement/YouTube/Bitcoin outputs remain
+unchanged. No reconnection or additional expenditure is required.
