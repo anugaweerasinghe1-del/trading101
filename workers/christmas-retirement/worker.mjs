@@ -2,6 +2,8 @@ import {
   LIVE_ASSET, LIVE_SHA256, LIVE_BYTES, applyPresentationEdits,
 } from "../../scripts/lib/production-christmas-presentation.mjs";
 
+import { BITCOIN_TARGETS } from "../../scripts/lib/production-bitcoin-teaching-copy.mjs";
+
 const HOST = "www.thetradehq.com";
 const MAX_BYTES = 2 * 1024 * 1024;
 const RETIRED_PATHS = new Set([
@@ -58,23 +60,26 @@ export default {
     if (RETIRED_PATHS.has(path) || path.startsWith(AUDIO_PREFIX)) {
       return retiredResponse(request, path.startsWith(AUDIO_PREFIX));
     }
-    if (url.pathname !== LIVE_ASSET) return fetch(request);
+    const target = url.pathname === LIVE_ASSET
+      ? { bytes: LIVE_BYTES, sha: LIVE_SHA256, type: /^(?:application|text)\/javascript(?:\s*;|$)/i, edit: applyPresentationEdits }
+      : BITCOIN_TARGETS[url.pathname];
+    if (!target) return fetch(request);
 
     const requestHeaders = new Headers(request.headers);
     for (const name of CONDITIONAL) requestHeaders.delete(name);
     requestHeaders.set("accept-encoding", "identity");
     const original = await fetch(new Request(request, { method: "GET", headers: requestHeaders, redirect: "manual" }));
-    if (original.status !== 200 || !/^(?:application|text)\/javascript(?:\s*;|$)/i.test(original.headers.get("content-type") || "")) {
+    if (original.status !== 200 || !target.type.test(original.headers.get("content-type") || "")) {
       return request.method === "HEAD" ? new Response(null, original) : original;
     }
     try {
       const length = original.headers.get("content-length");
       if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_BYTES)) throw new Error("Unexpected asset size");
       const bytes = await boundedBytes(original.clone(), ctx);
-      if (!bytes || bytes.byteLength !== LIVE_BYTES) throw new Error("Unexpected decoded asset bytes");
+      if (!bytes || bytes.byteLength !== target.bytes) throw new Error("Unexpected decoded asset bytes");
       const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(x => x.toString(16).padStart(2, "0")).join("");
-      if (digest !== LIVE_SHA256) throw new Error("Unexpected asset digest");
-      const changed = applyPresentationEdits(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+      if (digest !== target.sha) throw new Error("Unexpected asset digest");
+      const changed = target.edit(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
       const headers = new Headers(original.headers);
       for (const name of STALE_HEADERS) headers.delete(name);
       headers.set("cache-control", "no-store");

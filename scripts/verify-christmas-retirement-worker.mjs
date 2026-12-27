@@ -28,7 +28,8 @@ if (!args.includes("--runtime")) {
   const { Miniflare, convertV4MiniflareOptions } = await import(pathToFileURL(join(packageRoot, pkg.main)));
   const root = resolve("workers/christmas-retirement");
   const source = readFileSync(join(root, "worker.mjs"), "utf8")
-    .replace('../../scripts/lib/production-christmas-presentation.mjs', './patch.mjs');
+    .replace('../../scripts/lib/production-christmas-presentation.mjs', './patch.mjs')
+    .replace('../../scripts/lib/production-bitcoin-teaching-copy.mjs', './bitcoin.mjs');
   const assetHeaders = {
     "content-type": "text/javascript; charset=utf-8", "cache-control": "public, max-age=14400",
     "etag": "old-validator", "last-modified": "Sat, 26 Dec 2026 00:00:00 GMT",
@@ -52,6 +53,7 @@ if (!args.includes("--runtime")) {
     modules: [
       { type: "ESModule", path: join(root, "worker.mjs"), contents: source },
       { type: "ESModule", path: join(root, "patch.mjs"), contents: readFileSync("scripts/lib/production-christmas-presentation.mjs", "utf8") },
+      { type: "ESModule", path: join(root, "bitcoin.mjs"), contents: readFileSync("scripts/lib/production-bitcoin-teaching-copy.mjs", "utf8") },
     ],
     modulesRoot: root,
     compatibilityDate: "2026-12-15",
