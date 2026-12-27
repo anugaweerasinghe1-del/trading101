@@ -15,6 +15,20 @@ const btcAddedFaqs=[
 ];
 const btcStaticFaqAnchor='How to practice Bitcoin trading in Colombo as a student? — ';
 const btcStaticFaqInsertion=btcAddedFaqs.map(({question,answer})=>question+' — '+answer+' ').join('');
+// Independent copy contract for PR #643; historical snapshots stay unchanged.
+const btcLesson = {
+ heading: 'Bitcoin price drops: a virtual-money practice example',
+ paragraphs: [
+  'Suppose a fictional Bitcoin price falls from $50,000 to $40,000. A virtual holding of 0.02 BTC falls in value from $1,000 to $800: a $200 loss, or 20%, before fees.',
+  'A return from $40,000 to $50,000 requires a 25% rise, not 20%. Percentage losses and recoveries have different starting values.',
+  'Use the Bitcoin simulator to inspect quantity, practice price, fees and portfolio value. The figures above are invented for learning, not live quotes or a prediction. You can complete the calculation without placing any order.',
+ ],
+ links: [
+  {href:'/wiki/drawdown',label:'Understand drawdown and recovery'},
+  {href:'/wiki/paper-trading',label:'Learn how paper trading works'},
+  {href:'/start',label:'Follow the free beginner journey'},
+ ],
+};
 
 /** Independent approved-copy contract, public content only; no account or order submissions. */
 export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTarget=fetch}) {
@@ -128,7 +142,23 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
      assert.equal(expectedContent?.split(btcStaticFaqAnchor).length,2,path+' one historical FAQ insertion point');
      expectedContent=expectedContent.replace(btcStaticFaqAnchor,btcStaticFaqInsertion+btcStaticFaqAnchor);
     }
-    if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved copy deltas');
+    if (path === '/trade/btc') {
+     if (js) {
+      const index=expectedParagraphs.findIndex(p=>p.startsWith('Use TradeHQ to practise BTC cryptocurrency trading'));
+      assert.ok(index>=0,'One historical student-use paragraph anchor');
+      expectedParagraphs.splice(index,0,...btcLesson.paragraphs);
+      assert.deepEqual(await evaluate(`(()=>{const s=document.querySelector('section[aria-labelledby="btc-drawdown-lesson"]');return s?{heading:s.querySelector('h2')?.textContent,paragraphs:[...s.querySelectorAll('p')].map(p=>p.textContent),links:[...s.querySelectorAll('a')].map(a=>({href:a.getAttribute('href'),label:a.textContent})),count:document.querySelectorAll('#btc-drawdown-lesson').length}:null;})()`),{...btcLesson,count:1},'One exact hydrated Bitcoin lesson and learning links');
+     } else {
+      const contentAnchor='Asset-specific worksheet (hypothetical) ';
+      assert.equal(expectedContent.split(contentAnchor).length,2,'One historical worksheet heading');
+      expectedContent=expectedContent.replace(contentAnchor,[btcLesson.heading,...btcLesson.paragraphs].join(' ')+' '+contentAnchor);
+      const linkAnchor='Bitcoin project FAQ ';
+      assert.equal(expectedContent.split(linkAnchor).length,2,'One historical primary-reference link');
+      expectedContent=expectedContent.replace(linkAnchor,linkAnchor+btcLesson.links.map(l=>l.label).join(' ')+' ');
+      expectedParagraphs.splice(4,0,...btcLesson.paragraphs);
+     }
+    }
+    if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved beginner copy');
     assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),expectedParagraphs,path+' exact editorial paragraphs');
     if(path==='/trade/btc'&&js) {
      // Hydrated answers are accordion panels. Keep the original, collapsed
