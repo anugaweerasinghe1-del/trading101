@@ -39,11 +39,15 @@ fail-open policy, are:
 - `www.thetradehq.com/christmas*`
 - `www.thetradehq.com/api/christmas/media/audio/*`
 
-These routes have **not** been created. The account's Workers plan and included
-request capacity must be confirmed before adding traffic, to respect the
-owner's strict $0 additional expenditure constraint. Preserve the existing
-script/settings/route backup before any reviewed release. The existing live
-Market Explained logo-only fix is separate and already verified.
+These routes have **not** been created. The owner confirmed Workers Free and
+approved deployment under the strict $0 additional expenditure constraint.
+The upload was attempted after preserving a rollback copy, but Cloudflare
+returned HTTP 403 because the current connection lacks Worker script write
+scope. A read-back confirmed that the script and routes remained unchanged.
+Deployment now requires reconnecting with Workers Scripts Write and Workers
+Routes Write permissions. Preserve the script/settings/route backup and
+recheck the live digest before retrying. The existing live Market Explained
+logo-only fix is separate and already verified.
 
 Independent local Chromium checks of the captured live frontend passed at
 1440×900 and 390×844 in both themes, including the original logo, opened mobile
