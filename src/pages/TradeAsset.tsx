@@ -11,7 +11,7 @@ import { Navigation } from "@/components/Navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { RelatedMarkets } from "@/components/RelatedMarkets";
 import { AssetFAQSection } from "@/components/AssetFAQSection";
-import { BITCOIN_SIMULATOR_SEO } from "@/lib/bitcoinSimulatorSeo";
+import { BITCOIN_SIMULATOR_SEO, BITCOIN_DRAWDOWN_LESSON } from "@/lib/bitcoinSimulatorSeo";
 import { getAssetSimulatorSeo } from "@/lib/assetSimulatorSeo";
 import { trackLearningMilestone } from "@/lib/learningTelemetry";
 import { RecentAnalysis } from "@/components/RecentAnalysis";
@@ -662,6 +662,16 @@ export default function TradeAsset() {
           {/* Asset Intelligence - shown for seed assets */}
           {showSeoBlocks && selectedAsset && (
             <AssetIntelligenceWithLiveData asset={selectedAsset} />
+          )}
+
+          {selectedAsset?.id === "btc" && (
+            <section className="rounded-2xl border border-border bg-card p-5 space-y-3" aria-labelledby="btc-drawdown-lesson">
+              <h2 id="btc-drawdown-lesson" className="text-lg font-bold">{BITCOIN_DRAWDOWN_LESSON.heading}</h2>
+              {BITCOIN_DRAWDOWN_LESSON.paragraphs.map(paragraph => <p key={paragraph} className="text-sm leading-relaxed text-muted-foreground">{paragraph}</p>)}
+              <div className="flex flex-wrap gap-3 text-sm">
+                {BITCOIN_DRAWDOWN_LESSON.links.map(link => <Link key={link.href} to={link.href} className="inline-flex min-h-11 items-center text-primary underline underline-offset-4">{link.label}</Link>)}
+              </div>
+            </section>
           )}
 
           {selectedAsset && assetFAQs.length > 0 && (

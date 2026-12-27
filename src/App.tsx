@@ -16,15 +16,10 @@ import { ReleaseNotices } from "@/components/ReleaseNotices";
 import { CloudLearningProgressSync } from "@/components/courses/CloudLearningProgressSync";
 import { PortfolioLiveUpdates } from "@/components/PortfolioLiveUpdates";
 
-import { ChristmasSnow } from "@/components/christmas/ChristmasDecorations";
-import { ChristmasEntry } from "@/components/christmas/ChristmasEntry";
-import { christmasSeason } from "@/lib/christmasSeason";
-
 import Index from "./pages/Index";
 import { RoutePublisherNotes } from "./components/RoutePublisherNotes";
 import { RouteLoadError } from "./components/RouteLoadError";
 
-const Christmas = lazy(() => import("./pages/Christmas"));
 const Trade = lazy(() => import("./pages/Trade"));
 const TradeAsset = lazy(() => import("./pages/TradeAsset"));
 const Markets = lazy(() => import("./pages/Markets"));
@@ -201,7 +196,6 @@ function AnimatedRoutes() {
     }>
       <PageTransition key={location.pathname}>
         <Routes location={location}>
-          {christmasSeason.enabled && <Route path={christmasSeason.path} element={<Christmas />} />}
           <Route path="/" element={<Index />} />
           <Route path="/trade" element={<Trade />} />
           <Route path="/trade/:symbol" element={<TradeAsset />} />
@@ -304,11 +298,8 @@ function AppRuntime() {
     <RouteScrollManager />
     <CrossTabPortfolioSync />
     <AnimatedRoutes />
-    {route !== christmasSeason.path && <RoutePublisherNotes />}
+    <RoutePublisherNotes />
     <MobileBottomNav />
-    {christmasSeason.enabled && route !== christmasSeason.path && <ChristmasSnow />}
-    {christmasSeason.enabled && route !== christmasSeason.path &&
-      !/^\/(?:admin|auth|reset-password|newsletter\/(?:confirm|unsubscribe))(?:\/|$)/.test(route) && <ChristmasEntry />}
     <BackgroundMusic />
     <WatchlistSnapshot />
     <ConsentBanner />

@@ -1,4 +1,4 @@
-import { christmasSeason } from "../src/lib/christmasSeason";
+import { BITCOIN_DRAWDOWN_LESSON } from "../src/lib/bitcoinSimulatorSeo";
 import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 /**
  * Builds crawler-visible page content (real sections, not a loading
@@ -162,14 +162,6 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
       sections: [...content.sections, ...(EXTRA_SECTIONS[path] || [])],
     });
   }
-
-  if (christmasSeason.enabled) map.set(christmasSeason.path, {
-    sections: [{
-      h: "Investigation schedule",
-      p: ["Scheduled for December 14, 2026 at 12:00 AM Sri Lanka time (December 13 at 18:30 UTC). Completely free. No experience necessary."],
-    }],
-    links: [{ href: "/", label: "TradeHQ home" }],
-  });
 
   // ---------- Wiki glossary ----------
   const glossary: any[] = d.tradingGlossary;
@@ -620,6 +612,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
         ...(TYPE_GUIDE[a.type] ? [] : [{ h: `${c.category} as an asset class`, p: [intros[a.type] || ""] }]),
         ...(stats.length ? [{ h: "Reference facts", list: stats }] : []),
         { h: "How to practise it here", p: [c.strategy] },
+        ...(a.id === "btc" ? [{ h: BITCOIN_DRAWDOWN_LESSON.heading, p: [...BITCOIN_DRAWDOWN_LESSON.paragraphs] }] : []),
         ...(ASSET_REFERENCES[a.id] ? [{ h: "Asset-specific worksheet (hypothetical)", p: [ASSET_REFERENCES[a.id].exercise] }] : []),
         ...(ASSET_NOTES[a.id]
           ? [
@@ -652,6 +645,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
       ],
       links: [
         ...(ASSET_REFERENCES[a.id] ? [{ href: ASSET_REFERENCES[a.id].href, label: ASSET_REFERENCES[a.id].label }] : []),
+        ...(a.id === "btc" ? [...BITCOIN_DRAWDOWN_LESSON.links] : []),
         ...(howtoSyms.has(a.id) ? [{ href: `/how-to-trade/${a.id}`, label: `How to trade ${a.name}` }] : []),
         { href: "/markets", label: "All markets" },
         { href: "/wiki", label: "Glossary" },

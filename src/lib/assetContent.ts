@@ -67,6 +67,8 @@ export const ASSET_FAQS: Record<string, AssetFAQ[]> = {
   btc: [
     { question: "How can I practice trading Bitcoin without losing money?", answer: "TradeHQ uses $100,000 in virtual funds for simulated Bitcoin orders. A practice loss does not spend real money; simulated results do not predict real trading outcomes." },
     { question: "What is a free Bitcoin trading simulator?", answer: "TradeHQ offers a free BTC simulator with $100K virtual cash, candlestick charts, and educational mentor explanations. Core guest practice requires no signup or credit card." },
+    { question: "Can I use a Bitcoin simulator with fake money?", answer: "Yes. TradeHQ lets you practice Bitcoin (BTC) orders with virtual cash instead of buying actual Bitcoin. No deposit or account is required for core guest practice. Virtual balances cannot be withdrawn as real money." },
+    { question: "What happens in a Bitcoin simulation when the price falls?", answer: "A falling practice price reduces the simulated value of an existing BTC holding, all else equal. Compare quantity multiplied by price before and after the change, and account for simulated fees. This exercise illustrates volatility rather than predicting future prices." },
     { question: "How to practice Bitcoin trading in Colombo as a student?", answer: "Students in Sri Lanka can use TradeHQ's free simulator to practice BTC trading with virtual money. The worksheet does not require real capital and does not establish readiness for real trading." },
     { question: "Is Bitcoin a good asset for beginner traders to practice?", answer: "BTC is one available practice market. Its price can be volatile and chart levels can fail; suitability depends on what mechanics the learner wants to study." }
   ],

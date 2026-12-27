@@ -7,6 +7,29 @@ const baseline=JSON.parse(readFileSync(audit+'before.json','utf8'));
 const httpBefore=JSON.parse(readFileSync(audit+'http-before.json','utf8'));
 const normalize=text=>text.replace(/\s+/g,' ').trim();
 
+// Independent expectations for the two approved BTC additions. Do not derive
+// these from the production FAQ catalogue or modify the historical snapshots.
+const btcAddedFaqs=[
+ {question:'Can I use a Bitcoin simulator with fake money?',answer:'Yes. TradeHQ lets you practice Bitcoin (BTC) orders with virtual cash instead of buying actual Bitcoin. No deposit or account is required for core guest practice. Virtual balances cannot be withdrawn as real money.'},
+ {question:'What happens in a Bitcoin simulation when the price falls?',answer:'A falling practice price reduces the simulated value of an existing BTC holding, all else equal. Compare quantity multiplied by price before and after the change, and account for simulated fees. This exercise illustrates volatility rather than predicting future prices.'},
+];
+const btcStaticFaqAnchor='How to practice Bitcoin trading in Colombo as a student? — ';
+const btcStaticFaqInsertion=btcAddedFaqs.map(({question,answer})=>question+' — '+answer+' ').join('');
+// Independent copy contract for PR #643; historical snapshots stay unchanged.
+const btcLesson = {
+ heading: 'Bitcoin price drops: a virtual-money practice example',
+ paragraphs: [
+  'Suppose a fictional Bitcoin price falls from $50,000 to $40,000. A virtual holding of 0.02 BTC falls in value from $1,000 to $800: a $200 loss, or 20%, before fees.',
+  'A return from $40,000 to $50,000 requires a 25% rise, not 20%. Percentage losses and recoveries have different starting values.',
+  'Use the Bitcoin simulator to inspect quantity, practice price, fees and portfolio value. The figures above are invented for learning, not live quotes or a prediction. You can complete the calculation without placing any order.',
+ ],
+ links: [
+  {href:'/wiki/drawdown',label:'Understand drawdown and recovery'},
+  {href:'/wiki/paper-trading',label:'Learn how paper trading works'},
+  {href:'/start',label:'Follow the free beginner journey'},
+ ],
+};
+
 /** Independent approved-copy contract, public content only; no account or order submissions. */
 export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTarget=fetch}) {
  const http=new Map(),frames=[];
@@ -114,8 +137,40 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
     if (path === '/trade/btc' && js) expectedParagraphs.splice(3, 0,
       "Amount is the number of units, for example 1. Buy adds a holding; Sell removes units you already hold. Use this panel's price and 0.1% fee to check the cash estimate; chart inputs can differ. The final Buy or Sell button records your virtual order.",
       "If enabled, write a reason before submitting your virtual order.");
+    if(path==='/trade/btc'&&!js) {
+     // Prerender emits the FAQ as list items, not editorial paragraphs.
+     assert.equal(expectedContent?.split(btcStaticFaqAnchor).length,2,path+' one historical FAQ insertion point');
+     expectedContent=expectedContent.replace(btcStaticFaqAnchor,btcStaticFaqInsertion+btcStaticFaqAnchor);
+    }
+    if (path === '/trade/btc') {
+     if (js) {
+      const index=expectedParagraphs.findIndex(p=>p.startsWith('Use TradeHQ to practise BTC cryptocurrency trading'));
+      assert.ok(index>=0,'One historical student-use paragraph anchor');
+      expectedParagraphs.splice(index,0,...btcLesson.paragraphs);
+      assert.deepEqual(await evaluate(`(()=>{const s=document.querySelector('section[aria-labelledby="btc-drawdown-lesson"]');return s?{heading:s.querySelector('h2')?.textContent,paragraphs:[...s.querySelectorAll('p')].map(p=>p.textContent),links:[...s.querySelectorAll('a')].map(a=>({href:a.getAttribute('href'),label:a.textContent})),count:document.querySelectorAll('#btc-drawdown-lesson').length}:null;})()`),{...btcLesson,count:1},'One exact hydrated Bitcoin lesson and learning links');
+     } else {
+      const contentAnchor='Asset-specific worksheet (hypothetical) ';
+      assert.equal(expectedContent.split(contentAnchor).length,2,'One historical worksheet heading');
+      expectedContent=expectedContent.replace(contentAnchor,[btcLesson.heading,...btcLesson.paragraphs].join(' ')+' '+contentAnchor);
+      const linkAnchor='Bitcoin project FAQ ';
+      assert.equal(expectedContent.split(linkAnchor).length,2,'One historical primary-reference link');
+      expectedContent=expectedContent.replace(linkAnchor,linkAnchor+btcLesson.links.map(l=>l.label).join(' ')+' ');
+      expectedParagraphs.splice(4,0,...btcLesson.paragraphs);
+     }
+    }
     if(expectedContent!==null)assert.equal(normalize(a.text),expectedContent,path+' exact control content with approved beginner copy');
     assert.deepEqual(a.paragraphs.map(normalize).filter(p=>p.length>60),expectedParagraphs,path+' exact editorial paragraphs');
+    if(path==='/trade/btc'&&js) {
+     // Hydrated answers are accordion panels. Keep the original, collapsed
+     // paragraph assertion above and validate only the approved new answers.
+     for(const {question,answer} of btcAddedFaqs) {
+      const findButton=`Array.from(document.querySelectorAll('main section[aria-label="Frequently Asked Questions"] button')).filter(b=>b.textContent.trim()===${JSON.stringify(question)})`;
+      assert.equal(await evaluate(`${findButton}.length`),1,path+' exactly one FAQ question '+question);
+      assert.equal(await evaluate(`(()=>{const b=${findButton}[0];if(!b.getClientRects().length||b.getAttribute('aria-expanded')!=='false')return false;b.click();return true;})()`),true,path+' visible collapsed FAQ '+question);
+      await waitUntil(`(()=>{const b=${findButton}[0],panel=document.getElementById(b.getAttribute('aria-controls')),p=panel?.querySelector('p');return b.getAttribute('aria-expanded')==='true'&&!!p?.getClientRects().length&&p.textContent.trim()===${JSON.stringify(answer)};})()`,path+' exact visible FAQ answer '+question);
+      await evaluate(`${findButton}[0].click()`);
+     }
+    }
    }
    frames.push({path,js,width,status:response.status,title:a.title,h1:a.h1,canonical:a.canonical,meta:a.meta,answer:c?a.answer.next:null,answerTop:c?a.answer.top:null,answerBottom:c?a.answer.bottom:null,example:a.example??null,links:c?a.links:[],schemaTypes:a.schemaTypes,dynamicParagraphs:a.dynamicParagraphs??[],learningActivation:a.learningActivation??null,result:'PASS'});
   }
