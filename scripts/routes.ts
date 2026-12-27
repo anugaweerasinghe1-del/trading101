@@ -24,8 +24,6 @@ import { CHALLENGE_SEO } from "../src/lib/challengeSeo";
 import { getRouteMetadataOverride } from "../src/lib/routeMetadataOverrides";
 import { getAssetSimulatorSeo } from "../src/lib/assetSimulatorSeo";
 
-import { christmasSeason } from "../src/lib/christmasSeason";
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export const DOMAIN = "https://www.thetradehq.com";
@@ -171,14 +169,6 @@ function extractCourses(): { slug: string; title: string; tagline: string; lesso
 
 export function buildRoutes(): RouteMeta[] {
   const routes: RouteMeta[] = [];
-  if (christmasSeason.enabled) routes.push({
-    path: christmasSeason.path,
-    title: christmasSeason.title,
-    description: christmasSeason.description,
-    h1: christmasSeason.heading,
-    noindex: true,
-    summary: "This Christmas, look beyond the lights. Something doesn’t quite add up behind the Christmas celebrations.",
-  });
 
   // ---- Core pages ----
   routes.push({
