@@ -51,7 +51,21 @@ for(const [page,current] of [[renderMarketPage([])!,"page"],[article,"location"]
  assert.ok(nav);
  assert.match(nav,/<details class="mobile-nav"><summary>Menu<\/summary>/);
  assert.match(nav,/<a class="brand" href="\/" aria-label="TradeHQ home">/);
- for(const path of ["/","/learn","/courses","/trade","/markets","/portfolio","/market-explained"]){
+ const appNav=readFileSync("src/components/Navigation.tsx","utf8");
+ const primary=appNav.match(/const navItems = \[([\s\S]*?)\];/)?.[1]??"";
+ const secondary=appNav.match(/const moreGroups = \[([\s\S]*?)\];/)?.[1]??"";
+ const items=(source:string)=>[...source.matchAll(/to: "([^"]+)", label: "([^"]+)"/g)].map(([,path,label])=>[path,label]);
+ const primaryItems=items(primary),secondaryItems=items(secondary);
+ assert.ok(primaryItems.length && secondaryItems.length);
+ const menus=[...nav.matchAll(/<div class="navlinks">(.*?)<\/div>/g)];
+ assert.equal(menus.length,2);
+ for(const [,menu] of menus){
+  assert.deepEqual([...menu.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,path,label])=>[path,label]),primaryItems);
+ }
+ assert.equal(nav.split('<details class="more-nav"><summary>More</summary>').length-1,2);
+ for(const [path,label] of secondaryItems)assert.equal(nav.split('href="'+path+'">'+label+'</a>').length-1,2);
+ assert.equal(nav.split('href="/auth"').length-1,2);
+ for(const path of [...primaryItems,...secondaryItems].map(([path])=>path)){
   assert.equal(nav.split('href="'+path+'"').length-1,path==="/"?3:2,"path is present in desktop and mobile menus: "+path);
  }
  assert.equal(nav.split('href="/market-explained" aria-current="'+current+'"').length-1,2);
@@ -161,3 +175,51 @@ assert.equal(publicReadOptions?.redirect,"manual");
 await assert.rejects(()=>readMarketPublications(async()=>new Response(null,{status:302,headers:{Location:"https://example.com"}})),/Public store unavailable/);
 await assert.rejects(()=>readMarketPublications(async()=>new Response("failure",{status:503})),/Public store unavailable/);
 console.log("PASS public-store fetch uses compatible manual redirects and fails closed on redirects/upstream errors");
+
+import { bitcoinMarketDocument as bitcoin } from "../supabase/functions/_shared/marketExplainedBitcoin";
+import marketWorker from "../cloudflare/market-explained";
+import { BROWSER_SECURITY_HEADERS } from "./browser-security-headers.mjs";
+const bitcoinPublication={
+ slug:bitcoin.slug,week_of:"2026-12-21",document:bitcoin,reviewed_by:"Fixture reviewer",
+ published_at:"2026-12-21T12:00:00Z",
+};
+const bitcoinUrl="https://www.thetradehq.com/market-explained/"+bitcoin.slug;
+assert.ok(validMarketDocument(bitcoin));
+assert.equal(validMarketDocument({...bitcoin,faq:[]}),false);
+assert.throws(()=>validatePublications([{...bitcoinPublication,reviewed_by:""}]));
+assert.equal(renderMarketPage(rows,bitcoin.slug),null);
+assert.doesNotMatch(marketSitemap(rows),new RegExp(bitcoin.slug));
+const mixed=validatePublications([...rows,bitcoinPublication]);
+assert.match(renderMarketPage(mixed)!,new RegExp(bitcoin.slug));
+assert.match(renderMarketPage(mixed,doc.slug)!,/What rising unemployment can tell investors|What rising U.S. unemployment can tell investors/);
+const bitcoinArticle=renderMarketPage(mixed,bitcoin.slug)!;
+assert.match(bitcoinArticle,/<article>/);
+assert.match(bitcoinArticle,/<table><caption>Hypothetical bids/);
+assert.match(bitcoinArticle,/\$59,068/);
+assert.equal(bitcoinArticle.split('href="/trade/btc"').length,2);
+assert.ok(bitcoinArticle.includes('rel="canonical" href="'+bitcoinUrl+'"'));
+assert.match(bitcoinArticle,/<meta property="og:type" content="article">/);
+assert.match(bitcoinArticle,/Published and last updated <time/);
+const bitcoinSchema=JSON.parse(bitcoinArticle.match(/<script type="application\/ld\+json">(.*?)<\/script>/)![1]);
+assert.deepEqual(bitcoinSchema.map((item:{"@type":string})=>item["@type"]),["Article","BreadcrumbList"]);
+assert.equal(bitcoinSchema[0].mainEntityOfPage,bitcoinUrl);
+assert.equal(bitcoinSchema[0].datePublished,bitcoinPublication.published_at);
+assert.ok(marketSitemap(mixed).includes("<loc>"+bitcoinUrl+"</loc>"));
+
+try{
+ globalThis.fetch=async input=>String(input).includes("/rest/v1/")?Response.json(mixed):new Response("unmodified upstream");
+ const articleResponse=await marketWorker.fetch(new Request(bitcoinUrl));
+ assert.match(await articleResponse.text(),/<article>/);
+ for(const [name,value] of Object.entries(BROWSER_SECURITY_HEADERS))assert.equal(articleResponse.headers.get(name),value);
+ const head=await marketWorker.fetch(new Request(bitcoinUrl,{method:"HEAD"}));
+ assert.equal(head.status,200);
+ assert.equal(await head.text(),"");
+ const previewBitcoin=await marketWorker.fetch(new Request("https://editorial.tradehq-preview.pages.dev/market-explained/"+bitcoin.slug));
+ assert.equal(previewBitcoin.status,404);
+ for(const path of ["/","/christmas","/assets/Christmas-J-LuT6gD.js","/auth","/portfolio","/trade/btc","/admin/market-explained","/sitemap.xml"]){
+  assert.equal(await (await marketWorker.fetch(new Request("https://www.thetradehq.com"+path))).text(),"unmodified upstream");
+ }
+}finally{globalThis.fetch=originalFetch;}
+assert.ok(edge.indexOf('session.data.user?.id!==owner.data')<edge.indexOf('action==="stage-bitcoin-edition"'));
+assert.match(edge,/document:bitcoinMarketDocument,status:"draft"/);
+console.log("PASS Bitcoin edition exact-copy validation, weekly draft gate, approved HTML, metadata, sitemap and Worker scope");

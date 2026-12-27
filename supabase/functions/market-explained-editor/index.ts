@@ -1,6 +1,8 @@
+import { readBoundedText } from "../_shared/requestBody.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.75.1";
 import { allow, clientIp } from "../_shared/rateLimit.ts";
 import { colomboDay, colomboWeek, isScheduledDay, validMarketDocument, type MarketDocument } from "../_shared/marketExplained.ts";
+import { bitcoinMarketDocument } from "../_shared/marketExplainedBitcoin.ts";
 
 import { discover } from "../_shared/marketExplainedDiscovery.ts";
 
@@ -67,7 +69,7 @@ Deno.serve(async req=>{
  try{
   if(!(await allow("market-explained-global","market-explained-global",60,90)))return error("Too many requests",429);
   if(Number(req.headers.get("content-length")??0)>12000)return error("Request too large",413);
-  const raw=await req.text();if(raw.length>12000)return error("Request too large",413);
+  const raw=await readBoundedText(req, 12000);if(raw === null)return error("Request too large",413);
   let body:Record<string,unknown>;try{body=JSON.parse(raw);if(!body||typeof body!=="object"||Array.isArray(body))throw Error("Invalid");}catch{return error("Invalid request",400);}
   const action=body.action;
   if(action==="generate"||action==="preview-sources"){
@@ -96,7 +98,12 @@ Deno.serve(async req=>{
     db.from("market_explained_settings").select("enabled").eq("id",true).single()
    ]);
    if(editions.error||attempts.error||settings.error)throw Error("Editorial store unavailable");
-   return reply({data:{editions:editions.data,attempts:attempts.data,enabled:settings.data.enabled,currentWeek:colomboWeek()}});
+   // Older admin bundles cannot validate the manual document. The insertion
+   // constraint still reserves its weekly slot and all mutations use the same gate.
+   const visibleEditions=body.supportsBitcoinEdition===true
+    ? editions.data
+    : editions.data.filter(edition=>edition.document?.version!==2);
+   return reply({data:{editions:visibleEditions,attempts:attempts.data,enabled:settings.data.enabled,currentWeek:colomboWeek()}});
   }
   // Public state and schedule mutations require both the master key and a live registered owner session.
   const auth=req.headers.get("authorization");
@@ -108,6 +115,16 @@ Deno.serve(async req=>{
    const {error:writeError}=await db.from("market_explained_settings").update({enabled:body.enabled,updated_at:new Date().toISOString()}).eq("id",true);
    if(writeError)throw Error("Schedule setting failed");
    return reply({data:{enabled:body.enabled}});
+  }
+  if(action==="stage-bitcoin-edition"){
+   const week=colomboWeek();
+   const {error:stageError}=await db.from("market_explained_editions").insert({
+    week_of:week,event_key:bitcoinMarketDocument.eventKey,topic:bitcoinMarketDocument.topic,
+    document:bitcoinMarketDocument,status:"draft",
+   });
+   if(stageError?.code==="23505")return error("This edition was already staged or the weekly slot is taken.",409);
+   if(stageError)throw Error("Could not stage the private Bitcoin draft");
+   return reply({data:{status:"draft",week_of:week}});
   }
   if(action!=="approve"&&action!=="reject"&&action!=="withdraw")return error("Unknown action",400);
   if(!validWeek(body.week_of)||!validRevision(body.revision))return error("Invalid edition revision",400);
