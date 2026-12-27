@@ -18,6 +18,8 @@ if (!args.includes("--runtime")) {
   const original = readFileSync(args[args.indexOf("--runtime") + 1], "utf8");
   assert.equal(createHash("sha256").update(original).digest("hex"), LIVE_SHA256);
   const expected = retireProductionChristmas(original);
+  assert.equal(expected.split('"https://www.youtube.com/@thetradehq?sub_confirmation=1"').length, 2, "One shared official subscription destination");
+  assert.ok(!expected.includes('"https://www.youtube.com/channel/UClpr71a-gKsKFM4aoH5YALQ"'), "Old channel destination removed");
   assert.throws(() => retireProductionChristmas(original + "\n"), /bundle changed/);
   const packageRoot = process.env.TRADEHQ_MINIFLARE_ROOT || process.env.PATH.split(delimiter).map(p => join(dirname(p), "miniflare"))
     .find(p => existsSync(join(p, "package.json")));

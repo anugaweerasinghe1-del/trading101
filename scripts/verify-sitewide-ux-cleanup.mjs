@@ -44,7 +44,7 @@ for (const [label, page] of [["footer", footer], ["homepage", home]]) {
 assert.match(footer, /TradeHQ Instagram/);
 assert.match(home, /TradeHQ Instagram/);
 const youtubeLink = read("src/components/TradeHQYouTubeLink.tsx");
-assert.ok(youtubeLink.includes("https://www.youtube.com/channel/UClpr71a-gKsKFM4aoH5YALQ"));
+assert.ok(youtubeLink.includes("https://www.youtube.com/@thetradehq?sub_confirmation=1"));
 assert.ok(youtubeLink.includes('target="_blank" rel="noopener noreferrer"'));
 assert.ok(!youtubeLink.includes("onClick=") && !youtubeLink.includes("<iframe"));
 for (const [placement, page] of [["footer", footer], ["homepage", home]]) {

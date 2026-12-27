@@ -1,8 +1,13 @@
-/** Four reviewed presentation edits for the exact observed live asset. */
+/** Reviewed presentation edits for the exact observed live asset. */
 export const LIVE_ASSET = "/assets/index-BJJJAq_N.js";
 export const LIVE_SHA256 = "62e3391f80f30e76c5074ac4163ddf22b4ef57117a04371f64625e21398f5c63";
 export const LIVE_BYTES = 1385403;
 export const PRESENTATION_EDITS = [
+  [
+    "official-youtube-link",
+    '"https://www.youtube.com/channel/UClpr71a-gKsKFM4aoH5YALQ"',
+    '"https://www.youtube.com/@thetradehq?sub_confirmation=1"'
+  ],
   [
     "original-logo",
     "function lW({className:e,alt:t=\"TradeHQ\"}){return d.jsx(\"img\",{className:e,src:\"/christmas-media/logo.webp\",alt:t,width:32,height:32,style:{objectFit:\"contain\",flexShrink:0}})}",
