@@ -37,14 +37,19 @@ function identify(data, sha, now) {
   assert.equal(links.length,1,'Missing/ambiguous immutable preview URL.'); assert.equal(links[0],url,'Preview URL/deployment mismatch.');
   return { checkId:c.id, deploymentId:c.external_id, headSha:sha, url };
 }
-export async function verifyExactPagesPreview(sha, { fetchImpl=fetch, now=Date.now, pause=ms=>new Promise(r=>setTimeout(r,ms)), githubToken }={}) {
+export async function verifyExactPagesPreview(sha, { fetchImpl=fetch, now=Date.now, pause=ms=>new Promise(r=>setTimeout(r,ms)), githubToken, accessClientId, accessClientSecret }={}) {
   assert.ok(/^[a-f0-9]{40}$/.test(sha || ''),'Immutable validation SHA required.');
+  assert.equal(Boolean(accessClientId),Boolean(accessClientSecret),'Configure both preview Access credential secrets.');
+  let identity;
   let requests=0;const deadline=now()+180000;
   const get=async(url)=>{
     assert.ok(++requests <= 30 && now()<deadline,'Preview probe budget exhausted.');
+    const github=new URL(url).origin===new URL(root).origin;
+    const preview=identity && new URL(url).origin===new URL(identity.url).origin;
     const response=await fetchImpl(url,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(Math.min(15000,deadline-now())),
-      headers:{Accept:url.startsWith(root)?'application/vnd.github+json':'text/html','User-Agent':'TradeHQ-Exact-Preview-ReadOnly/1.0',
-        ...(url.startsWith(root) && githubToken ? {Authorization:`Bearer ${githubToken}`} : {})}});
+      headers:{Accept:github?'application/vnd.github+json':'text/html','User-Agent':'TradeHQ-Exact-Preview-ReadOnly/1.0',
+        ...(github && githubToken ? {Authorization:`Bearer ${githubToken}`} : {}),
+        ...(preview && accessClientId ? {'CF-Access-Client-Id':accessClientId,'CF-Access-Client-Secret':accessClientSecret} : {})}});
     return response;
   };
   const json=async(path)=>{
@@ -53,7 +58,6 @@ export async function verifyExactPagesPreview(sha, { fetchImpl=fetch, now=Date.n
   };
   const repo=await json('');assert.ok(repo.id===1130435580 && repo.full_name==='anugaweerasinghe1-del/trading101' && repo.private===false,'Repository mismatch.');
   const path=`/commits/${sha}/check-runs?filter=latest&per_page=100`;
-  let identity;
   for(let i=0;i<6;i++){
     const data=await json(path);identity=identify(data,sha,now());if(identity)break;
     const pending = data.check_runs.find(c => c.name === 'Cloudflare Pages' &&
@@ -75,6 +79,8 @@ export async function verifyExactPagesPreview(sha, { fetchImpl=fetch, now=Date.n
       response=await get(url.href);
       if(![301,302,303,307,308].includes(response.status))break;
       assert.ok(i<3,'Too many route redirects.');const next=new URL(response.headers.get('location') || '',url);
+      assert.ok(!(next.hostname.endsWith('.cloudflareaccess.com') && next.pathname.startsWith('/cdn-cgi/access/login/')),
+        'Cloudflare Access denied the immutable preview request. Check the preview-only Service Auth policy and CI credentials.');
       assert.ok(next.origin===new URL(identity.url).origin && !next.username && !next.password,'Preview escaped immutable deployment.');url=next;
     }
     assert.equal(response.status,status,`Unexpected route HTTP status for ${path}.`);
@@ -94,7 +100,11 @@ export async function verifyExactPagesPreview(sha, { fetchImpl=fetch, now=Date.n
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
   try{
     const sha=process.env.VALIDATION_SHA;assert.equal(execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),sha,'Checkout mismatch.');
-    console.log(JSON.stringify(await verifyExactPagesPreview(sha,{githubToken:process.env.GITHUB_TOKEN}),null,2));
+    console.log(JSON.stringify(await verifyExactPagesPreview(sha,{
+      githubToken:process.env.GITHUB_TOKEN,
+      accessClientId:process.env.CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID,
+      accessClientSecret:process.env.CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET,
+    }),null,2));
   }catch(error){
     // This probe uses read-only GETs and only GitHub-scoped credentials. Keep the failing assertion visible so
     // an evidence outage can be distinguished from a deployment/SEO defect.
