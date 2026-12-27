@@ -978,9 +978,14 @@ async function main(){
     await devtools.evaluate("document.querySelectorAll('section[aria-labelledby=trophy-sharing-title] input[type=checkbox]')[1]?.click()");
     await devtools.evaluate("[...document.querySelectorAll('section[aria-labelledby=trophy-sharing-title] button')].find(b=>b.textContent.trim()==='Save explicit trophy sharing')?.click()");
     await wait(()=>trophyShared,'Separate explicit public trophy consent saved');
+    // The fixture receipt precedes React's response/invalidation settlement.
+    // Wait for the actual saved controls before toggling consent; a click while
+    // the button says Saving… is not a withdrawal attempt.
+    await wait(()=>devtools.evaluate("(()=>{const s=document.querySelector('section[aria-labelledby=trophy-sharing-title]'),c=s?.querySelector('input[type=checkbox]'),b=s&&[...s.querySelectorAll('button')].find(b=>b.textContent.trim()==='Save explicit trophy sharing');return !!c?.checked&&!c.disabled&&!!b&&!b.disabled;})()"),'Saved trophy sharing controls settled');
     const publicProof=await devtools.evaluate("fetch('/functions/v1/trophy-evidence',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'public',username:'test-trader'})}).then(r=>r.json()).then(r=>r.status==='available'&&r.pinned.includes('exit-planner'))");
     assert.equal(publicProof,true,'Only selected earned trophy appears in the public response');
     await devtools.evaluate("document.querySelector('section[aria-labelledby=trophy-sharing-title] input[type=checkbox]')?.click()");
+    await wait(()=>devtools.evaluate("(()=>{const b=[...document.querySelectorAll('section[aria-labelledby=trophy-sharing-title] button')].find(b=>b.textContent.trim()==='Withdraw trophy sharing');return !!b&&!b.disabled;})()"),'Enabled trophy withdrawal action');
     await devtools.evaluate("[...document.querySelectorAll('section[aria-labelledby=trophy-sharing-title] button')].find(b=>b.textContent.trim()==='Withdraw trophy sharing')?.click()");
     await wait(()=>!trophyShared,'Trophy public consent withdrawn immediately');
     assert.equal(await devtools.evaluate("fetch('/functions/v1/trophy-evidence',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'public',username:'test-trader'})}).then(r=>r.json()).then(r=>r.status)"),'private');
@@ -990,6 +995,7 @@ async function main(){
     trophyStateUnavailable=true;
     await loadDocument(origin+"/achievements");
     await wait(()=>devtools.evaluate("document.querySelector('#trophy-challenges')?.textContent.includes('Trophy evidence is temporarily unavailable')"),'Trophy evidence outage rendered');
+    await wait(()=>devtools.evaluate("(()=>{const b=[...document.querySelectorAll('section[aria-labelledby=trophy-sharing-title] button')].find(b=>b.textContent.trim()==='Withdraw trophy sharing');return !!b&&!b.disabled;})()"),'Enabled trophy withdrawal action');
     await devtools.evaluate("[...document.querySelectorAll('section[aria-labelledby=trophy-sharing-title] button')].find(b=>b.textContent.trim()==='Withdraw trophy sharing')?.click()");
     await wait(()=>!trophyShared,'Public trophy consent withdrawn during evidence outage');
     await wait(()=>devtools.evaluate("document.querySelector('#trophy-challenges')?.textContent.includes('Trophy sharing has been withdrawn')"),'Withdrawal acknowledged independently of evidence refresh');
