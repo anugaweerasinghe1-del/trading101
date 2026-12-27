@@ -7,6 +7,11 @@ on:
       validation_sha:
         required: true
         type: string
+    secrets:
+      CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID:
+        required: false
+      CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET:
+        required: false
     outputs:
       validated_sha:
         value: ${{ jobs.compatibility.outputs.validated_sha }}
@@ -66,3 +71,5 @@ jobs:
         env:
           VALIDATION_SHA: ${{ inputs.validation_sha || github.sha }}
           GITHUB_TOKEN: ${{ github.token }}
+          CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID: ${{ secrets.CLOUDFLARE_PREVIEW_ACCESS_CLIENT_ID }}
+          CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET: ${{ secrets.CLOUDFLARE_PREVIEW_ACCESS_CLIENT_SECRET }}
