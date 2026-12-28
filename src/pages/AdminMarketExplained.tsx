@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useAdminRequestScope } from "@/hooks/useAdminRefresh";
 import { isAdminRequestCancelled } from "@/lib/adminRequestScope";
+import { setPendingPath } from "@/lib/pendingRedirect";
 import { validMarketDocument, type MarketDocument } from "../../supabase/functions/_shared/marketExplained";
 
 type Edition = {week_of:string;status:"draft"|"published"|"rejected"|"withdrawn";revision:number;document:MarketDocument;reviewed_by:string|null;published_at:string|null;created_at:string};
@@ -21,22 +22,34 @@ function parseDesk(raw:unknown):Desk {
 export default function AdminMarketExplained(){
  const [key,setKey]=useState(""),[unlocked,setUnlocked]=useState(false),[desk,setDesk]=useState<Desk|null>(null),[selected,setSelected]=useState<string|null>(null);
  const [reviewer,setReviewer]=useState(""),[confirmed,setConfirmed]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(""),[message,setMessage]=useState("");
+ const [websiteSignedIn,setWebsiteSignedIn]=useState<boolean|null>(null);
  const scope=useAdminRequestScope(key),pending=useRef(false);
  const lock=useCallback(()=>{scope.invalidate();pending.current=false;setKey("");setUnlocked(false);setDesk(null);setSelected(null);setReviewer("");setConfirmed(false);setBusy(false);setError("");setMessage("");},[scope]);
- useEffect(()=>{const {data}=supabase.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")lock();});return()=>data.subscription.unsubscribe();},[lock]);
+ useEffect(()=>{
+  let active=true,receivedEvent=false;
+  const {data}=supabase.auth.onAuthStateChange((event,session)=>{
+   receivedEvent=true;if(!active)return;
+   setWebsiteSignedIn(!!session?.access_token);
+   if(event==="SIGNED_OUT")lock();
+  });
+  void supabase.auth.getSession().then(({data,error})=>{
+   if(active&&!receivedEvent)setWebsiteSignedIn(!error&&!!data.session?.access_token);
+  }).catch(()=>{if(active&&!receivedEvent)setWebsiteSignedIn(false);});
+  return()=>{active=false;data.subscription.unsubscribe();};
+ },[lock]);
  const call=useCallback(async(action:string,payload:Record<string,unknown>={},owner=false)=>{
   const guard=scope.capture(key);
   const headers:Record<string,string>={"x-admin-key":key};
   if(owner){
    const {data,error}=await supabase.auth.getSession();guard.assert();
-   if(error||!data.session?.access_token)throw Error("Sign in to the registered TradeHQ owner account before changing publication or schedule.");
+   if(error||!data.session?.access_token){setWebsiteSignedIn(false);throw Error("No TradeHQ account session was found on this site. Use Sign in on this site below; Cloudflare Access and other TradeHQ hostnames have separate logins.");}
    headers.authorization="Bearer "+data.session.access_token;
   }
   const {data,error}=await supabase.functions.invoke("market-explained-editor",{body:{...payload,action},headers});
   guard.assert();
   if(error||data?.error){
    const code=(error as {context?:{status?:number}}|null)?.context?.status;
-   throw Error(code===401?"Admin key rejected.":code===403?"The registered TradeHQ owner must be signed in.":code===409?"This edition changed or is no longer eligible. Refresh the desk.":code===429?"Too many requests. Try again shortly.":"The editorial request could not be confirmed. Refresh before trying again.");
+   throw Error(code===401?"Admin key rejected.":code===403?"The signed-in account was not accepted as the registered TradeHQ owner. Use the registered owner account on this site.":code===409?"This edition changed or is no longer eligible. Refresh the desk.":code===429?"Too many requests. Try again shortly.":"The editorial request could not be confirmed. Refresh before trying again.");
   }
   return data?.data;
  },[scope,key]);
@@ -68,6 +81,11 @@ export default function AdminMarketExplained(){
     <div><Link className="text-sm text-primary hover:underline" to="/admin">← Admin dashboard</Link><p className="mt-5 text-xs uppercase tracking-[.2em] text-primary">Project Signal · Private editorial desk</p><h1 className="mt-2 text-3xl sm:text-4xl font-semibold tracking-tight">Market Explained</h1><p className="mt-2 text-muted-foreground">One verified financial event per week, only after your approval.</p></div>
     <div className="flex gap-2 flex-wrap"><a className="text-sm text-primary underline underline-offset-4 self-center" href="/market-explained" target="_blank" rel="noopener">Public hub ↗</a>{unlocked&&<Button variant="outline" onClick={lock}>Lock</Button>}</div>
    </header>
+   <section className={card} aria-label="Website account for publication">
+    <h2 className="text-lg font-semibold">Website account for publication</h2>
+    <p className="text-sm">{websiteSignedIn===null?"Checking the TradeHQ account session on this site…":websiteSignedIn?"A TradeHQ account is signed in on this site. Publication still requires the server to verify the registered owner.":"No TradeHQ account is signed in on this site. Cloudflare Access only unlocks the preview; it does not sign you into TradeHQ. A login on www.thetradehq.com is separate from a preview login."}</p>
+    {websiteSignedIn===false&&<Link to="/auth" onClick={()=>setPendingPath("/admin/market-explained")} className="inline-flex min-h-11 items-center font-semibold text-primary underline">Sign in on this site</Link>}
+   </section>
    {error&&<p className="rounded-xl border border-destructive/50 p-4 text-sm" role="alert">{error}</p>}
    {message&&<p className="rounded-xl border border-primary/30 p-4 text-sm" role="status">{message}</p>}
    {!unlocked?<form className={card+" max-w-lg"} onSubmit={e=>{e.preventDefault();load();}}>
