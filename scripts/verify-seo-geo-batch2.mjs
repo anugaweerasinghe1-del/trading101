@@ -7,6 +7,12 @@ const baseline=JSON.parse(readFileSync(audit+'before.json','utf8'));
 const httpBefore=JSON.parse(readFileSync(audit+'http-before.json','utf8'));
 const normalize=text=>text.replace(/\s+/g,' ').trim();
 
+// Isolated editorial delta; retain the historical snapshot and every other assertion.
+const educationExampleCopy = {
+ before: 'Good material shows losing examples; bad material only shows winners.',
+ after: 'Check whether examples include unfavorable outcomes and explain how they were selected.',
+};
+
 // Independent expectations for the two approved BTC additions. Do not derive
 // these from the production FAQ catalogue or modify the historical snapshots.
 const btcAddedFaqs=[
@@ -126,6 +132,10 @@ export async function verifySeoGeoBatch2({send,evaluate,waitUntil,origin,fetchTa
     const beginnerCopy = "Choose Start Trading Free to begin a free quote-and-fee lesson. Then decide whether to place a virtual trade using the $100,000 practice portfolio. No signup is required.";
     let expectedContent = before.content;
     const expectedParagraphs = [...before.editorialParagraphs];
+    if(path==='/learn') {
+     assert.equal(expectedContent.split(educationExampleCopy.before).length,2,'One historical education-example bullet');
+     expectedContent=expectedContent.replace(educationExampleCopy.before,educationExampleCopy.after);
+    }
     if (path === '/' && !js) {
      expectedContent = expectedContent
       .replace('TradeHQ — Free Paper Trading Simulator Learning notes:', 'TradeHQ — Free Paper Trading Simulator Start Trading Free Launch Simulator Explore lessons Begin with a free quote-and-fee lesson. No real money. Learning notes:')

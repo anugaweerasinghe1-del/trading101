@@ -35,11 +35,13 @@ if(args[0]!=='--runtime'){
  const pkg=JSON.parse(readFileSync(join(packageRoot,'package.json')));
  const {Miniflare,convertV4MiniflareOptions}=await import(pathToFileURL(join(packageRoot,pkg.main)));
  const root=resolve('workers/christmas-retirement');
- const source=readFileSync(join(root,'worker.mjs'),'utf8').replace('../../scripts/lib/production-christmas-presentation.mjs','./patch.mjs').replace('../../scripts/lib/production-bitcoin-teaching-copy.mjs','./bitcoin.mjs');
+ const source=readFileSync(join(root,'worker.mjs'),'utf8').replace('../../scripts/lib/production-christmas-presentation.mjs','./patch.mjs').replace('../../scripts/lib/production-bitcoin-teaching-copy.mjs','./bitcoin.mjs')
+    .replace('../../scripts/lib/production-learning-example-copy.mjs', './learning.mjs');
  const options={modulesRoot:root,compatibilityDate:'2026-12-15',modules:[
   {type:'ESModule',path:join(root,'worker.mjs'),contents:source},
   {type:'ESModule',path:join(root,'patch.mjs'),contents:readFileSync('scripts/lib/production-christmas-presentation.mjs','utf8')},
   {type:'ESModule',path:join(root,'bitcoin.mjs'),contents:readFileSync('scripts/lib/production-bitcoin-teaching-copy.mjs','utf8')},
+      { type: 'ESModule', path: join(root, 'learning.mjs'), contents: readFileSync('scripts/lib/production-learning-example-copy.mjs', 'utf8') },
  ],outboundService:async request=>{
   const url=new URL(request.url),original=originals.get(url.pathname);
   if(original!==undefined&&request.method==='GET'){
