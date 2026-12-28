@@ -16,8 +16,9 @@ export default {
    for(const h of ['range','if-range','if-none-match','if-modified-since'])headers.delete(h);
    const original=await fetch(new Request(request,{method:'GET',headers}));
    if(original.status!==200||!/^text\/html(?:\s*;|$)/i.test(original.headers.get('content-type')??''))return request.method==='HEAD'?new Response(null,original):original;
+   const fallback=original.clone();
    const source=await original.text();
-   if(!source.includes('src="/assets/index-BJJJAq_N.js"')||source.split('</head>').length!==2||source.includes('type="importmap"'))return new Response(request.method==='HEAD'?null:source,original);
+   if(!source.includes('src="/assets/index-BJJJAq_N.js"')||source.split('<head>').length!==2||source.split('</head>').length!==2||source.includes('type="importmap"'))return request.method==='HEAD'?new Response(null,fallback):fallback;
    const map=JSON.stringify({imports:{[oldDesk]:deskPath}});
    const changed=source.replace('<head>','<head><script type="importmap">'+map+'</script>');
    const responseHeaders=new Headers(original.headers);
