@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { addMonths, buildCheckpoints, calculateBenchmark, calculateInvestment, finishLedger, makeDecision, maskedCompanyUpdate, revealedCompanyUpdateSource, normalizedIndex, parseYmd, relativeReturnPercentagePoints, startLedger, verifyDataset, STARTING_CASH, HORIZONS, type CaseData } from "../src/lib/companyInContext.ts";
+
+const data: CaseData = JSON.parse(readFileSync("src/lib/company-in-context-healthcare-2015.json", "utf8"));
+assert.deepEqual(verifyDataset(data), []);
+assert.equal(data.observations.length, 683);
+assert.equal(data.observations[0].date, 20150302);
+assert.equal(data.observations[0].close, 96.274, "preserve original archive precision");
+assert.equal(data.observations.at(-1)?.date, 20171110);
+assert.equal(data.profile.fundamentalsAvailableFrom, "2015-02-24");
+assert.match(data.profile.sources.filingIndex, /0000200406-15-000004-index\.htm$/);
+assert.equal(data.profile.financials.at(-1)?.dilutedEps, 5.70);
+assert.ok(data.observations.every(row => !("pe" in row)));
+assert.equal(addMonths(20240131, 1), 20240229);
+assert.throws(() => parseYmd(20230229));
+assert.throws(() => calculateBenchmark(0, 100));
+assert.throws(() => calculateBenchmark(100, Infinity));
+assert.throws(() => calculateInvestment(100, 110, -1));
+assert.throws(() => startLedger(STARTING_CASH + 1));
+assert.equal(normalizedIndex(96.27, 96.27), 100);
+assert.equal(normalizedIndex(100, 105), normalizedIndex(50, 52.5), "a constant price adjustment does not affect rebasing");
+assert.equal(calculateBenchmark(100, 110), 0.1);
+assert.ok(Math.abs(calculateInvestment(100, 110, 1000) - 1100) < 1e-9);
+assert.equal(relativeReturnPercentagePoints(.1, .05), 5);
+
+assert.equal(maskedCompanyUpdate(20150318), null);
+assert.equal(maskedCompanyUpdate(20150319), null, "same-date availability is not assumed");
+assert.equal(maskedCompanyUpdate(20150325)?.date, 20150319);
+assert.doesNotMatch(JSON.stringify(maskedCompanyUpdate(20150325)), /Janssen|Johnson|XO1|https:/);
+assert.match(revealedCompanyUpdateSource(20150325) ?? "", /^https:\/\/www\.investor\.jnj\.com\//);
+
+const start = data.observations[0];
+for (const {id, months} of HORIZONS) {
+  const path = buildCheckpoints(data, id);
+  assert.equal(path.length, 4);
+  assert.ok(path.every((row, i) => row.date > (path[i-1]?.date ?? start.date)));
+  const end = path.at(-1)!;
+  const target = months === null ? 20171110 : addMonths(start.date, months);
+  assert.equal(end.date, data.observations.filter(row => row.date <= target).at(-1)?.date);
+  const ledger = startLedger(5000);
+  const args = { ...ledger, observation: path[0], startClose: start.close, note: "  Explain my decision.  " };
+  const hold = makeDecision({...args, action:"hold"});
+  const review = makeDecision({...args, action:"review"});
+  assert.equal(hold.units, ledger.units);
+  assert.equal(hold.cash, ledger.cash);
+  assert.equal(hold.note, "Explain my decision.");
+  assert.equal(review.markedValue, hold.markedValue);
+  const exit = makeDecision({...args, action:"exit"});
+  assert.equal(exit.units, 0);
+  assert.equal(exit.cash, hold.markedValue);
+  const later = finishLedger(data, end, 5000, exit.cash, exit.units);
+  assert.equal(later.finalCash, exit.cash, "early exit stays cash through the selected horizon");
+  const full = finishLedger(data, end, STARTING_CASH, 0, 100);
+  assert.ok(Math.abs(full.learnerReturn - full.companyReturn) < 1e-12);
+  const flat = finishLedger(data, end, 0, STARTING_CASH, 0);
+  assert.equal(flat.finalCash, STARTING_CASH);
+  assert.equal(flat.passiveCash, STARTING_CASH);
+  assert.equal(flat.learnerReturn, 0);
+  assert.throws(() => makeDecision({...args, units:0, action:"exit"}));
+  assert.throws(() => makeDecision({...args, note:"x".repeat(241), action:"hold"}));
+}
+const altered = structuredClone(data);
+altered.profile.fundamentalsAvailableFrom = "2015-03-03";
+altered.observations[1].date = 20150231;
+altered.observations[1].benchmarkClose = NaN;
+assert.equal(verifyDataset(altered).filter(x => /Invalid observation|look-ahead/.test(x)).length, 3);
+const end = data.observations.at(-1)!;
+assert.equal(finishLedger(data, {...end, benchmarkClose:NaN}, 5000, 5000, 50).passiveCash, null);
+
+const page = readFileSync("src/pages/CompanyInContext.tsx", "utf8");
+assert.match(page, /filed on 24 February 2015/);
+assert.match(page, /does not mean you could see the closing price and then trade at that price/);
+assert.doesNotMatch(page, /localStorage|sessionStorage|supabase|fetch\(|\.track\(|\bNavigation\b|MegaFooter/);
+const app = readFileSync("src/App.tsx", "utf8");
+const appRuntime = app.slice(app.indexOf("function AppRuntime"));
+assert.ok(appRuntime.indexOf('route === "/practice/company-in-context"') < appRuntime.indexOf("<AuthProvider>"));
+console.log("PASS Company in Context: 683 dates; four horizons; no unavailable valuation; allocation, hold/review/exit, benchmark and privacy boundaries.");
