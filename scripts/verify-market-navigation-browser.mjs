@@ -82,4 +82,4 @@ try{
  assert.equal(await evaluate(`document.documentElement.classList.contains('market-nav-ready')`),false);
  assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('.market-nav-fallback')).display`),'none');
  console.log('PASS article and native navigation fallback remain available without JavaScript.');
-}finally{if(ws)ws.close();if(browser){browser.kill('SIGTERM');await Promise.race([once(browser,'exit'),delay(3000)]);}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true});}
+}finally{if(ws)ws.close();if(browser){browser.kill('SIGTERM');await Promise.race([once(browser,'exit'),delay(3000)]);}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
