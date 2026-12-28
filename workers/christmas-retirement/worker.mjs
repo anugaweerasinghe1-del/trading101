@@ -3,6 +3,7 @@ import {
 } from "../../scripts/lib/production-christmas-presentation.mjs";
 
 import { BITCOIN_TARGETS } from "../../scripts/lib/production-bitcoin-teaching-copy.mjs";
+import { LEARNING_COPY_TARGETS } from "../../scripts/lib/production-learning-example-copy.mjs";
 
 const HOST = "www.thetradehq.com";
 const MAX_BYTES = 2 * 1024 * 1024;
@@ -62,7 +63,7 @@ export default {
     }
     const target = url.pathname === LIVE_ASSET
       ? { bytes: LIVE_BYTES, sha: LIVE_SHA256, type: /^(?:application|text)\/javascript(?:\s*;|$)/i, edit: applyPresentationEdits }
-      : BITCOIN_TARGETS[url.pathname];
+      : BITCOIN_TARGETS[url.pathname] || LEARNING_COPY_TARGETS[url.pathname];
     if (!target) return fetch(request);
 
     const requestHeaders = new Headers(request.headers);

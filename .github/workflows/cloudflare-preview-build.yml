@@ -65,6 +65,8 @@ jobs:
           npx --no-install esbuild cloudflare/market-explained.ts --bundle --platform=browser --format=esm --outfile="$RUNNER_TEMP/market-section.mjs"
           node --import tsx scripts/prepare-market-section-fixture.ts "$RUNNER_TEMP/market-section-fixture.json"
           node scripts/verify-market-section-worker.mjs "$RUNNER_TEMP/market-section.mjs" "$RUNNER_TEMP/market-section-fixture.json"
+      - name: Verify narrow learning-copy Worker with frozen public text
+        run: node scripts/verify-production-learning-example-copy.mjs
       - name: Validate non-indexable fallback and narrow function routing
         run: |
           node --check scripts/prepare-cloudflare.mjs

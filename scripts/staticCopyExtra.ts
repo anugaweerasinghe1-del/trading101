@@ -98,7 +98,7 @@ export const EXTRA_SECTIONS: Record<string, PageSection[]> = {
       h: "How to tell good trading education from bad",
       list: [
         "Good material explains mechanics and probability; bad material promises returns.",
-        "Good material shows losing examples; bad material only shows winners.",
+        "Check whether examples include unfavorable outcomes and explain how they were selected.",
         "Check whether a source actually supports the claim. A primary document can provide useful evidence; a screenshot without verifiable context is insufficient on its own.",
         "Good material tells you who it is not for; bad material claims to suit everyone.",
         "A credible educational source separates observations from forecasts, documents data limitations and does not use time pressure as evidence.",
