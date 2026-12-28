@@ -64,10 +64,12 @@ jobs:
         run: |
           node scripts/build-editorial-owner-desk.mjs
           node scripts/verify-editorial-owner-browser.mjs
-          npx --no-install esbuild cloudflare/editorial-owner-desk.ts --bundle --platform=browser --format=esm --outfile="$RUNNER_TEMP/market-section.mjs"
+          node scripts/verify-market-navigation-browser.mjs
+          npx --no-install esbuild cloudflare/market-navigation.ts --bundle --platform=browser --format=esm --outfile="$RUNNER_TEMP/market-section.mjs"
           node --import tsx scripts/prepare-market-section-fixture.ts "$RUNNER_TEMP/market-section-fixture.json"
           node scripts/verify-market-section-worker.mjs "$RUNNER_TEMP/market-section.mjs" "$RUNNER_TEMP/market-section-fixture.json"
           node scripts/verify-editorial-desk-worker.mjs "$RUNNER_TEMP/market-section.mjs"
+          node scripts/verify-market-navigation-worker.mjs "$RUNNER_TEMP/market-section.mjs"
       - name: Verify narrow learning-copy Worker with frozen public text
         run: node scripts/verify-production-learning-example-copy.mjs
       - name: Validate non-indexable fallback and narrow function routing

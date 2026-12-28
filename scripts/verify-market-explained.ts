@@ -76,7 +76,9 @@ assert.ok(article.includes('rel="canonical" href="https://www.thetradehq.com/mar
 assert.ok(article.includes('<title>'+doc.title+' | TradeHQ</title>'));
 assert.ok(article.includes(doc.sources[0].url));
 assert.match(article,/Editorial approval recorded by Fixture reviewer/);
-assert.doesNotMatch(article,/pagead2\.googlesyndication|<script[^>]+src=|adsbygoogle/);
+assert.doesNotMatch(article,/pagead2\.googlesyndication|adsbygoogle/);
+assert.deepEqual([...article.matchAll(/<script[^>]+src="([^"]+)"/g)].map(m=>m[1]),["/market-explained/navigation.js"]);
+assert.ok(article.includes('href="/market-explained/navigation.css"'));
 assert.equal(renderMarketPage(rows,"nonexistent"),null);
 assert.match(renderMarketPage(rows,doc.slug,true)!,/name="robots" content="noindex, follow"/);
 assert.match(renderMarketPage([{...publication,reviewed_by:"<img src=x onerror=alert(1)>"}],doc.slug)!,/&lt;img src=x onerror=alert\(1\)&gt;/);
