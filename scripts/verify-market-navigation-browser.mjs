@@ -36,7 +36,12 @@ try{
  await send('Page.enable');await send('Runtime.enable');ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')console.log('Browser exception:',r.params.exceptionDetails.exception?.description||r.params.exceptionDetails.text)});
 
  const visible=`e=>getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0`;
- const click=async selector=>{await wait(`Array.from(document.querySelectorAll(${JSON.stringify(selector)})).some(${visible})`);const point=await evaluate(`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selector)})].find(${visible});if(!e)throw Error('Missing visible control');e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);await send('Input.dispatchMouseEvent',{type:'mousePressed',...point,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...point,button:'left',clickCount:1})};
+ const click=async selector=>{
+  const point=`(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selector)})].find(${visible});if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return getComputedStyle(e).pointerEvents!=='none'&&e.contains(document.elementFromPoint(x,y))?{x,y}:null})()`;
+  // Wait for overlays and menu exit animations to release the actual hit target.
+  await wait(point);const coordinates=await evaluate(point);assert.ok(coordinates,'Control must receive pointer input');
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',...coordinates,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...coordinates,button:'left',clickCount:1});
+ };
  const key=async name=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:name,code:name});await send('Input.dispatchKeyEvent',{type:'keyUp',key:name,code:name})};
  for(const width of [390,1440])for(const path of ['/market-explained',articlePath])for(const theme of ['dark','light']){
   const seed=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('theme',${JSON.stringify(theme)});localStorage.setItem('unrelated-progress-fixture','preserve-this-record');`});
