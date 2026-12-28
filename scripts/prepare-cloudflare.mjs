@@ -52,7 +52,7 @@ const securityHeaders = Object.entries(BROWSER_SECURITY_HEADERS)
   .map(([name, value]) => "  " + name + ": " + value + "\n").join("");
 writeFileSync(resolve(dir, "_headers"), "/*\n"
   + (productionApproved ? "" : "  X-Robots-Tag: noindex\n")
-  + securityHeaders + pagesDevNoindex, "utf8");
+  + securityHeaders + pagesDevNoindex + "/market-explained/navigation.js\n  Cache-Control: no-store\n  X-Robots-Tag: noindex\n/market-explained/navigation.css\n  Cache-Control: no-store\n  X-Robots-Tag: noindex\n", "utf8");
 const include = [
   "/videos/tradehq-simulator.mp4", "/videos/tradehq-candlestick.mp4",
   "/auth", "/reset-password", "/admin", "/admin/*",
@@ -65,7 +65,7 @@ if (include.length > 100 || include.some((x) => x.length > 100)) {
   throw new Error("Cloudflare Pages Functions routing limit exceeded.");
 }
 writeFileSync(resolve(dir, "_routes.json"),
-  JSON.stringify({ version: 1, include, exclude: [] }, null, 2) + "\n");
+  JSON.stringify({ version: 1, include, exclude: ["/market-explained/navigation.js", "/market-explained/navigation.css"] }, null, 2) + "\n");
 
 for (const required of ["index.html", "sitemap.xml", "robots.txt", "ads.txt", "404.html", "app-shell.html"]) {
   if (!existsSync(resolve(dir, required))) throw new Error("Missing Cloudflare output: " + required);

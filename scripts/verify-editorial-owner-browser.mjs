@@ -79,4 +79,4 @@ try{
   console.log('PASS exact release desk browser',width,mode);
  }
  console.log('PASS separate website-session guidance, same-origin return link, fresh session gate, wrong-owner rejection and no synthetic publication. All data are isolated fixtures.');
-}finally{if(ws)ws.close();if(browser){browser.kill('SIGTERM');await Promise.race([once(browser,'exit'),delay(3000)]);}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true});}
+}finally{if(ws)ws.close();if(browser){browser.kill('SIGTERM');await Promise.race([once(browser,'exit'),delay(3000)]);}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
