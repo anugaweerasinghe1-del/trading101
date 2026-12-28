@@ -48,6 +48,7 @@ try{
   assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth+1`),true);
   assert.equal(await evaluate(`getComputedStyle(document.querySelector('.market-nav-fallback')).display`),'none');
   const root='#market-navigation-host';
+  assert.equal(await evaluate(`(()=>{const e=document.querySelector('#market-navigation-host a[href="/auth"]');return getComputedStyle(e).color===getComputedStyle(e.parentElement).color})()`),true,'Reader link styles must not recolor the shared account control');
   if(width<500){
    assert.equal(await evaluate(`getComputedStyle(document.querySelector('[aria-label="Mobile navigation"]')).display!=='none'`),true);
    assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('[aria-label="Mobile navigation"] a')).map(a=>a.getAttribute('href'))`),['/','/trade','/markets','/portfolio','/learn']);

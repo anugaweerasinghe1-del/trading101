@@ -37,7 +37,7 @@ const renderNav=(article:boolean)=>{
 };
 const styles=String.raw`:root{color-scheme:dark;--market-bg:#0a0a0f;--market-surface:#141419;--market-ink:#f3f4f6;--market-muted:#a8abb4;--market-accent:#00e396;--market-line:#2b2c33}
 *{box-sizing:border-box}body{margin:0;background:var(--market-bg);color:var(--market-ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
-a{color:var(--market-accent);text-underline-offset:4px}a:focus-visible,summary:focus-visible{outline:2px solid var(--market-accent);outline-offset:4px;border-radius:4px}
+main a,footer a,.market-nav-fallback a{color:var(--market-accent);text-underline-offset:4px}main a:focus-visible,footer a:focus-visible,.market-nav-fallback a:focus-visible,.market-nav-fallback summary:focus-visible{outline:2px solid var(--market-accent);outline-offset:4px;border-radius:4px}
 header.market-nav-fallback{border-bottom:1px solid var(--market-line);background:var(--market-bg)}
 header.market-nav-fallback nav{max-width:1536px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 24px}
 .brand{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;flex-shrink:0;text-decoration:none}
@@ -77,7 +77,7 @@ main h1,main h2,main h3{font-weight:700}main a,footer a{text-decoration:underlin
 @media(max-width:560px){main{padding:40px 20px}header.market-nav-fallback nav{padding-inline:20px}.brand{inset-inline-start:20px}.article section p{font-size:1rem}}
 @media(prefers-color-scheme:light){:root:not(.market-theme-ready){color-scheme:light;--market-bg:#fafaf9;--market-surface:#fff;--market-ink:#18181b;--market-muted:#555962;--market-accent:#006e4b;--market-line:#e0e2e4}:root:not(.market-theme-ready) .button{background:#006e4b;color:white}}
 :root.light{color-scheme:light;--market-bg:#fafaf9;--market-surface:#fff;--market-ink:#18181b;--market-muted:#555962;--market-accent:#006e4b;--market-line:#e0e2e4}.light .button{background:#006e4b;color:white}
-.market-nav-ready .market-nav-fallback{display:none}.market-nav-ready body{padding-top:68px}#market-navigation-host{line-height:1.5}#market-navigation-host,#market-bottom-navigation{display:none}.market-nav-ready #market-navigation-host,.market-nav-ready #market-bottom-navigation{display:block}
+.market-nav-ready .market-nav-fallback{display:none}.market-nav-ready body{padding-top:68px}#market-navigation-host{line-height:1.5;color:hsl(var(--foreground))}#market-navigation-host,#market-bottom-navigation{display:none}.market-nav-ready #market-navigation-host,.market-nav-ready #market-bottom-navigation{display:block}
 `;
 const topicLabel=(p:Publication)=>p.document.version===2?"Bitcoin market mechanics":SERIES[p.document.topic].label;
 const eventDate=(p:Publication)=>p.document.version===1?'Event: '+esc(date(p.document.evidence.releasedOn))+' · ':"";
