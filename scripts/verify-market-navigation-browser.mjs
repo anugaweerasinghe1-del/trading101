@@ -87,4 +87,4 @@ try{
  assert.equal(await evaluate(`document.documentElement.classList.contains('market-nav-ready')`),false);
  assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('.market-nav-fallback')).display`),'none');
  console.log('PASS article and native navigation fallback remain available without JavaScript.');
-}finally{if(ws)ws.close();if(browser){browser.kill('SIGTERM');await Promise.race([once(browser,'exit'),delay(3000)]);}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
+}finally{if(ws)ws.close();if(browser&&browser.exitCode===null&&browser.signalCode===null){const exited=once(browser,'exit');browser.kill('SIGTERM');await Promise.race([exited,delay(5000)]);if(browser.exitCode===null&&browser.signalCode===null){browser.kill('SIGKILL');await Promise.race([exited,delay(5000)]);assert.ok(browser.exitCode!==null||browser.signalCode!==null,'Chromium did not terminate');}}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true,maxRetries:20,retryDelay:250});}
