@@ -82,7 +82,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
   // The primary navigation describes the beginner's progression:
   // Learn the essentials -> practise with virtual money -> track a portfolio
   // -> build a weekly learning habit.
-  const allNavItems = [
+  const navItems = [
     { to: "/", label: "Home", icon: Home },
     { to: "/learn", label: "Learn", icon: GraduationCap },
     { to: "/trade", label: "Trade", icon: BarChart3 },
@@ -90,7 +90,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
     { to: "/newsletter", label: "Newsletter", icon: Mail },
     { to: "/market-explained", label: "Market Explained", icon: TrendingUp },
   ];
-  const allMoreGroups = [
+  const moreGroups = [
     { label: "Explore", items: [
       { to: "/start", label: "Start Here", icon: GraduationCap },
       { to: "/practice", label: "Practice Arena", icon: Target },
@@ -116,12 +116,12 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
     ] },
   ];
   const lessonPath = "/education/company-in-context";
-  const navItems = classroom ? allNavItems.filter(item => item.to === "/learn" || item.to === "/newsletter").map(item => item.to === "/learn" ? { ...item, to: lessonPath + "/" } : item) : allNavItems;
-  const moreGroups = classroom ? allMoreGroups.filter(group => group.label === "Company" || group.label === "Legal & Trust").map(group => ({ ...group, items: group.items.filter(item => ["/about", "/contact", "/privacy", "/terms", "/about#disclaimer"].includes(item.to)) })) : allMoreGroups;
+  const visibleNavItems = classroom ? navItems.filter(item => item.to === "/learn" || item.to === "/newsletter").map(item => item.to === "/learn" ? { ...item, to: lessonPath + "/" } : item) : navItems;
+  const visibleMoreGroups = classroom ? moreGroups.filter(group => group.label === "Company" || group.label === "Legal & Trust").map(group => ({ ...group, items: group.items.filter(item => ["/about", "/contact", "/privacy", "/terms", "/about#disclaimer"].includes(item.to)) })) : moreGroups;
   const isActive = (path: string) => path === "/"
     ? location.pathname === "/"
     : location.pathname === path || location.pathname.startsWith(path + "/") || (classroom && location.pathname.replace(/\/$/, "") === path.replace(/\/$/, ""));
-  const moreActive = moreGroups.some(group => group.items.some(item => isActive(item.to)));
+  const moreActive = visibleMoreGroups.some(group => group.items.some(item => isActive(item.to)));
 
   return (
     <>
@@ -141,7 +141,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
 
           {/* Desktop Navigation */}
           <div className="hidden xl:flex min-w-0 items-center gap-1 2xl:gap-1.5">
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
               <Button
                   variant="ghost"
                   size="sm"
@@ -168,7 +168,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={10}
                 className="w-60 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover/95 p-1.5 shadow-2xl backdrop-blur-xl" aria-label="More site pages">
-                {moreGroups.map((group, index) => (
+                {visibleMoreGroups.map((group, index) => (
                   <div key={group.label}>
                     {index > 0 && <DropdownMenuSeparator className="my-1" />}
                     <DropdownMenuLabel className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
@@ -272,7 +272,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1 pb-[calc(env(safe-area-inset-bottom)+5.5rem)]">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <Button
                 variant="ghost"
                 className={cn(
@@ -297,7 +297,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
             <ChevronDown className={cn("ml-auto w-4 h-4 transition-transform", mobileMoreOpen && "rotate-180")} />
           </button>
           {mobileMoreOpen && <div id="mobile-more-pages" className="ml-3 border-l border-white/10 pl-2 space-y-3">
-            {moreGroups.map(group => (
+            {visibleMoreGroups.map(group => (
               <div key={group.label}>
                 <p className="px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   {group.label}
