@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { toast } from "sonner";
 import { setPendingPath } from "@/lib/pendingRedirect";
 
-export function Navigation() {
+export function Navigation({ classroom = false }: { classroom?: boolean } = {}) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
@@ -82,7 +82,7 @@ export function Navigation() {
   // The primary navigation describes the beginner's progression:
   // Learn the essentials -> practise with virtual money -> track a portfolio
   // -> build a weekly learning habit.
-  const navItems = [
+  const allNavItems = [
     { to: "/", label: "Home", icon: Home },
     { to: "/learn", label: "Learn", icon: GraduationCap },
     { to: "/trade", label: "Trade", icon: BarChart3 },
@@ -90,7 +90,7 @@ export function Navigation() {
     { to: "/newsletter", label: "Newsletter", icon: Mail },
     { to: "/market-explained", label: "Market Explained", icon: TrendingUp },
   ];
-  const moreGroups = [
+  const allMoreGroups = [
     { label: "Explore", items: [
       { to: "/start", label: "Start Here", icon: GraduationCap },
       { to: "/practice", label: "Practice Arena", icon: Target },
@@ -115,9 +115,12 @@ export function Navigation() {
       { to: "/about#disclaimer", label: "Educational Disclaimer", icon: Info },
     ] },
   ];
+  const lessonPath = "/education/company-in-context";
+  const navItems = classroom ? allNavItems.filter(item => item.to === "/learn" || item.to === "/newsletter").map(item => item.to === "/learn" ? { ...item, to: lessonPath + "/" } : item) : allNavItems;
+  const moreGroups = classroom ? allMoreGroups.filter(group => group.label === "Company" || group.label === "Legal & Trust").map(group => ({ ...group, items: group.items.filter(item => ["/about", "/contact", "/privacy", "/terms", "/about#disclaimer"].includes(item.to)) })) : allMoreGroups;
   const isActive = (path: string) => path === "/"
     ? location.pathname === "/"
-    : location.pathname === path || location.pathname.startsWith(path + "/");
+    : location.pathname === path || location.pathname.startsWith(path + "/") || (classroom && location.pathname.replace(/\/$/, "") === path.replace(/\/$/, ""));
   const moreActive = moreGroups.some(group => group.items.some(item => isActive(item.to)));
 
   return (
@@ -132,7 +135,7 @@ export function Navigation() {
       <div className="container mx-auto px-6 py-3">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to="/" className="group active:scale-[0.97] transition-transform" aria-label="TradeHQ home">
+          <Link to={classroom ? lessonPath + "/" : "/"} className="group active:scale-[0.97] transition-transform" aria-label={classroom ? "TradeHQ lesson overview" : "TradeHQ home"}>
             <BrandMark size="md" />
           </Link>
 
@@ -184,9 +187,9 @@ export function Navigation() {
               </DropdownMenuContent>
             </DropdownMenu>
             <div className="ml-2 pl-2 border-l border-white/[0.06]">
-              <StreakBadge className="mr-2" />
+              {!classroom && <StreakBadge className="mr-2" />}
               <ThemeToggle />
-              {user ? <DropdownMenu>
+              {!classroom && (user ? <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="ml-2 h-9 rounded-xl text-sm" aria-label="Account menu">
                     <UserRound className="w-4 h-4 mr-2" /> Profile
@@ -203,13 +206,13 @@ export function Navigation() {
                   <UserRound className="w-4 h-4 mr-2" />
                   Sign in
                 </Link>
-</Button>}
+</Button>)}
             </div>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="flex xl:hidden items-center gap-2">
-            <StreakBadge />
+            {!classroom && <StreakBadge />}
             <ThemeToggle />
             <Button
               variant="ghost"
@@ -310,7 +313,7 @@ export function Navigation() {
               </div>
             ))}
           </div>}
-          <Button variant="ghost" className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/[0.05]" asChild>
+          {!classroom && <Button variant="ghost" className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/[0.05]" asChild>
 <Link to={user ? "/trader/me" : "/auth"} onClick={() => {
               if (!user) rememberJourneyReturn();
               setMobileMenuOpen(false);
@@ -318,8 +321,8 @@ export function Navigation() {
               <UserRound className="w-4 h-4 mr-3" />
               {user ? "My profile" : "Sign in (optional)"}
             </Link>
-</Button>
-          {user && <Button variant="ghost" disabled={signingOut} onClick={() => void handleSignOut()} className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl">
+</Button>}
+          {!classroom && user && <Button variant="ghost" disabled={signingOut} onClick={() => void handleSignOut()} className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl">
             <LogOut className="w-4 h-4 mr-3" /> {signingOut ? "Signing out…" : "Sign out"}
           </Button>}
         </div>
