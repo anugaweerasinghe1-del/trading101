@@ -79,4 +79,34 @@ try{
   console.log('PASS exact release desk browser',width,mode);
  }
  console.log('PASS separate website-session guidance, same-origin return link, fresh session gate, wrong-owner rejection and no synthetic publication. All data are isolated fixtures.');
-}finally{if(ws)ws.close();if(browser){browser.kill('SIGTERM');await Promise.race([once(browser,'exit'),delay(3000)]);}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100});}
+}finally{
+ // Let this disposable browser flush its profile before deleting it.
+ // The assertions above and any terminal cleanup failure still fail the job.
+ if(browser){
+  const running=()=>browser.exitCode===null&&browser.signalCode===null;
+  if(running()&&ws?.readyState===WebSocket.OPEN){
+   ws.send(JSON.stringify({id:2147483647,method:'Browser.close'}));
+   await Promise.race([once(browser,'exit'),delay(5000)]);
+  }
+  if(running()){
+   browser.kill('SIGTERM');
+   await Promise.race([once(browser,'exit'),delay(3000)]);
+  }
+  if(running()){
+   browser.kill('SIGKILL');
+   await Promise.race([once(browser,'exit'),delay(3000)]);
+  }
+  assert.ok(!running(),'Disposable Chromium did not exit');
+ }
+ if(ws)ws.close();
+ await new Promise(resolve=>server.close(resolve));
+ // Child processes may still briefly release profile files after browser exit.
+ // Retry only transient removal races, and fail if cleanup cannot complete.
+ for(let attempt=0;;attempt++){
+  try{rmSync(temp,{recursive:true,force:true});break;}
+  catch(error){
+   if(!['ENOTEMPTY','EBUSY','EPERM'].includes(error.code)||attempt>=39)throw error;
+   await delay(250);
+  }
+ }
+}
