@@ -33,7 +33,7 @@ try{
  const pending=new Map();let id=0;ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(pending.has(r.id)){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.t);r.error?p.reject(Error(r.error.message)):p.resolve(r.result)}});
  const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;const t=setTimeout(()=>reject(Error('CDP timeout '+method)),10000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}))});
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});assert.ok(!r.exceptionDetails,JSON.stringify(r.exceptionDetails));return r.result.value};
- const wait=async expression=>{for(let i=0;i<120;i++){if(await evaluate("Boolean("+expression+")"))return;await delay(50)}console.log(await evaluate(`({text:document.body?.innerText.slice(0,400),scripts:Array.from(document.scripts).map(s=>s.src),errors:window.fixtureErrors,active:document.activeElement?.outerHTML.slice(0,300),bodyPointerEvents:getComputedStyle(document.body).pointerEvents,menus:Array.from(document.querySelectorAll('[role="menu"]')).map(e=>({state:e.getAttribute('data-state'),pointerEvents:getComputedStyle(e).pointerEvents}))})`));throw Error('Browser condition timed out: '+expression)};
+ const wait=async expression=>{for(let i=0;i<120;i++){if(await evaluate("Boolean("+expression+")"))return;await delay(50)}console.log(await evaluate(`({text:document.body?.innerText.slice(0,400),scripts:Array.from(document.scripts).map(s=>s.src),errors:window.fixtureErrors,keyEvents:window.fixtureKeyEvents,active:document.activeElement?.outerHTML.slice(0,300),bodyPointerEvents:getComputedStyle(document.body).pointerEvents,menus:Array.from(document.querySelectorAll('[role="menu"]')).map(e=>({state:e.getAttribute('data-state'),pointerEvents:getComputedStyle(e).pointerEvents}))})`));throw Error('Browser condition timed out: '+expression)};
  await send('Page.enable');await send('Runtime.enable');ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')console.log('Browser exception:',r.params.exceptionDetails.exception?.description||r.params.exceptionDetails.text)});
 
  const visible=`e=>getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0`;
@@ -43,7 +43,16 @@ try{
   await wait(point);const coordinates=await evaluate(point);assert.ok(coordinates,'Control must receive pointer input');
   await send('Input.dispatchMouseEvent',{type:'mousePressed',...coordinates,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...coordinates,button:'left',clickCount:1});
  };
- const key=async name=>{await send('Input.dispatchKeyEvent',{type:'keyDown',key:name,code:name});await send('Input.dispatchKeyEvent',{type:'keyUp',key:name,code:name})};
+ // The fixture uses Escape only. Supply the non-printable key's physical/virtual metadata
+ // and record trusted browser-delivered events without altering their propagation.
+ const key=async name=>{
+  assert.equal(name,'Escape','Only the supported non-printable fixture key may be sent');
+  await evaluate(`(()=>{window.fixtureKeyEvents=[];for(const type of ['keydown','keyup'])document.addEventListener(type,e=>window.fixtureKeyEvents.push({type:e.type,key:e.key,code:e.code,keyCode:e.keyCode,trusted:e.isTrusted,targetRole:e.target?.getAttribute?.('role')??null}),{capture:true,once:true});return true})()`);
+  const payload={key:name,code:name,windowsVirtualKeyCode:27};
+  await send('Input.dispatchKeyEvent',{type:'rawKeyDown',...payload});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',...payload});
+  await wait(`window.fixtureKeyEvents?.some(e=>e.type==='keydown'&&e.key==='Escape'&&e.trusted)&&window.fixtureKeyEvents?.some(e=>e.type==='keyup'&&e.key==='Escape'&&e.trusted)`);
+ };
  for(const width of [390,1440])for(const path of ['/market-explained',articlePath])for(const theme of ['dark','light']){
   const seed=await send('Page.addScriptToEvaluateOnNewDocument',{source:`localStorage.setItem('theme',${JSON.stringify(theme)});localStorage.setItem('unrelated-progress-fixture','preserve-this-record');`});
   await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:width<500});

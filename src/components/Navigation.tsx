@@ -17,6 +17,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
   const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopMoreOpen, setDesktopMoreOpen] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
@@ -160,7 +161,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
                 </Link>
 </Button>
             ))}
-            <DropdownMenu>
+            <DropdownMenu open={desktopMoreOpen} onOpenChange={setDesktopMoreOpen}>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm" aria-label="More site pages"
                   className={cn("h-10 px-3 text-[15px] 2xl:text-base font-medium rounded-xl",
@@ -169,6 +170,14 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={10}
+                onKeyDown={(event) => {
+                  // The focused menu can receive Escape before the primitive's
+                  // document-level dismissal listener is ready. Keep normal
+                  // Radix handling when it has already prevented the event.
+                  if (event.key !== "Escape" || event.defaultPrevented) return;
+                  event.preventDefault();
+                  setDesktopMoreOpen(false);
+                }}
                 className="w-60 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover/95 p-1.5 shadow-2xl backdrop-blur-xl" aria-label="More site pages">
                 {visibleMoreGroups.map((group, index) => (
                   <div key={group.label}>
