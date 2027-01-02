@@ -116,11 +116,13 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
     ] },
   ];
   const lessonPath = "/education/company-in-context";
-  const visibleNavItems = classroom ? navItems.filter(item => item.to === "/learn" || item.to === "/newsletter").map(item => item.to === "/learn" ? { ...item, to: lessonPath + "/" } : item) : navItems;
-  const visibleMoreGroups = classroom ? moreGroups.filter(group => group.label === "Company" || group.label === "Legal & Trust").map(group => ({ ...group, items: group.items.filter(item => ["/about", "/contact", "/privacy", "/terms", "/about#disclaimer"].includes(item.to)) })) : moreGroups;
+  // Standalone classrooms share the public site destinations and menu groups.
+  // Only account-dependent controls stay hidden in classroom mode.
+  const visibleNavItems = navItems;
+  const visibleMoreGroups = moreGroups;
   const isActive = (path: string) => path === "/"
     ? location.pathname === "/"
-    : location.pathname === path || location.pathname.startsWith(path + "/") || (classroom && location.pathname.replace(/\/$/, "") === path.replace(/\/$/, ""));
+    : location.pathname === path || location.pathname.startsWith(path + "/") || (classroom && path === "/learn" && location.pathname.replace(/\/$/, "") === lessonPath);
   const moreActive = visibleMoreGroups.some(group => group.items.some(item => isActive(item.to)));
 
   return (
@@ -135,7 +137,7 @@ export function Navigation({ classroom = false }: { classroom?: boolean } = {}) 
       <div className="container mx-auto px-6 py-3">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link to={classroom ? lessonPath + "/" : "/"} className="group active:scale-[0.97] transition-transform" aria-label={classroom ? "TradeHQ lesson overview" : "TradeHQ home"}>
+          <Link to="/" className="group active:scale-[0.97] transition-transform" aria-label="TradeHQ home">
             <BrandMark size="md" />
           </Link>
 
