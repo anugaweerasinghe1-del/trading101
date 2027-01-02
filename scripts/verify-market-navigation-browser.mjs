@@ -33,7 +33,7 @@ try{
  const pending=new Map();let id=0;ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(pending.has(r.id)){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.t);r.error?p.reject(Error(r.error.message)):p.resolve(r.result)}});
  const send=(method,params={})=>new Promise((resolve,reject)=>{const n=++id;const t=setTimeout(()=>reject(Error('CDP timeout '+method)),10000);pending.set(n,{resolve,reject,t});ws.send(JSON.stringify({id:n,method,params}))});
  const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});assert.ok(!r.exceptionDetails,JSON.stringify(r.exceptionDetails));return r.result.value};
- const wait=async expression=>{for(let i=0;i<120;i++){if(await evaluate("Boolean("+expression+")"))return;await delay(50)}console.log(await evaluate(`({text:document.body?.innerText.slice(0,400),scripts:Array.from(document.scripts).map(s=>s.src),errors:window.fixtureErrors})`));throw Error('Browser condition timed out: '+expression)};
+ const wait=async expression=>{for(let i=0;i<120;i++){if(await evaluate("Boolean("+expression+")"))return;await delay(50)}console.log(await evaluate(`({text:document.body?.innerText.slice(0,400),scripts:Array.from(document.scripts).map(s=>s.src),errors:window.fixtureErrors,active:document.activeElement?.outerHTML.slice(0,300),bodyPointerEvents:getComputedStyle(document.body).pointerEvents,menus:Array.from(document.querySelectorAll('[role="menu"]')).map(e=>({state:e.getAttribute('data-state'),pointerEvents:getComputedStyle(e).pointerEvents}))})`));throw Error('Browser condition timed out: '+expression)};
  await send('Page.enable');await send('Runtime.enable');ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(r.method==='Runtime.exceptionThrown')console.log('Browser exception:',r.params.exceptionDetails.exception?.description||r.params.exceptionDetails.text)});
 
  const visible=`e=>getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none'&&e.getBoundingClientRect().width>0`;
@@ -67,8 +67,11 @@ try{
    assert.equal(await evaluate(`document.activeElement?.getAttribute('aria-label')`),'Open menu');
   }else{
    await click(root+' button[aria-label="More site pages"]');
-   await wait(`document.querySelector('[role="menu"] a[href="/privacy"]')`);
+   // Radix may mount the portal before its focus scope is ready. Wait for real menu focus before sending Escape.
+   await wait(`(()=>{const menu=document.querySelector('[role="menu"]');return menu?.querySelector('a[href="/privacy"]')&&menu.contains(document.activeElement)})()`);
    await key('Escape');
+   // Require a genuine keyboard dismissal and restored focus, rather than forcing pointer events or clicking through an overlay.
+   await wait(`(()=>{const trigger=document.querySelector('#market-navigation-host button[aria-label="More site pages"]');return trigger?.getAttribute('aria-expanded')==='false'&&document.activeElement===trigger&&!document.querySelector('[role="menu"]')})()`);
   }
   await click(root+' button[aria-label^="Switch to "]');
   await wait(`document.documentElement.classList.contains('light')===${theme!=='light'}`);
