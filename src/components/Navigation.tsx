@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { toast } from "sonner";
 import { setPendingPath } from "@/lib/pendingRedirect";
 
-export function Navigation() {
+export function Navigation({ classroom = false }: { classroom?: boolean } = {}) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const [signingOut, setSigningOut] = useState(false);
@@ -115,10 +115,15 @@ export function Navigation() {
       { to: "/about#disclaimer", label: "Educational Disclaimer", icon: Info },
     ] },
   ];
+  const lessonPath = "/education/company-in-context";
+  // Standalone classrooms share the public site destinations and menu groups.
+  // Only account-dependent controls stay hidden in classroom mode.
+  const visibleNavItems = navItems;
+  const visibleMoreGroups = moreGroups;
   const isActive = (path: string) => path === "/"
     ? location.pathname === "/"
-    : location.pathname === path || location.pathname.startsWith(path + "/");
-  const moreActive = moreGroups.some(group => group.items.some(item => isActive(item.to)));
+    : location.pathname === path || location.pathname.startsWith(path + "/") || (classroom && path === "/learn" && location.pathname.replace(/\/$/, "") === lessonPath);
+  const moreActive = visibleMoreGroups.some(group => group.items.some(item => isActive(item.to)));
 
   return (
     <>
@@ -138,7 +143,7 @@ export function Navigation() {
 
           {/* Desktop Navigation */}
           <div className="hidden xl:flex min-w-0 items-center gap-1 2xl:gap-1.5">
-            {navItems.map((item) => (
+            {visibleNavItems.map((item) => (
               <Button
                   variant="ghost"
                   size="sm"
@@ -165,7 +170,7 @@ export function Navigation() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" sideOffset={10}
                 className="w-60 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover/95 p-1.5 shadow-2xl backdrop-blur-xl" aria-label="More site pages">
-                {moreGroups.map((group, index) => (
+                {visibleMoreGroups.map((group, index) => (
                   <div key={group.label}>
                     {index > 0 && <DropdownMenuSeparator className="my-1" />}
                     <DropdownMenuLabel className="px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
@@ -184,9 +189,9 @@ export function Navigation() {
               </DropdownMenuContent>
             </DropdownMenu>
             <div className="ml-2 pl-2 border-l border-white/[0.06]">
-              <StreakBadge className="mr-2" />
+              {!classroom && <StreakBadge className="mr-2" />}
               <ThemeToggle />
-              {user ? <DropdownMenu>
+              {!classroom && (user ? <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm" className="ml-2 h-9 rounded-xl text-sm" aria-label="Account menu">
                     <UserRound className="w-4 h-4 mr-2" /> Profile
@@ -203,13 +208,13 @@ export function Navigation() {
                   <UserRound className="w-4 h-4 mr-2" />
                   Sign in
                 </Link>
-</Button>}
+</Button>)}
             </div>
           </div>
 
           {/* Mobile Menu Button */}
           <div className="flex xl:hidden items-center gap-2">
-            <StreakBadge />
+            {!classroom && <StreakBadge />}
             <ThemeToggle />
             <Button
               variant="ghost"
@@ -269,7 +274,7 @@ export function Navigation() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-1 pb-[calc(env(safe-area-inset-bottom)+5.5rem)]">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <Button
                 variant="ghost"
                 className={cn(
@@ -294,7 +299,7 @@ export function Navigation() {
             <ChevronDown className={cn("ml-auto w-4 h-4 transition-transform", mobileMoreOpen && "rotate-180")} />
           </button>
           {mobileMoreOpen && <div id="mobile-more-pages" className="ml-3 border-l border-white/10 pl-2 space-y-3">
-            {moreGroups.map(group => (
+            {visibleMoreGroups.map(group => (
               <div key={group.label}>
                 <p className="px-4 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
                   {group.label}
@@ -310,7 +315,7 @@ export function Navigation() {
               </div>
             ))}
           </div>}
-          <Button variant="ghost" className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/[0.05]" asChild>
+          {!classroom && <Button variant="ghost" className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/[0.05]" asChild>
 <Link to={user ? "/trader/me" : "/auth"} onClick={() => {
               if (!user) rememberJourneyReturn();
               setMobileMenuOpen(false);
@@ -318,8 +323,8 @@ export function Navigation() {
               <UserRound className="w-4 h-4 mr-3" />
               {user ? "My profile" : "Sign in (optional)"}
             </Link>
-</Button>
-          {user && <Button variant="ghost" disabled={signingOut} onClick={() => void handleSignOut()} className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl">
+</Button>}
+          {!classroom && user && <Button variant="ghost" disabled={signingOut} onClick={() => void handleSignOut()} className="w-full justify-start h-12 px-4 text-sm font-medium rounded-xl">
             <LogOut className="w-4 h-4 mr-3" /> {signingOut ? "Signing out…" : "Sign out"}
           </Button>}
         </div>
