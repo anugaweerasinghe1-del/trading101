@@ -4,6 +4,17 @@ import tailwind from 'tailwindcss';
 import autoprefixer from 'autoprefixer';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
+// Cloudflare flattens the route to /education/company-in-context; assets stay in the directory.
+const lessonMarkup=readFileSync('public/education/company-in-context/index.html','utf8');
+for(const [attribute,file] of [['href','navigation.css'],['src','navigation.js']]){
+ const pattern=new RegExp(attribute+'=["\']([^"\']*'+file.replace('.', '\\.')+')["\']','g');
+ const matches=[...lessonMarkup.matchAll(pattern)];
+ if(matches.length!==1)throw Error('Classroom navigation asset missing or ambiguous: '+file);
+ for(const route of ['/education/company-in-context','/education/company-in-context/']){
+  if(new URL(matches[0][1],'https://www.thetradehq.com'+route).pathname!=='/education/company-in-context/'+file)
+    throw Error('Incorrect classroom navigation asset URL for '+route+': '+file);
+ }
+}
 const router=resolve('src/entries/marketNavigationRouter.tsx');
 const out=await build({entryPoints:['src/entries/classroomNavigation.tsx'],bundle:true,write:false,format:'esm',platform:'browser',minify:true,jsx:'automatic',alias:{'@':resolve('src')},define:{'process.env.NODE_ENV':'"production"'},metafile:true,plugins:[{name:'classroom-only',setup(b){
  b.onResolve({filter:/^@\/hooks\/useAuth$/},()=>({path:'auth',namespace:'classroom-stub'}));
