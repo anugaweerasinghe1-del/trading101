@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createServer} from 'node:http';
 import {spawn,spawnSync,execFileSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {waitForChromePort} from './isolated-chrome-startup.mjs';
+import {stopIsolatedChrome,removeIsolatedChromeProfile} from './isolated-chrome-cleanup.mjs';
 execFileSync('node',['--import','tsx','scripts/prepare-market-navigation-fixture.ts']);
 const js=readFileSync('.build/market-navigation.js','utf8'),css=readFileSync('.build/market-navigation.css','utf8');
 const hub=readFileSync('.build/market-nav-hub.html','utf8'),article=readFileSync('.build/market-nav-article.html','utf8');
@@ -26,7 +27,7 @@ const temp=mkdtempSync(join(tmpdir(),'editorial-owner-'));
 let browser,ws,launchError;
 try{
  server.listen(0,'127.0.0.1');await once(server,'listening');const port=server.address().port;
- browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:'ignore'});browser.on('error',e=>{launchError=e});
+ browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:'ignore',detached:true});browser.on('error',e=>{launchError=e});
  const devPort=await waitForChromePort({readPort:()=>existsSync(join(temp,'DevToolsActivePort'))?readFileSync(join(temp,'DevToolsActivePort'),'utf8').split('\n')[0]:null,processState:()=>({exitCode:browser.exitCode,signalCode:browser.signalCode}),launchError:()=>launchError,delay});
  const tabs=await (await fetch('http://127.0.0.1:'+devPort+'/json/list')).json();ws=new WebSocket(tabs.find(x=>x.type==='page').webSocketDebuggerUrl);await once(ws,'open');
  const pending=new Map();let id=0;ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(pending.has(r.id)){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.t);r.error?p.reject(Error(r.error.message)):p.resolve(r.result)}});
@@ -87,4 +88,15 @@ try{
  assert.equal(await evaluate(`document.documentElement.classList.contains('market-nav-ready')`),false);
  assert.notEqual(await evaluate(`getComputedStyle(document.querySelector('.market-nav-fallback')).display`),'none');
  console.log('PASS article and native navigation fallback remain available without JavaScript.');
-}finally{if(ws)ws.close();if(browser&&browser.exitCode===null&&browser.signalCode===null){const exited=once(browser,'exit');browser.kill('SIGTERM');await Promise.race([exited,delay(5000)]);if(browser.exitCode===null&&browser.signalCode===null){browser.kill('SIGKILL');await Promise.race([exited,delay(5000)]);assert.ok(browser.exitCode!==null||browser.signalCode!==null,'Chromium did not terminate');}}await new Promise(resolve=>server.close(resolve));rmSync(temp,{recursive:true,force:true,maxRetries:20,retryDelay:250});}
+} finally {
+ try {
+  if(ws)ws.close();
+  await stopIsolatedChrome(browser);
+ } finally {
+  try {
+   if(server.listening)await new Promise(resolve=>server.close(resolve));
+  } finally {
+   await removeIsolatedChromeProfile(temp);
+  }
+ }
+}
