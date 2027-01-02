@@ -359,16 +359,16 @@ export const EXTRA_SECTIONS: Record<string, PageSection[]> = {
     {
       h: "Cookies and analytics",
       p: [
-        "TradeHQ stores guest practice records in local browser storage. Account cash, positions and server-recorded trades are stored with Supabase. Optional analytics and advertising services can use cookies or similar identifiers after the applicable consent choice; the privacy policy explains those providers and controls.",
+        "TradeHQ stores guest practice records in local browser storage. Account cash, positions and server-recorded trades are stored with Supabase. Optional Amplitude events require affirmative adult consent. Cloudflare Web Analytics performance beacons and Google Fonts requests are separate and can run before that choice or after rejection. Ad-serving scripts are disabled; the full privacy policy explains the applicable provider controls.",
         "Only after a visitor confirms they are 18 or older and explicitly accepts the renewed optional analytics choice, the Practice Arena can send limited Amplitude events recording exercises viewed, started, completed or resumed, plus a same-browser day-to-day return proxy. The website disables analytics session replay and automatic click, page and form capture. These custom event properties do not include virtual account balances, trading decisions, notes or questionnaire answers. Declining analytics blocks the events. A separate, voluntary five-minute user test prepares feedback only if the participant chooses to share it by email.",
       ],
     },
     {
       h: "Data you can send us, and what happens to it",
       list: [
-        "Contact messages: contact delivery and retention depend on the email services and provider settings described in the full policy.",
-        "Reviews: published with your chosen display name, and removable on request.",
-        "Accounts: email address and server-recorded practice trades and holdings; deletable on request. Guest practice, journal notes and Daily reflections remain browser-specific; signed-in lessons and beginner-journey progress can sync privately between devices when online.",
+        "Contact messages: where configured, direct-send messages are delivered through the email provider. TradeHQ does not retain direct-send message bodies in its application database; the maintainer’s email provider retains delivered messages according to its settings.",
+        "Reviews: submitted display names, review text and ratings may be shown publicly after moderation. Removed reviews can remain in the private admin panel for restoration; contact TradeHQ to request removal or exercise privacy rights.",
+        "Accounts: email address and server-recorded practice trades and holdings; deletable on request. Guest practice, journal notes and Daily reflections remain browser-specific; signed-in lessons and beginner-journey progress can sync privately between devices when online. Optional Foundations assessments and requested certificates also involve account-linked records, including the supplied certificate name and its revision history, as described in the full privacy policy.",
         "Public trader profiles and duels: profile fields and selected simulated statistics can be public. New accounts start private; you can make your profile public from your profile page.",
       ],
     },

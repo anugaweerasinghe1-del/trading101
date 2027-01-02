@@ -310,7 +310,8 @@ export default function Contact() {
               weekend or a public holiday. Nothing is auto-responded to by TradeHQ.
               You can open an email draft or copy it into webmail. Where configured, a separate
               direct-send option delivers a validated message through Cloudflare and an email
-              provider to the maintainer; the app does not retain it in its own database.
+              provider to the maintainer; the app does not retain direct-send message bodies in its own database.
+              The maintainer’s email provider retains delivered messages according to its settings.
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed mt-3">
               Bug reports are the most useful thing you can send. If something behaved unexpectedly,
