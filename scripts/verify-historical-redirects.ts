@@ -24,4 +24,6 @@ assert.equal(redirects.split('\n').filter(row=>row.startsWith('/wiki/Fibonacci-r
 assert.match(redirects,/^\/wiki\/Fibonacci-retracement \/wiki\/fibonacci-retracement 301$/m);
 assert.equal(redirects.split('\n').filter(row=>row.startsWith('/learn/market-orders-vs-limit-orders ')).length,1);
 assert.match(redirects,/^\/learn\/market-orders-vs-limit-orders \/learn\/article\/market-orders-vs-limit-orders 301$/m);
-console.log('PASS 24 alias redirects preserve origin/query and avoid asset reads; unknown route remains404/noindex; Fibonacci static rule is exact.');
+assert.equal(redirects.split('\n').filter(row=>row.startsWith('/learn/market-orders-vs-limit-orders/ ')).length,1);
+assert.match(redirects,/^\/learn\/market-orders-vs-limit-orders\/ \/learn\/article\/market-orders-vs-limit-orders 301$/m,'Hosted Pages static routing requires an explicit slash variant');
+console.log('PASS 24 alias redirects preserve origin/query and avoid asset reads; unknown route remains404/noindex; static historical aliases are exact (including educational slash variant).');
