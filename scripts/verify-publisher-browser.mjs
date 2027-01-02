@@ -521,6 +521,34 @@ try {
     await waitUntil(`window.__aboutFontsReady === true`, 'About fonts settle at '+width+'px');
     assert.equal(await evaluate(`document.querySelector('main > header').getBoundingClientRect().top >= document.querySelector('nav').getBoundingClientRect().bottom`),true,'About introduction clears fixed navigation at '+width+'px');
   }
+  // Exercise the actual shared header's fragment link as an SPA navigation.
+  const clickAboutControl = async (selector) => {
+    const point = `(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selector)})].find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))?{x,y}:null})()`;
+    await waitUntil(point, "About fragment control can receive pointer input: "+selector);
+    const coordinates=await evaluate(point);
+    assert.ok(coordinates, "About fragment target is a real pointer hit");
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',...coordinates,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',...coordinates,button:'left',clickCount:1});
+  };
+  for (const [width,height] of [[390,844],[1280,800]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+    await send('Page.navigate',{url:origin+'/contact'});
+    await waitUntil(`location.pathname==='/contact'&&!document.querySelector('#prerender-seo')&&!!document.querySelector('button[aria-label*="theme"]')`, "Contact hydrated before About SPA navigation");
+    // A document-local marker distinguishes true SPA navigation from reload.
+    await evaluate(`window.__aboutFragmentSpaMarker='same-document';true`);
+    if(width<500){
+      await clickAboutControl('button[aria-controls="site-menu"]');
+      await clickAboutControl('#site-menu button[aria-controls="mobile-more-pages"]');
+      await clickAboutControl('#site-menu a[href="/about#disclaimer"]');
+    }else{
+      await clickAboutControl('button[aria-label="More site pages"]');
+      await clickAboutControl('[role="menu"] a[href="/about#disclaimer"]');
+    }
+    await waitUntil(`(()=>{const target=document.getElementById('disclaimer');if(location.pathname!=='/about'||location.hash!=='#disclaimer'||!target||document.querySelectorAll('#disclaimer').length!==1||document.querySelectorAll('#editorial-approach').length!==1||!document.querySelector('[data-publisher-notes="/about"]'))return false;const top=target.getBoundingClientRect().top;return top>=Math.max(0,document.querySelector('nav')?.getBoundingClientRect().bottom??0)-1&&top<innerHeight})()`, "About disclaimer SPA fragment has one visible target at "+width+"px");
+    assert.equal(await evaluate(`window.__aboutFragmentSpaMarker`),'same-document','About link remained SPA navigation at '+width+'px');
+    assert.equal(await evaluate(`!!document.activeElement?.isConnected&&getComputedStyle(document.activeElement).visibility!=='hidden'&&!document.activeElement.closest('[aria-hidden="true"]')`),true,'About link leaves focus in the visible document at '+width+'px');
+    console.log('PASS About disclaimer SPA fragment, unique targets and visible focus at',width);
+  }
   // Course title/accent colors must remain readable after the real theme switch.
   for (const [width, height] of [[360,800],[390,844],[768,1024],[1280,800],[1920,1080]]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
