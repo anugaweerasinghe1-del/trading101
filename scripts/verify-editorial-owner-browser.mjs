@@ -3,12 +3,13 @@ import assert from 'node:assert/strict';
 import {build} from 'esbuild';
 import {createServer} from 'node:http';
 import {spawn,spawnSync} from 'node:child_process';
-import {mkdtempSync,readFileSync,existsSync,rmSync} from 'node:fs';
+import {mkdtempSync,readFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {waitForChromePort} from './isolated-chrome-startup.mjs';
+import {stopIsolatedChrome,removeIsolatedChromeProfile} from './isolated-chrome-cleanup.mjs';
 const desk=readFileSync('.build/editorial-owner-desk.js','utf8');
 const deskPath=JSON.parse(readFileSync('.build/editorial-owner-desk-meta.json')).path;
 const root=await build({stdin:{resolveDir:process.cwd(),loader:'tsx',contents:`
@@ -46,7 +47,7 @@ const temp=mkdtempSync(join(tmpdir(),'editorial-owner-'));
 let browser,ws,launchError;
 try{
  server.listen(0,'127.0.0.1');await once(server,'listening');const port=server.address().port;
- browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:'ignore'});browser.on('error',e=>{launchError=e});
+ browser=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+temp,'about:blank'],{stdio:'ignore',detached:true});browser.on('error',e=>{launchError=e});
  const devPort=await waitForChromePort({readPort:()=>existsSync(join(temp,'DevToolsActivePort'))?readFileSync(join(temp,'DevToolsActivePort'),'utf8').split('\n')[0]:null,processState:()=>({exitCode:browser.exitCode,signalCode:browser.signalCode}),launchError:()=>launchError,delay});
  const tabs=await (await fetch('http://127.0.0.1:'+devPort+'/json/list')).json();ws=new WebSocket(tabs.find(x=>x.type==='page').webSocketDebuggerUrl);await once(ws,'open');
  const pending=new Map();let id=0;ws.addEventListener('message',e=>{const r=JSON.parse(e.data);if(pending.has(r.id)){const p=pending.get(r.id);pending.delete(r.id);clearTimeout(p.t);r.error?p.reject(Error(r.error.message)):p.resolve(r.result)}});
@@ -79,34 +80,15 @@ try{
   console.log('PASS exact release desk browser',width,mode);
  }
  console.log('PASS separate website-session guidance, same-origin return link, fresh session gate, wrong-owner rejection and no synthetic publication. All data are isolated fixtures.');
-}finally{
- // Let this disposable browser flush its profile before deleting it.
- // The assertions above and any terminal cleanup failure still fail the job.
- if(browser){
-  const running=()=>browser.exitCode===null&&browser.signalCode===null;
-  if(running()&&ws?.readyState===WebSocket.OPEN){
-   ws.send(JSON.stringify({id:2147483647,method:'Browser.close'}));
-   await Promise.race([once(browser,'exit'),delay(5000)]);
-  }
-  if(running()){
-   browser.kill('SIGTERM');
-   await Promise.race([once(browser,'exit'),delay(3000)]);
-  }
-  if(running()){
-   browser.kill('SIGKILL');
-   await Promise.race([once(browser,'exit'),delay(3000)]);
-  }
-  assert.ok(!running(),'Disposable Chromium did not exit');
- }
- if(ws)ws.close();
- await new Promise(resolve=>server.close(resolve));
- // Child processes may still briefly release profile files after browser exit.
- // Retry only transient removal races, and fail if cleanup cannot complete.
- for(let attempt=0;;attempt++){
-  try{rmSync(temp,{recursive:true,force:true});break;}
-  catch(error){
-   if(!['ENOTEMPTY','EBUSY','EPERM'].includes(error.code)||attempt>=39)throw error;
-   await delay(250);
+} finally {
+ try {
+  if(ws)ws.close();
+  await stopIsolatedChrome(browser);
+ } finally {
+  try {
+   if(server.listening)await new Promise(resolve=>server.close(resolve));
+  } finally {
+   await removeIsolatedChromeProfile(temp);
   }
  }
 }
