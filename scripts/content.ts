@@ -663,6 +663,7 @@ export async function buildContentMap(): Promise<Map<string, PageContent>> {
   }
   const anchors: [string, string, string][] = [
     ["/start", "Step 1 — Understand an order before placing one", "first-practice-lesson"],
+    ["/about", "Who builds TradeHQ", "disclaimer"],
     ["/about", "Editorial standards", "editorial-approach"],
     ["/daily", "How the daily challenge works", "daily-scenario"],
     ["/trade/qqq", "How to practise it here", "qqq-practice-entry"],
