@@ -35,5 +35,13 @@ export function RoutePublisherNotes() {
       .catch(() => { /* No notes for utility or unknown routes. */ });
     return () => controller.abort();
   }, [path, hasPrimaryCopy]);
-  return !hasPrimaryCopy && page?.path === path ? <PublisherNotes page={page} /> : null;
+  // The interactive About page already owns these two fragment IDs.
+  // Keep the same reference text, but do not append duplicate anchor targets.
+  const visiblePage = page?.path === "/about" ? {
+    ...page,
+    sections: page.sections.map(section =>
+      section.id === "disclaimer" || section.id === "editorial-approach"
+        ? { ...section, id: undefined } : section),
+  } : page;
+  return !hasPrimaryCopy && visiblePage?.path === path ? <PublisherNotes page={visiblePage} /> : null;
 }

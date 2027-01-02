@@ -244,6 +244,34 @@ try {
       assert.equal(observation.h1, 1, `${path}: one H1 (${width}px, JS=${javaScript})`);
       assert.equal(observation.overflow, false, `${path}: horizontal overflow (${width}px, JS=${javaScript})`);
       if (bundled) assert.equal(observation.notes, path, path + ": publisher content remains visible");
+      if (path === "/about") {
+        for (const id of ["disclaimer", "editorial-approach"]) {
+          assert.equal(await evaluate(`document.querySelectorAll('#${id}').length`), 1, `About: one #${id} target (${width}px, JS=${javaScript})`);
+        }
+        // Exercise actual direct fragment URLs in fresh documents, in both
+        // no-script and hydrated phases, without forcing the scroll position.
+        for (const id of ["disclaimer", "editorial-approach"]) {
+          await send("Page.navigate", { url: origin + "/contact" });
+          let ready = false;
+          const contactDeadline = Date.now() + 12000;
+          while (Date.now() < contactDeadline) {
+            try { ready = await evaluate(`location.pathname === '/contact' && document.readyState === 'complete'`); }
+            catch (error) { if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/i.test(String(error))) throw error; }
+            if (ready) break; await delay(50);
+          }
+          assert.ok(ready, "Contact document loaded before fresh About fragment navigation");
+          await send("Page.navigate", { url: origin + "/about#" + id });
+          ready = false;
+          const fragmentDeadline = Date.now() + 12000;
+          while (Date.now() < fragmentDeadline) {
+            try {
+              ready = await evaluate(`(()=>{const targets=document.querySelectorAll('#${id}');if(location.pathname!=='/about'||location.hash!=='#${id}'||document.readyState!=='complete'||targets.length!==1||!document.querySelector('[data-publisher-notes]')${javaScript ? "||document.querySelector('#prerender-seo')" : ""})return false;const r=targets[0].getBoundingClientRect();const minTop=${javaScript ? "Math.max(0,document.querySelector('nav')?.getBoundingClientRect().bottom??0)-1" : "-1"};return r.top>=minTop&&r.top<innerHeight;})()`);
+            } catch (error) { if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/i.test(String(error))) throw error; }
+            if (ready) break; await delay(50);
+          }
+          assert.ok(ready, `About: fresh #${id} fragment visible (${width}px, JS=${javaScript})`);
+        }
+      }
       const primaryCopy = /^\/(?:wiki|strategy|compare)\/[^/]+$/.test(path) || /^\/learn\/article\/[^/]+$/.test(path) || hasIntegratedCourseLesson(path) || hasIntegratedCourseOverview(path) || /^\/how-to-trade\/(?:btc|eth|nvda|sol|spy|tsla)$/.test(path);
       if (javaScript && bundled && primaryCopy) {
         const page = JSON.parse(readFileSync(join(dist, "publisher-notes", path, "index.json"), "utf8"));
@@ -492,6 +520,34 @@ try {
     await evaluate(`scrollTo(0,0); window.__aboutFontsReady = false; document.fonts.ready.then(() => window.__aboutFontsReady = true); true`);
     await waitUntil(`window.__aboutFontsReady === true`, 'About fonts settle at '+width+'px');
     assert.equal(await evaluate(`document.querySelector('main > header').getBoundingClientRect().top >= document.querySelector('nav').getBoundingClientRect().bottom`),true,'About introduction clears fixed navigation at '+width+'px');
+  }
+  // Exercise the actual shared header's fragment link as an SPA navigation.
+  const clickAboutControl = async (selector) => {
+    const point = `(()=>{const e=[...document.querySelectorAll(${JSON.stringify(selector)})].find(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');if(!e)return null;e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))?{x,y}:null})()`;
+    await waitUntil(point, "About fragment control can receive pointer input: "+selector);
+    const coordinates=await evaluate(point);
+    assert.ok(coordinates, "About fragment target is a real pointer hit");
+    await send('Input.dispatchMouseEvent',{type:'mousePressed',...coordinates,button:'left',clickCount:1});
+    await send('Input.dispatchMouseEvent',{type:'mouseReleased',...coordinates,button:'left',clickCount:1});
+  };
+  for (const [width,height] of [[390,844],[1280,800]]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:width<500});
+    await send('Page.navigate',{url:origin+'/contact'});
+    await waitUntil(`location.pathname==='/contact'&&!document.querySelector('#prerender-seo')&&!!document.querySelector('button[aria-label*="theme"]')`, "Contact hydrated before About SPA navigation");
+    // A document-local marker distinguishes true SPA navigation from reload.
+    await evaluate(`window.__aboutFragmentSpaMarker='same-document';true`);
+    if(width<500){
+      await clickAboutControl('button[aria-controls="site-menu"]');
+      await clickAboutControl('#site-menu button[aria-controls="mobile-more-pages"]');
+      await clickAboutControl('#site-menu a[href="/about#disclaimer"]');
+    }else{
+      await clickAboutControl('button[aria-label="More site pages"]');
+      await clickAboutControl('[role="menu"] a[href="/about#disclaimer"]');
+    }
+    await waitUntil(`(()=>{const target=document.getElementById('disclaimer');if(location.pathname!=='/about'||location.hash!=='#disclaimer'||!target||document.querySelectorAll('#disclaimer').length!==1||document.querySelectorAll('#editorial-approach').length!==1||!document.querySelector('[data-publisher-notes="/about"]'))return false;const top=target.getBoundingClientRect().top;return top>=Math.max(0,document.querySelector('nav')?.getBoundingClientRect().bottom??0)-1&&top<innerHeight})()`, "About disclaimer SPA fragment has one visible target at "+width+"px");
+    assert.equal(await evaluate(`window.__aboutFragmentSpaMarker`),'same-document','About link remained SPA navigation at '+width+'px');
+    assert.equal(await evaluate(`!!document.activeElement?.isConnected&&getComputedStyle(document.activeElement).visibility!=='hidden'&&!document.activeElement.closest('[aria-hidden="true"]')`),true,'About link leaves focus in the visible document at '+width+'px');
+    console.log('PASS About disclaimer SPA fragment, unique targets and visible focus at',width);
   }
   // Course title/accent colors must remain readable after the real theme switch.
   for (const [width, height] of [[360,800],[390,844],[768,1024],[1280,800],[1920,1080]]) {
