@@ -244,6 +244,34 @@ try {
       assert.equal(observation.h1, 1, `${path}: one H1 (${width}px, JS=${javaScript})`);
       assert.equal(observation.overflow, false, `${path}: horizontal overflow (${width}px, JS=${javaScript})`);
       if (bundled) assert.equal(observation.notes, path, path + ": publisher content remains visible");
+      if (path === "/about") {
+        for (const id of ["disclaimer", "editorial-approach"]) {
+          assert.equal(await evaluate(`document.querySelectorAll('#${id}').length`), 1, `About: one #${id} target (${width}px, JS=${javaScript})`);
+        }
+        // Exercise actual direct fragment URLs in fresh documents, in both
+        // no-script and hydrated phases, without forcing the scroll position.
+        for (const id of ["disclaimer", "editorial-approach"]) {
+          await send("Page.navigate", { url: origin + "/contact" });
+          let ready = false;
+          const contactDeadline = Date.now() + 12000;
+          while (Date.now() < contactDeadline) {
+            try { ready = await evaluate(`location.pathname === '/contact' && document.readyState === 'complete'`); }
+            catch (error) { if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/i.test(String(error))) throw error; }
+            if (ready) break; await delay(50);
+          }
+          assert.ok(ready, "Contact document loaded before fresh About fragment navigation");
+          await send("Page.navigate", { url: origin + "/about#" + id });
+          ready = false;
+          const fragmentDeadline = Date.now() + 12000;
+          while (Date.now() < fragmentDeadline) {
+            try {
+              ready = await evaluate(`(()=>{const targets=document.querySelectorAll('#${id}');if(location.pathname!=='/about'||location.hash!=='#${id}'||document.readyState!=='complete'||targets.length!==1||!document.querySelector('[data-publisher-notes]')${javaScript ? "||document.querySelector('#prerender-seo')" : ""})return false;const r=targets[0].getBoundingClientRect();const minTop=${javaScript ? "Math.max(0,document.querySelector('nav')?.getBoundingClientRect().bottom??0)-1" : "-1"};return r.top>=minTop&&r.top<innerHeight;})()`);
+            } catch (error) { if (!/Inspected target navigated or closed|Execution context was destroyed|Cannot find context with specified id/i.test(String(error))) throw error; }
+            if (ready) break; await delay(50);
+          }
+          assert.ok(ready, `About: fresh #${id} fragment visible (${width}px, JS=${javaScript})`);
+        }
+      }
       const primaryCopy = /^\/(?:wiki|strategy|compare)\/[^/]+$/.test(path) || /^\/learn\/article\/[^/]+$/.test(path) || hasIntegratedCourseLesson(path) || hasIntegratedCourseOverview(path) || /^\/how-to-trade\/(?:btc|eth|nvda|sol|spy|tsla)$/.test(path);
       if (javaScript && bundled && primaryCopy) {
         const page = JSON.parse(readFileSync(join(dist, "publisher-notes", path, "index.json"), "utf8"));
